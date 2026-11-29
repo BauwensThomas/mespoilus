@@ -29,7 +29,7 @@ Réécris-le EN ENTIER en Markdown en respectant ces règles :
 - Objectif : entre 1150 et 1350 mots au total.
 - ${HONESTY_RULE}
 - N'invente aucun chiffre précis, aucune étude, aucun nom de produit ni aucun lien nouveau.
-- INTERDIT : emoji, tiret long (— ou –), frontmatter (---). Ton chaleureux, vouvoiement si l'article vouvoie.
+- INTERDIT : emoji, tiret long (— ou –), frontmatter (---). Ton chaleureux, VOUVOIEMENT obligatoire (vous, votre, impératifs en -ez), jamais de tutoiement.
 - Renvoie UNIQUEMENT l'article complet, sans commentaire avant ou après.
 
 ARTICLE :

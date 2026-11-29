@@ -13,6 +13,8 @@ import { expandShortArticle, MIN_ARTICLE_WORDS } from '@/lib/article-expand';
 import { HONESTY_RULE, hasFalseClaim, removeFalseClaims } from '@/lib/article-honesty';
 import { isNoelSeason, noelTheme } from '@/lib/noel';
 import { subjectTooSimilar } from '@/lib/subject-similarity';
+import { VET_SOURCES_PROMPT, normalizeVetSourceLinks } from '@/lib/vet-sources';
+import { fixTutoiement } from '@/lib/vouvoiement';
 import { sendEmail } from '@/lib/resend';
 
 export const runtime = 'nodejs';
@@ -681,16 +683,19 @@ STRUCTURE OBLIGATOIRE :
 1. Introduction accrocheuse (2-3 phrases qui parlent directement au propriétaire, posent le problème et rassurent)
 2. 5 à 6 sections avec titres H2 clairs et informatifs, dont AU MOINS UNE qui apporte un angle original (ce que les autres articles ne disent pas : un vrai danger méconnu, une erreur fréquente, une nuance importante)
 3. Au moins une liste d'étapes pratiques numérotées (que faire concrètement)
-4. Une section "En résumé" + une phrase d'engagement finale (question au lecteur)
+4. Une section "En résumé" + une phrase d'engagement finale (question au lecteur, en VOUVOIEMENT comme tout l'article : "Et chez vous...", jamais "Et toi")
+5. Une section "Pour aller plus loin" avec des organismes de référence (consigne SOURCES ci-dessous)
 
 CONSIGNES :
+- VOUVOIEMENT OBLIGATOIRE dans TOUT l'article : "vous", "votre", "vos", impératifs en -ez ("Vérifiez", "Pensez à"). JAMAIS "tu", "toi", "ton", "ta", "tes", ni d'impératif tutoyé ("Vérifie", "Pense à").
 - INTERDIT : aucun emoji dans l'article. INTERDIT : aucun tiret long (— ou –) ; utilise une ponctuation classique (virgule, deux-points, parenthèses) ou coupe la phrase.
 - Entre 1100 et 1400 mots au total. IMPORTANT : la longueur doit venir de contenu RÉELLEMENT utile (sous-sections détaillées, exemples concrets, étapes pratiques, cas particuliers) - JAMAIS de remplissage ou de répétitions. Termine toujours tes phrases et l'article, ne coupe jamais au milieu.
 - Ton chaleureux, bienveillant et vivant, comme un passionné d'animaux qui conseille un ami (des observations concrètes, un point de vue). Tu peux dire "nous" au nom de la rédaction de Mes Poilus, mais JAMAIS "je" avec une vie personnelle : les articles sont rédigés par une IA, n'invente aucune expérience vécue, aucun animal possédé, aucune anecdote présentée comme personnelle.
 - ${HONESTY_RULE}
 - Public : propriétaires francophones (Belgique, France, Suisse, Canada)
 - ORIGINALITÉ (crucial pour la qualité) : apporte un angle concret et spécifique (étapes détaillées, cas typiques, cas particuliers, erreurs fréquentes à éviter) plutôt que des généralités qu'on lit partout. Le lecteur doit apprendre quelque chose de précis et actionnable.
-- EXPERTISE & SOURCES : sur les sujets santé/comportement, appuie-toi sur des références fiables (recommandations vétérinaires, associations reconnues) et rappelle de consulter un vétérinaire pour tout cas sérieux. N'invente JAMAIS de diplôme, de titre professionnel ni de fausse expérience clinique.
+- SOURCES (obligatoire, crédibilité auprès de Google) : ${VET_SOURCES_PROMPT}
+- EXPERTISE : sur les sujets santé/comportement, appuie-toi sur des références fiables (recommandations vétérinaires, associations reconnues) et rappelle de consulter un vétérinaire pour tout cas sérieux. N'invente JAMAIS de diplôme, de titre professionnel ni de fausse expérience clinique.
 - Glisse 1-2 mises en situation concrètes pour rendre l'article vivant et unique, présentées comme des cas typiques (ex. "Imaginons un chat de 12 ans qui...", "C'est souvent le cas d'un chiot qui...") et jamais comme un vécu personnel ou un témoignage réel.
 - LIENS OBLIGATOIRES dans le corps du texte, insérés NATURELLEMENT (jamais en bloc artificiel, sans alourdir la lecture) :
   - OBLIGATOIRE (vérifié automatiquement) : au moins un lien vers la boutique ou un produit. Lien boutique : [notre boutique](https://www.mespoilus.com/boutique) ou la catégorie concernée (ex: /boutique?category=${animal}). Un article SANS lien boutique/produit est invalide ;
@@ -767,14 +772,14 @@ CONSIGNES :
       try {
         const { data: art } = await supabase.from('articles').select('content').eq('slug', articleSlug).maybeSingle();
         if (art?.content) {
-          const cleaned = art.content
+          const cleaned = normalizeVetSourceLinks(art.content)
             .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{1F1E6}-\u{1F1FF}\u{FE0F}]/gu, '')
             .replace(/\s*[—–]\s*/g, ', ')
             .replace(/,\s*,/g, ',')
             .replace(/ {2,}/g, ' ');
           if (cleaned !== art.content) {
             await supabase.from('articles').update({ content: cleaned }).eq('slug', articleSlug);
-            console.log('[Cron1] Contenu nettoye (emoji / tiret long retires)');
+            console.log('[Cron1] Contenu nettoye (emoji, tiret long, liens de sources)');
           }
         }
       } catch { /* non bloquant */ }
@@ -810,6 +815,28 @@ CONSIGNES :
         }
       } catch (err) {
         console.warn('[Cron1] Contrôle honnêteté échoué :', err instanceof Error ? err.message : err);
+      }
+    }
+
+    // Garde-fou vouvoiement : le site vouvoie ses lecteurs. Lignes tutoyées réécrites au vouvoiement,
+    // celles qui ne peuvent pas l'être sûrement sont signalées par email. Non bloquant.
+    if (articleSlug) {
+      try {
+        const { data: art } = await supabase.from('articles').select('content').eq('slug', articleSlug).maybeSingle();
+        const result = art?.content ? await fixTutoiement(art.content) : null;
+        if (result && result.fixed > 0) {
+          await supabase.from('articles').update({ content: result.content }).eq('slug', articleSlug);
+          console.log(`[Cron1] Vouvoiement : ${result.fixed} ligne(s) corrigée(s)`);
+        }
+        if (result?.remaining.length) {
+          await sendEmail({
+            to: 'contact@mespoilus.com',
+            subject: '[Mes Poilus] Article à relire : tutoiement',
+            html: `<p>L'article <a href="https://www.mespoilus.com/blog/${articleSlug}">${articleSlug}</a> tutoie encore le lecteur dans ces lignes :</p><ul>${result.remaining.map(r => `<li>${r.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('')}</ul>`,
+          });
+        }
+      } catch (err) {
+        console.warn('[Cron1] Contrôle vouvoiement échoué :', err instanceof Error ? err.message : err);
       }
     }
 

@@ -6,10 +6,10 @@ export const revalidate = 3600;
 export async function generateMetadata(): Promise<Metadata> {
   const base: Metadata = {
     title: "Calculateur de nutrition pour animaux",
-    description: "Calculez les besoins alimentaires de votre animal. Conseils nutrition personnalisés pour chiens, chats et petits animaux.",
+    description: "Calculez la ration journalière de votre chien ou de votre chat (calories et grammes) selon son poids, son âge, son activité et sa stérilisation.",
     openGraph: {
       title: "Calculateur de nutrition pour animaux | Mes Poilus",
-      description: "Calculez les besoins alimentaires et obtenez des conseils nutrition pour votre animal.",
+      description: "Calculez la ration journalière de votre chien ou de votre chat.",
       url: 'https://www.mespoilus.com/outils/nutrition',
       siteName: 'Mes Poilus',
     },
@@ -32,16 +32,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <h2 className="text-lg font-bold text-gray-900 mb-4">Pourquoi calculer la ration de son animal ?</h2>
           <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
             <p>
-              Un animal sous-alimenté perd du poids et de l&apos;énergie. Un animal suralimenté développe rapidement un surpoids qui fragilise ses articulations, son coeur et son foie. Pourtant, la plupart des propriétaires estiment la quantité à l&apos;oeil, en suivant vaguement les indications du sac de croquettes, souvent calculées pour un animal de poids idéal et d&apos;activité standard.
+              Un animal sous-alimenté perd du poids et de l&apos;énergie. Un animal trop nourri prend du poids, et le surpoids fragilise ses articulations, son cœur et favorise d&apos;autres maladies. Pourtant, beaucoup de propriétaires servent la ration à l&apos;œil, ou suivent les indications du paquet, calculées pour un animal moyen.
             </p>
             <p>
-              Les besoins caloriques varient selon l&apos;espèce, la taille, l&apos;âge, le niveau d&apos;activité et l&apos;état de santé. Un chien stérilisé a des besoins énergétiques réduits d&apos;environ 20 à 30&nbsp;% par rapport à un chien entier. Un chaton en croissance a besoin de deux à trois fois plus de protéines par kilo qu&apos;un chat adulte sédentaire. Ces différences sont significatives sur la durée.
+              Les besoins d&apos;un chien ou d&apos;un chat varient selon son poids, son âge, son niveau d&apos;activité et sa stérilisation : un animal stérilisé a généralement besoin de moins de calories, et un jeune en croissance de beaucoup plus qu&apos;un adulte.
             </p>
             <p>
-              Notre calculateur de ration journalière prend en compte le poids actuel, l&apos;âge et le niveau d&apos;activité pour estimer les besoins caloriques quotidiens. Il donne une base de travail à affiner avec votre vétérinaire, notamment si votre animal suit un régime particulier ou souffre d&apos;une pathologie (diabète, insuffisance rénale, allergie alimentaire).
+              Notre calculateur, pour les chiens et les chats, prend en compte ces critères pour estimer les calories nécessaires chaque jour, puis les convertit en grammes de croquettes ou de pâtée. C&apos;est une base de travail à ajuster selon la silhouette de votre animal et à affiner avec votre vétérinaire, en particulier s&apos;il suit un régime ou souffre d&apos;une maladie (diabète, maladie rénale, allergie alimentaire).
             </p>
             <p>
-              Pour les chats d&apos;intérieur peu actifs, le surpoids est le premier facteur de risque pour le diabète et les maladies urinaires. Pour les lapins, une mauvaise ration en foin (qui devrait représenter 80&nbsp;% de l&apos;alimentation) provoque des troubles digestifs graves. Pour les rongeurs, la suralimentation en graines grasses est la cause principale d&apos;obésité et de troubles hépatiques. Calculer ne prend que quelques secondes et peut faire une grande différence sur la santé à long terme.
+              Chez le chat d&apos;intérieur peu actif, le surpoids est un facteur de risque important, notamment pour le diabète. Peser son animal régulièrement et ajuster la ration ne prend que quelques minutes et peut faire une grande différence sur sa santé à long terme.
             </p>
           </div>
         </section>

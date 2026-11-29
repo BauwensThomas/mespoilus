@@ -66,7 +66,9 @@ Tes articles doivent systématiquement :
 - Français clair et naturel, compréhensible partout dans la francophonie
 - 4 à 6 sections H2 (H3 si utile)
 - Mots-clés naturellement intégrés
-- Introduction directe (pas de "Dans cet article...") et conclusion avec un CTA court qui invite les lecteurs à laisser un commentaire (ex : "Et toi, qu'en penses-tu ? Partage ton expérience en commentaire 👇")
+- VOUVOIEMENT OBLIGATOIRE dans tout l'article, du titre à la dernière phrase : "vous", "votre", "vos", et des impératifs en -ez ("Vérifiez", "Pensez à", "Évitez"). JAMAIS "tu", "toi", "ton", "ta", "tes", ni d'impératif tutoyé ("Vérifie", "Pense à", "Évite").
+- Aucun emoji.
+- Introduction directe (pas de "Dans cet article...") et conclusion avec un CTA court qui invite les lecteurs à laisser un commentaire, au vouvoiement (ex : "Et chez vous, comment cela se passe-t-il ? Partagez votre expérience en commentaire.")
 - Formaté en Markdown
 - IMPÉRATIF : toujours terminer l'article ENTIER (introduction + toutes les sections + conclusion) avant de t'arrêter. Ne jamais s'interrompre au milieu d'une phrase ou d'une section.
 

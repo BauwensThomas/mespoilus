@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { Shuffle } from 'lucide-react';
 import AdBanner from '@/components/ui/AdBanner';
+import { PrenomExplainer } from '@/components/outils/ToolExplainers';
 
 // Fallback statique si la DB est vide (avant le premier cron)
 const PRENOMS_FALLBACK: Record<string, Record<string, string[]>> = {
@@ -168,6 +169,8 @@ export default function PrenomPage() {
         </div>
 
         <AdBanner slot="2276363485" className="mt-10 fade-up" />
+
+        <PrenomExplainer />
       </div>
     </div>
   );

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Dog, Cat, Bird, Rat, Shell } from 'lucide-react';
 import AdBanner from '@/components/ui/AdBanner';
+import { AgeExplainer } from '@/components/outils/ToolExplainers';
 
 type Animal = 'chien' | 'chat' | 'oiseau' | 'rongeur' | 'reptile';
 type DogSize = 'petit' | 'moyen' | 'grand' | 'geant';
@@ -162,6 +163,8 @@ export default function AgePage() {
         </p>
 
         <AdBanner slot="2276363485" className="mt-8 fade-up" />
+
+        <AgeExplainer />
       </div>
       
     </div>

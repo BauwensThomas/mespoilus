@@ -32,16 +32,16 @@ export default function Layout({ children }: { children: React.ReactNode }) {
           <h2 className="text-lg font-bold text-gray-900 mb-4">Quel animal me correspond vraiment ?</h2>
           <div className="space-y-3 text-sm text-gray-600 leading-relaxed">
             <p>
-              Choisir un animal de compagnie est une décision qui engage plusieurs années, parfois une décennie ou plus. Un chien peut vivre 12 à 15 ans, un perroquet jusqu&apos;à 50 ans, un lapin nain entre 8 et 12 ans. Adopter sous le coup de l&apos;émotion, sans évaluer sa situation réelle, est l&apos;une des premières causes d&apos;abandon en refuge.
+              Choisir un animal de compagnie engage pour de nombreuses années : souvent dix à quinze ans pour un chien ou un chat, huit à douze ans pour un lapin nain, et plusieurs décennies pour certains perroquets. Adopter sur un coup de cœur, sans évaluer sa situation réelle, conduit parfois à des abandons.
             </p>
             <p>
-              Notre quiz pose 6 questions sur votre logement (surface, présence d&apos;un jardin), votre rythme de vie (temps disponible, voyages fréquents), votre budget mensuel et votre expérience avec les animaux. En croisant ces réponses, il oriente vers l&apos;espèce et le type de race les plus compatibles avec votre quotidien.
+              Notre quiz pose six questions : votre logement, votre niveau d&apos;activité, le temps disponible chaque jour, la présence d&apos;enfants, votre budget mensuel et le type de relation que vous recherchez. Il vous oriente vers la famille d&apos;animaux la plus compatible avec votre quotidien : chien, chat, lapin, oiseau ou rongeur.
             </p>
             <p>
-              Un appartement en ville sans jardin ne convient pas à un Border Collie ou un Malinois, mais parfaitement à un Bouledogue Français, un chat d&apos;intérieur ou un couple de cobayes. Un mode de vie très actif avec de longues randonnées hebdomadaires s&apos;accorde bien avec un Labrador ou un Vizsla. Une personne qui voyage souvent aura intérêt à réfléchir à la garde de son animal avant d&apos;adopter.
+              Au sein d&apos;une même espèce, les besoins varient beaucoup. Un appartement sans extérieur convient mal à un chien de berger très énergique, mais peut convenir à une race de compagnie calme, à un chat d&apos;intérieur ou à un couple de cochons d&apos;Inde. Une personne qui voyage souvent doit aussi penser à la garde de son animal avant d&apos;adopter.
             </p>
             <p>
-              Ce quiz n&apos;est pas une décision définitive mais un point de départ. Il est conçu pour élargir vos horizons au-delà de l&apos;espèce à laquelle vous pensiez initialement, et peut-être vous faire découvrir une race ou une espèce que vous n&apos;aviez pas envisagée. Après le quiz, consultez nos fiches races pour affiner votre choix.
+              Ce quiz est un point de départ, pas une décision. Après le quiz, consultez nos fiches races pour comparer le caractère, l&apos;entretien et la santé des races qui vous intéressent.
             </p>
           </div>
         </section>

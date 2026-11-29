@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Dog, Cat, Rabbit, Bird, Rat, RotateCcw } from 'lucide-react';
 import AdBanner from '@/components/ui/AdBanner';
+import { QuizExplainer } from '@/components/outils/ToolExplainers';
 
 type AnimalKey = 'chien' | 'chat' | 'lapin' | 'oiseau' | 'rongeur';
 
@@ -266,6 +267,8 @@ export default function QuizPage() {
         </div>
 
         <AdBanner slot="2276363485" className="mt-8 fade-up" />
+
+        <QuizExplainer />
       </div>
     </div>
   );

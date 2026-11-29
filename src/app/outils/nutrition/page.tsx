@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { Dog, Cat, UtensilsCrossed, Info } from 'lucide-react';
 import AdBanner from '@/components/ui/AdBanner';
+import { NutritionExplainer } from '@/components/outils/ToolExplainers';
 
 type Animal   = 'chien' | 'chat';
 type Stage    = 'chiot' | 'adulte' | 'senior';
@@ -303,6 +304,8 @@ export default function NutritionPage() {
             <AdBanner slot="1266534148" variant="in-article" className="mt-2 fade-up" />
           </div>
         </div>
+
+        <NutritionExplainer />
       </div>
       
     </div>
