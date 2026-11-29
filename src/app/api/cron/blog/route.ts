@@ -12,6 +12,7 @@ import { slugify } from '@/lib/slugify';
 import { expandShortArticle, MIN_ARTICLE_WORDS } from '@/lib/article-expand';
 import { HONESTY_RULE, hasFalseClaim, removeFalseClaims } from '@/lib/article-honesty';
 import { isNoelSeason, noelTheme } from '@/lib/noel';
+import { subjectTooSimilar } from '@/lib/subject-similarity';
 import { sendEmail } from '@/lib/resend';
 
 export const runtime = 'nodejs';
@@ -168,6 +169,22 @@ export async function GET(req: Request) {
       .order('published_at', { ascending: false })
       .limit(60);
     const recentTitles = (articles ?? []).map((a: { title: string }) => a.title);
+
+    // Anti-doublon sur TOUT le blog (29/11/2026) : les 60 derniers articles ne suffisaient pas.
+    // "Chien qui tousse" (mai) était sorti de la fenêtre quand deux variantes ont été publiées,
+    // et les trois se concurrençaient sur Google (fusionnés depuis, avec redirections).
+    const { data: allPublished } = await supabase
+      .from('articles')
+      .select('title, slug, category')
+      .eq('status', 'published');
+    const allTitles = (allPublished ?? []).map((a: { title: string }) => a.title);
+    const sameAnimalTitles = (allPublished ?? [])
+      .filter((a: { category: string }) => a.category === animal)
+      .map((a: { title: string }) => a.title);
+    // Pour la comparaison : titre + mots de l'adresse (souvent plus précis, ex. "perruche-a-collier-caractere-alimentation-guide")
+    const sameAnimalCompare = (allPublished ?? [])
+      .filter((a: { category: string }) => a.category === animal)
+      .map((a: { title: string; slug: string }) => `${a.title} (${a.slug.replace(/-/g, ' ')})`);
 
     // Thèmes déjà couverts pour CET animal sur les 30 derniers jours → interdits à Lucas.
     const thirtyDaysAgo = new Date(now.getTime() - 30 * 24 * 60 * 60 * 1000).toISOString();
@@ -457,32 +474,7 @@ RACE_SLUG : AUCUN`,
         ].filter(Boolean).join('\n') + '\n\n'
       : '';
 
-    // Garde-fou anti-doublon : compare le sujet aux titres récents.
-    // Jaccard seul est trop faible pour "même sujet, formulation différente" (ex: deux articles
-    // "chien tousse ..."). On retire d'abord les mots génériques (animaux, mots-outils) puis on
-    // déclenche si Jaccard >= 0.34 OU si >= 2 mots-sujets significatifs (>= 5 lettres) sont communs.
-    const GENERIC_WORDS = new Set([
-      'chien', 'chiens', 'chiot', 'chiots', 'chat', 'chats', 'chaton', 'chatons', 'lapin', 'lapins',
-      'oiseau', 'oiseaux', 'rongeur', 'rongeurs', 'reptile', 'reptiles', 'animal', 'animaux',
-      'comment', 'pourquoi', 'quand', 'faire', 'votre', 'pour', 'avec', 'sans', 'tout', 'tous',
-      'meilleur', 'meilleurs', 'meilleure', 'meilleures', 'guide', 'conseils', 'astuces', 'choisir', 'vraiment',
-    ]);
-    const subjectTooSimilar = (candidate: string, titles: string[]): string | null => {
-      const norm = (s: string) => s.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '')
-        .replace(/[^a-z0-9\s]/g, ' ').split(/\s+/).filter(w => w.length > 3 && !GENERIC_WORDS.has(w));
-      const cand = new Set(norm(candidate));
-      if (cand.size === 0) return null;
-      for (const t of titles) {
-        const tw = new Set(norm(t));
-        if (tw.size === 0) continue;
-        let inter = 0;
-        for (const w of cand) if (tw.has(w)) inter++;
-        const jaccard = inter / (cand.size + tw.size - inter);
-        const sharedTopical = [...cand].filter(w => tw.has(w) && w.length >= 5).length;
-        if (jaccard >= 0.34 || sharedTopical >= 2) return t;
-      }
-      return null;
-    };
+    // Garde-fou anti-doublon : voir src/lib/subject-similarity.ts
 
     // Format qui attire le plus de lecteurs (Vercel Analytics, novembre 2026 : "oiseau qui tremble" 2e page du site,
     // "chien qui tousse", "oiseau qui ne chante plus") : la question d'un propriétaire inquiet face à un symptôme.
@@ -495,12 +487,12 @@ RACE_SLUG : AUCUN`,
       : '';
     let dupWarning = '';
     let lucasAttempt = 0;
-    for (; lucasAttempt < 2; lucasAttempt++) {
+    for (; lucasAttempt < 3; lucasAttempt++) {
     const lucasPrompt = `${forcedPartnerBlock}Trouve le meilleur sujet d'article SEO pour les propriétaires de ${animal}${forcedType === 'trending' ? ` (${monthName})` : ''}.
 
 ${typeInstructions[forcedType]}${audienceBlock}
 ${suggestionsContext ? `\n${suggestionsContext}\nCe sont les vraies recherches Google en ce moment sur les ${animal}. Utilise l'une d'elles comme sujet ou angle d'article.\n` : ''}${trendsContext && forcedType === 'trending' ? `\n${trendsContext}\nTendances générales du jour - si l'une peut être reliée aux ${animal}, c'est un excellent angle. Sinon, ignore-les.\n` : ''}${gscContext ? `\n${gscContext}\nUtilise ces données GSC pour orienter ton choix : privilégie les requêtes à fort potentiel (impressions élevées, mauvaise position ou CTR faible) en lien avec les ${animal}.\n` : ''}
-${animalThemesBlock}${speciesDiversityBlock}Autres articles déjà publiés (à ne pas dupliquer) :
+${animalThemesBlock}${speciesDiversityBlock}${sameAnimalTitles.length ? `TOUS LES ARTICLES DÉJÀ PUBLIÉS SUR LES ${animal.toUpperCase()} (interdiction de proposer un sujet qui répond à la même question, même formulé autrement : "chien qui tousse" et "chien qui tousse et essaie de cracher" sont le MÊME sujet, tout comme "nourriture de la perruche" et "alimentation de la perruche") :\n${sameAnimalTitles.map(t => `- ${t}`).join('\n')}\n\n` : ''}Autres articles déjà publiés (à ne pas dupliquer) :
 ${recentContext}${dupWarning}
 
 ${HONESTY_RULE}
@@ -562,11 +554,11 @@ META_DESC: [meta description SEO optimisée, 155 caractères max]`;
         }
       }
 
-      // Relance Lucas une fois si : sujet trop proche d'un article récent (hors affiliation),
+      // Relance Lucas (jusqu'à 2 fois) si : sujet trop proche d'un article récent (hors affiliation),
       // OU si le sujet reprend une espèce déjà traitée récemment (TOUS types, y compris affiliation).
-      const dupTitle = forcedType === 'affiliation' ? null : subjectTooSimilar(sujet, recentTitles);
+      const dupTitle = forcedType === 'affiliation' ? null : subjectTooSimilar(sujet, allTitles, sameAnimalCompare);
       const repeatedSpecies = subjectRepeatsSpecies(sujet);
-      if ((dupTitle || repeatedSpecies) && lucasAttempt === 0) {
+      if ((dupTitle || repeatedSpecies) && lucasAttempt < 2) {
         if (repeatedSpecies) {
           console.log(`[Cron1] Sujet reprend l'espèce déjà traitée "${repeatedSpecies}" → relance Lucas`);
           dupWarning = `\n\nINTERDICTION : l'espèce "${repeatedSpecies}" a déjà été traitée récemment. Choisis IMPÉRATIVEMENT une AUTRE espèce de ${animal}${uncoveredSpecies.length ? `, par exemple : ${uncoveredSpecies.slice(0, 12).join(', ')}` : ''}. Ne reprends pas une espèce déjà couverte.`;
@@ -577,6 +569,7 @@ META_DESC: [meta description SEO optimisée, 155 caractères max]`;
         continue;
       }
 
+      if (dupTitle) console.warn(`[Cron1] Sujet encore proche de "${dupTitle}" après 3 propositions, publié quand même`);
       console.log(`[Cron1] Lucas : sujet=${sujet}${nomProduit ? `, produit=${nomProduit}` : ''}`);
       await logActivity('thomas', 'Thomas',
         `Cron étape 2 : Lucas → ${sujet}`,

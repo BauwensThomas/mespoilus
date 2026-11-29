@@ -28,6 +28,13 @@ const nextConfig = {
       { source: '/accessoires/:animal(chiens|chats|oiseaux|rongeurs|reptiles)/:rest*', destination: '/boutique?category=:animal', permanent: true },
       { source: '/accessoires/:rest*', destination: '/boutique', permanent: true },
       { source: '/blog/bien-etre-oiseau-en-cage', destination: '/blog/oiseaux', permanent: true },
+      // Fusion des articles en doublon (29/11/2026) : même question, ils se concurrençaient sur Google.
+      // Le contenu utile a été intégré à l'article le plus performant ; les anciens sont en brouillon.
+      { source: '/blog/mon-chien-tousse-causes-remedes-veterinaire', destination: '/blog/chien-tousse-truc-coince-gorge-causes', permanent: true },
+      { source: '/blog/mon-chien-tousse-essaye-cracher-causes-solutions', destination: '/blog/chien-tousse-truc-coince-gorge-causes', permanent: true },
+      { source: '/blog/mon-chien-se-gratte-beaucoup-causes-remedes', destination: '/blog/mon-chien-se-gratte-remedes-naturels-protection-durable', permanent: true },
+      { source: '/blog/nourriture-perruche-ondulee-aliments-surs-interdits', destination: '/blog/alimentation-perruche-ondule-guide-complet', permanent: true },
+      { source: '/blog/nourriture-perruche-ondul', destination: '/blog/alimentation-perruche-ondule-guide-complet', permanent: true },
     ];
   },
   async headers() {
