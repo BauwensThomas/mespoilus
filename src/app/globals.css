@@ -654,3 +654,15 @@ html {
 .article-content ol { list-style: decimal; }
 .article-content ul ul { list-style: circle; }
 .article-content li::marker { color: #ea580c; }
+
+/* Légende sous une photo du texte (crédit), écrite en italique juste après l'image, 29/11/2026 */
+.article-content p > img + em,
+.article-content p > img + br + em {
+  display: block;
+  margin-top: -1.1rem;
+  text-align: center;
+  font-size: 0.75rem;
+  color: #6b7280;
+}
+.article-content p > img + em a,
+.article-content p > img + br + em a { color: #6b7280; font-weight: 400; }
