@@ -40,7 +40,12 @@ function toEUR(price: number, currency: string): number | null {
 }
 
 // cache() : une seule lecture partagée entre generateMetadata et la page
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const getCatalogEntry = cache(async function getCatalogEntry(id: string) {
+  // Identifiant invalide (/boutique/null, liens tronqués...) : produit introuvable → redirection
+  // vers /boutique, sans requête (sinon Postgres renvoie 22P02 et la page passait en erreur 500)
+  if (!UUID_RE.test(id)) return null;
   const supabase = createAdminClient();
 
   const [catalogRes, offersRes] = await Promise.all([
