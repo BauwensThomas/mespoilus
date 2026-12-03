@@ -4,6 +4,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Dog, Cat, Rat, Bird, Shell, FileText, ChevronRight, CheckCircle2 } from 'lucide-react';
 import GuideDownloadButton from '@/components/guides/GuideDownloadButton';
+import ShareButtons from '@/components/ui/ShareButtons';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -168,6 +169,14 @@ export default async function GuidePage({ params }: Props) {
               label="Télécharger gratuitement"
             />
           </div>
+
+          {/* Partage du guide (03/12/2026) */}
+          <ShareButtons
+            url={`https://www.mespoilus.com/guides/${guide.slug}`}
+            title={`${guide.title} : guide PDF gratuit | Mes Poilus`}
+            label="Ce guide peut aider un proche ?"
+            className="fade-up"
+          />
 
           {/* Section informationnelle */}
           <div className="fade-up space-y-4 text-sm text-gray-600 leading-relaxed text-center">

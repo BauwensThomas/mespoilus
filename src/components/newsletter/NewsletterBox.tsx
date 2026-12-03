@@ -54,7 +54,7 @@ export default function NewsletterBox({
   }
 
   return (
-    <section className="not-prose mt-12 rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 to-amber-50 p-6 md:p-8 fade-up">
+    <section id="newsletter" className="not-prose scroll-mt-20 mt-12 rounded-2xl border border-orange-200 bg-gradient-to-br from-orange-50 to-amber-50 p-6 md:p-8 fade-up">
       <div className="flex items-start gap-4">
         <div className="hidden sm:flex p-3 bg-orange-500 rounded-xl text-white flex-shrink-0">
           <Mail size={22} strokeWidth={1.75} />

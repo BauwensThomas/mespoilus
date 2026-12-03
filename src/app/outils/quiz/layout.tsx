@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { getMetaOverride } from '@/lib/seo-overrides';
+import ShareButtons from '@/components/ui/ShareButtons';
 
 export const revalidate = 3600;
 
@@ -27,6 +28,10 @@ export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <>
       {children}
+      {/* Partage de l'outil (03/12/2026) */}
+      <div className="max-w-6xl mx-auto px-6 mt-10 flex justify-center">
+        <ShareButtons url="https://www.mespoilus.com/outils/quiz" title="Quiz : quel animal me correspond ? | Mes Poilus" label="Cet outil peut servir à un proche ?" className="justify-center" />
+      </div>
       <div className="max-w-6xl mx-auto px-6 pb-16">
         <section className="mt-12 border-t border-gray-100 pt-10 text-center">
           <h2 className="text-lg font-bold text-gray-900 mb-4">Quel animal me correspond vraiment ?</h2>

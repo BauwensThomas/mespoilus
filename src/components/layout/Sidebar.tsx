@@ -34,6 +34,7 @@ const navItems = [
   { href: '/races-admin',    label: 'Fiches races',     icon: ClipboardList, isPublic: false },
   { href: '/avis-admin',     label: 'Avis',             icon: Star,          isPublic: false },
   { href: '/seo-admin',      label: 'Suggestions SEO',  icon: Search,        isPublic: false },
+  { href: '/stats-pages-admin', label: 'Stats par page', icon: BarChart3,   isPublic: false },
   { href: '/partages-admin', label: 'Partages',         icon: Share2,        isPublic: false },
   { href: '/guides-admin',     label: 'Guides PDF',       icon: FileText,      isPublic: false },
   { href: '/partenaires-admin', label: 'Partenaires',     icon: Star,          isPublic: false },

@@ -8,7 +8,8 @@ import type { ReactNode } from 'react';
  */
 function Explainer({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <section className="mt-12 max-w-3xl mx-auto bg-white border border-gray-200 rounded-2xl p-6 md:p-8 space-y-5 text-[15px] leading-relaxed text-gray-700">
+    // Même largeur que les cartes de l'outil au-dessus (conteneur max-w-6xl de la page, demande de Thomas 03/12/2026)
+    <section className="mt-12 w-full bg-white border border-gray-200 rounded-2xl p-6 md:p-8 space-y-5 text-[15px] leading-relaxed text-gray-700">
       <h2 className="text-xl font-bold text-gray-900">{title}</h2>
       {children}
     </section>

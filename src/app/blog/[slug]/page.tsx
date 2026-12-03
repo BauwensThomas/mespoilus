@@ -208,6 +208,16 @@ export default async function ArticlePage({ params }: Props) {
     /<a href="([^"]+)">/gi,
     '<a href="$1" target="_blank" rel="noopener">'
   );
+  // Rappel newsletter discret au milieu des articles longs (4 sections H2 ou plus, 03/12/2026) :
+  // inséré au rendu (pas dans le texte en base), renvoie vers l'encadré d'inscription en bas.
+  {
+    const h2 = [...htmlContent.matchAll(/<h2[\s>]/gi)].map(m => m.index ?? 0);
+    if (h2.length >= 4) {
+      const at = h2[Math.floor(h2.length / 2)];
+      const cta = `<aside class="not-prose my-8 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 text-sm text-gray-800"><span>Ces conseils vous sont utiles ? Recevez les prochains chaque vendredi par email.</span><a href="#newsletter" class="font-semibold text-orange-700 underline underline-offset-2">Je m'abonne gratuitement</a></aside>`;
+      htmlContent = htmlContent.slice(0, at) + cta + htmlContent.slice(at);
+    }
+  }
   const publishedDate = article.published_at
     ? format(new Date(article.published_at), 'd MMMM yyyy', { locale: fr })
     : '';

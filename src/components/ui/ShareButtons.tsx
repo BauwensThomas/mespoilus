@@ -1,46 +1,84 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { Link2, Check, Mail, Share2, MessageCircle } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { Link2, Check, Mail, Share2, MessageCircle, ChevronDown, MoreHorizontal, X } from 'lucide-react';
 
 /**
- * Boutons de partage (03/12/2026) : articles, fiches races, annonces d'adoption.
- * Simples liens vers les pages de partage des réseaux : aucun script tiers chargé (pas de
- * pistage, pas d'impact sur la vitesse ni sur la CSP). Sur mobile, le bouton "Partager"
- * ouvre le menu de partage natif du téléphone (Messenger, Instagram, SMS...).
+ * Boutons "Commenter" + "Partager" (03/12/2026) : articles, fiches races, annonces d'adoption.
+ * "Partager" ouvre un menu (même comportement sur ordinateur et mobile, demande de Thomas) :
+ * Facebook, WhatsApp, Pinterest (si image), Instagram, email, copier le lien, et sur téléphone
+ * "Plus d'options" (menu de partage natif : Messenger, SMS...). Simples liens vers les pages de
+ * partage des réseaux : aucun script tiers (pas de pistage, pas d'impact sur la vitesse ni la CSP).
+ * Instagram n'a pas de lien de partage web : sur téléphone, menu natif (Instagram y apparaît) ;
+ * sur ordinateur, le lien est copié avec un message pour le coller dans une story ou un message.
  */
 export default function ShareButtons({
   url,
   title,
   image,
-  label = 'Partager',
+  label,
   className = '',
   commentCount,
+  compact = false,
 }: {
-  /** Si défini : bouton "Commenter" qui descend vers #commentaires (articles du blog) */
-  commentCount?: number;
+  /** Bouton icône seul (cartes de liste, ex. guides) */
+  compact?: boolean;
   /** URL absolue de la page */
   url: string;
   title: string;
   /** Image absolue, utilisée par Pinterest */
   image?: string | null;
+  /** Phrase facultative affichée avant les boutons */
   label?: string;
   className?: string;
+  /** Si défini : bouton "Commenter" qui descend vers #commentaires (articles du blog) */
+  commentCount?: number;
 }) {
-  const [copied, setCopied] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [notice, setNotice] = useState<string | null>(null);
   const [canNativeShare, setCanNativeShare] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const menuRef = useRef<HTMLDivElement>(null);
+
   useEffect(() => {
     setCanNativeShare(typeof navigator !== 'undefined' && typeof navigator.share === 'function');
+    // Téléphone (< 640 px) : panneau en bas de l'écran au lieu du menu déroulant, qui sortait de l'écran
+    const mq = window.matchMedia('(max-width: 639px)');
+    const update = () => setIsMobile(mq.matches);
+    update();
+    mq.addEventListener('change', update);
+    return () => mq.removeEventListener('change', update);
   }, []);
 
-  const u = encodeURIComponent(url);
-  const t = encodeURIComponent(title);
-  const links = [
-    { name: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}`, icon: <FacebookIcon />, cls: 'hover:bg-[#1877F2] hover:text-white hover:border-[#1877F2]' },
-    { name: 'WhatsApp', href: `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`, icon: <WhatsAppIcon />, cls: 'hover:bg-[#25D366] hover:text-white hover:border-[#25D366]' },
-    ...(image ? [{ name: 'Pinterest', href: `https://pinterest.com/pin/create/button/?url=${u}&media=${encodeURIComponent(image)}&description=${t}`, icon: <PinterestIcon />, cls: 'hover:bg-[#E60023] hover:text-white hover:border-[#E60023]' }] : []),
-    { name: 'Email', href: `mailto:?subject=${t}&body=${encodeURIComponent(`${title}\n\n${url}`)}`, icon: <Mail size={16} strokeWidth={2} />, cls: 'hover:bg-gray-800 hover:text-white hover:border-gray-800' },
-  ];
+  // Panneau mobile ouvert : la page derrière ne défile plus
+  useEffect(() => {
+    if (!open || !isMobile) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [open, isMobile]);
+
+  // Fermeture du menu : clic à côté ou touche Échap (le panneau mobile est rendu hors du
+  // composant : un clic dedans ne doit pas le fermer)
+  useEffect(() => {
+    if (!open) return;
+    const onDown = (e: MouseEvent | TouchEvent) => {
+      const t = e.target as Node;
+      if (rootRef.current?.contains(t) || menuRef.current?.contains(t)) return;
+      setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false); };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('touchstart', onDown);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('touchstart', onDown);
+      document.removeEventListener('keydown', onKey);
+    };
+  }, [open]);
 
   // Compte le clic (page + réseau) pour l'admin /partages-admin. keepalive : la requête part
   // même si l'onglet du réseau s'ouvre ou si la page change.
@@ -55,49 +93,138 @@ export default function ShareButtons({
     } catch { /* URL invalide */ }
   }
 
-  async function copy() {
-    track('copie');
-    try {
-      await navigator.clipboard.writeText(url);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch { /* presse-papiers refusé par le navigateur */ }
+  function flash(msg: string) {
+    setNotice(msg);
+    setTimeout(() => setNotice(null), 3500);
   }
 
-  async function nativeShare() {
-    track('natif');
+  async function copyLink(network: 'copie' | 'instagram') {
+    track(network);
+    try {
+      await navigator.clipboard.writeText(url);
+      flash(network === 'instagram'
+        ? 'Lien copié : collez-le dans votre story ou un message Instagram.'
+        : 'Lien copié.');
+    } catch {
+      flash('Copie impossible : sélectionnez l\'adresse dans la barre du navigateur.');
+    }
+    setOpen(false);
+  }
+
+  async function nativeShare(network: 'natif' | 'instagram') {
+    track(network);
+    setOpen(false);
     try { await navigator.share({ title, url }); } catch { /* partage annulé */ }
   }
 
-  const btn = 'inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border border-gray-200 bg-white text-gray-700 text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-orange-300';
+  const u = encodeURIComponent(url);
+  const t = encodeURIComponent(title);
+  const links = [
+    { id: 'facebook', name: 'Facebook', href: `https://www.facebook.com/sharer/sharer.php?u=${u}`, icon: <FacebookIcon />, color: 'text-[#1877F2]' },
+    { id: 'whatsapp', name: 'WhatsApp', href: `https://wa.me/?text=${encodeURIComponent(`${title} ${url}`)}`, icon: <WhatsAppIcon />, color: 'text-[#25D366]' },
+    ...(image ? [{ id: 'pinterest', name: 'Pinterest', href: `https://pinterest.com/pin/create/button/?url=${u}&media=${encodeURIComponent(image)}&description=${t}`, icon: <PinterestIcon />, color: 'text-[#E60023]' }] : []),
+  ];
+
+  const item = 'flex w-full items-center gap-3 px-3 py-2.5 text-sm text-gray-800 rounded-lg hover:bg-orange-50 focus:bg-orange-50 focus:outline-none text-left';
+  // Contenu du menu, partagé entre le menu déroulant (ordinateur) et le panneau du bas (téléphone)
+  const menuItems = (
+    <>
+          {links.map(l => (
+            <a key={l.id} role="menuitem" href={l.href} target="_blank" rel="noopener noreferrer nofollow"
+              onClick={() => { track(l.id); setOpen(false); }} className={item}>
+              <span className={l.color}>{l.icon}</span>{l.name}
+            </a>
+          ))}
+          <button type="button" role="menuitem" className={item}
+            onClick={() => (canNativeShare ? nativeShare('instagram') : copyLink('instagram'))}>
+            <span className="text-[#E1306C]"><InstagramIcon /></span>Instagram
+          </button>
+          <a role="menuitem" href={`mailto:?subject=${t}&body=${encodeURIComponent(`${title}\n\n${url}`)}`}
+            onClick={() => { track('email'); setOpen(false); }} className={item}>
+            <Mail size={16} strokeWidth={2} className="text-gray-600" />Email
+          </a>
+          <button type="button" role="menuitem" onClick={() => copyLink('copie')} className={item}>
+            <Link2 size={16} strokeWidth={2} className="text-gray-600" />Copier le lien
+          </button>
+          {canNativeShare && (
+            <button type="button" role="menuitem" onClick={() => nativeShare('natif')} className={`${item} border-t border-gray-100 mt-1 pt-3`}>
+              <MoreHorizontal size={16} strokeWidth={2} className="text-gray-600" />Plus d&apos;options
+            </button>
+          )}
+    </>
+  );
+
+  const btn = 'inline-flex items-center justify-center gap-1.5 h-9 px-3 rounded-lg border text-sm font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-orange-300';
 
   return (
-    <div className={`not-prose flex flex-wrap items-center gap-2 ${className}`}>
+    <div ref={rootRef} className={`not-prose relative flex flex-wrap items-center gap-2 ${className}`}>
+      {label && <span className="text-sm font-semibold text-gray-700 mr-1">{label}</span>}
+
       {commentCount !== undefined && (
         // Beaucoup de lecteurs ne vont pas jusqu'en bas : accès direct aux commentaires
-        <a href="#commentaires" className={`${btn} border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-600 hover:text-white hover:border-orange-600 mr-2`}>
+        <a href="#commentaires" className={`${btn} border-orange-300 bg-orange-50 text-orange-700 hover:bg-orange-600 hover:text-white hover:border-orange-600`}>
           <MessageCircle size={16} strokeWidth={2} />
           <span>{commentCount > 0 ? `${commentCount} commentaire${commentCount > 1 ? 's' : ''}` : 'Commenter'}</span>
         </a>
       )}
-      <span className="text-sm font-semibold text-gray-700 mr-1">{label}</span>
-      {canNativeShare && (
-        <button type="button" onClick={nativeShare} className={`${btn} hover:bg-orange-600 hover:text-white hover:border-orange-600`} aria-label="Partager avec une application">
-          <Share2 size={16} strokeWidth={2} /> <span>Partager</span>
+
+      <div className="relative">
+        <button type="button" onClick={() => setOpen(v => !v)} aria-haspopup="menu" aria-expanded={open}
+          aria-label={compact ? `Partager : ${title}` : undefined} title={compact ? 'Partager' : undefined}
+          className={`${btn} ${compact ? 'h-8 px-2.5' : ''} border-gray-200 bg-white text-gray-700 hover:border-orange-500 hover:text-orange-700 ${open ? 'border-orange-500 text-orange-700' : ''}`}>
+          <Share2 size={compact ? 14 : 16} strokeWidth={2} />
+          {!compact && <span>Partager</span>}
+          {!compact && <ChevronDown size={14} strokeWidth={2} className={`transition-transform ${open ? 'rotate-180' : ''}`} />}
         </button>
+
+        {open && !isMobile && (
+          // Ordinateur : menu déroulant. Version compacte (cartes) : ouvert vers le haut et aligné
+          // à droite, pour rester au-dessus de la carte suivante
+          <div ref={menuRef} role="menu" className={`absolute z-50 w-60 rounded-xl border border-gray-200 bg-white p-1.5 shadow-xl ${compact ? 'right-0 bottom-full mb-2' : 'left-0 top-full mt-2'}`}>
+            {menuItems}
+          </div>
+        )}
+        {open && isMobile && typeof document !== 'undefined' && createPortal(
+          // Téléphone : fenêtre centrée au-dessus de tout (z-[200] > boutons flottants Refuge /
+          // Vétérinaire en z-50), rendue dans <body> : aucune carte ne peut la couper (demande de Thomas)
+          <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/50 p-4" onClick={() => setOpen(false)}>
+            <div ref={menuRef} role="dialog" aria-modal="true" aria-label="Partager" onClick={e => e.stopPropagation()}
+              className="w-full max-w-sm rounded-2xl bg-white p-3 shadow-2xl">
+              <div className="flex items-start gap-2 px-3 pt-1 pb-2">
+                <p className="flex-1 text-sm font-semibold leading-snug text-gray-900 line-clamp-2">Partager : {title.replace(/ \| Mes Poilus$/, '')}</p>
+                <button type="button" onClick={() => setOpen(false)} aria-label="Fermer"
+                  className="-mr-1 -mt-1 rounded-lg p-1.5 text-gray-500 hover:bg-gray-100 hover:text-gray-800">
+                  <X size={18} strokeWidth={2} />
+                </button>
+              </div>
+              <div role="menu">{menuItems}</div>
+            </div>
+          </div>,
+          document.body,
+        )}
+      </div>
+
+      {notice && isMobile && typeof document !== 'undefined' && createPortal(
+        // Téléphone : bandeau en bas de l'écran (toujours visible, quelle que soit la place autour du bouton)
+        <div role="status" className="fixed inset-x-3 bottom-4 z-[200] flex items-start gap-2 rounded-xl border border-green-200 bg-white px-4 py-3 text-sm text-green-700 shadow-2xl">
+          <Check size={18} strokeWidth={2} className="flex-shrink-0" /> {notice}
+        </div>,
+        document.body,
       )}
-      {links.map(l => (
-        <a key={l.name} href={l.href} target={l.name === 'Email' ? undefined : '_blank'} rel="noopener noreferrer nofollow"
-          onClick={() => track(l.name.toLowerCase())}
-          className={`${btn} ${l.cls}`} aria-label={`Partager sur ${l.name}`} title={`Partager sur ${l.name}`}>
-          {l.icon}<span className="hidden sm:inline">{l.name}</span>
-        </a>
-      ))}
-      <button type="button" onClick={copy} className={`${btn} hover:bg-gray-100`} aria-label="Copier le lien">
-        {copied ? <Check size={16} strokeWidth={2} className="text-green-600" /> : <Link2 size={16} strokeWidth={2} />}
-        <span className="hidden sm:inline">{copied ? 'Lien copié' : 'Copier le lien'}</span>
-      </button>
+      {notice && !isMobile && (
+        <span role="status" className={compact ? "absolute right-0 bottom-full mb-2 z-50 w-60 flex items-start gap-1.5 rounded-lg border border-green-200 bg-white px-3 py-2 text-xs text-green-700 shadow-lg" : "inline-flex items-center gap-1.5 text-sm text-green-700"}>
+          <Check size={16} strokeWidth={2} /> {notice}
+        </span>
+      )}
     </div>
+  );
+}
+
+function InstagramIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <path d="M12 2.16c3.2 0 3.58.01 4.85.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s-.01 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58-.01-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.17 15.58 2.16 15.2 2.16 12s.01-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.17 8.8 2.16 12 2.16M12 0C8.74 0 8.33.01 7.05.07 5.78.13 4.9.33 4.14.63a5.9 5.9 0 0 0-2.13 1.38A5.9 5.9 0 0 0 .63 4.14C.33 4.9.13 5.78.07 7.05.01 8.33 0 8.74 0 12s.01 3.67.07 4.95c.06 1.27.26 2.15.56 2.91.31.79.72 1.46 1.38 2.13a5.9 5.9 0 0 0 2.13 1.38c.76.3 1.64.5 2.91.56C8.33 23.99 8.74 24 12 24s3.67-.01 4.95-.07c1.27-.06 2.15-.26 2.91-.56a5.9 5.9 0 0 0 2.13-1.38 5.9 5.9 0 0 0 1.38-2.13c.3-.76.5-1.64.56-2.91.06-1.28.07-1.69.07-4.95s-.01-3.67-.07-4.95c-.06-1.27-.26-2.15-.56-2.91a5.9 5.9 0 0 0-1.38-2.13A5.9 5.9 0 0 0 19.86.63C19.1.33 18.22.13 16.95.07 15.67.01 15.26 0 12 0m0 5.84a6.16 6.16 0 1 0 0 12.32 6.16 6.16 0 0 0 0-12.32M12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8m6.4-11.85a1.44 1.44 0 1 0 0 2.88 1.44 1.44 0 0 0 0-2.88" />
+    </svg>
   );
 }
 

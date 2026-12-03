@@ -5,8 +5,8 @@
 CREATE TABLE IF NOT EXISTS public.share_clicks (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   page_path   text NOT NULL,
-  page_type   text NOT NULL CHECK (page_type IN ('blog', 'race', 'adoption', 'autre')),
-  network     text NOT NULL CHECK (network IN ('facebook', 'whatsapp', 'pinterest', 'email', 'copie', 'natif')),
+  page_type   text NOT NULL CHECK (page_type IN ('blog', 'race', 'adoption', 'outil', 'guide', 'autre')),
+  network     text NOT NULL CHECK (network IN ('facebook', 'whatsapp', 'pinterest', 'instagram', 'email', 'copie', 'natif')),
   created_at  timestamptz NOT NULL DEFAULT now()
 );
 

@@ -6,6 +6,7 @@ import { FileText, Download } from 'lucide-react';
 import type { PdfGuide } from '@/lib/guides';
 import { CATEGORY_CONFIG } from '@/lib/guides';
 import GuideDownloadModal from '@/components/guides/GuideDownloadModal';
+import ShareButtons from '@/components/ui/ShareButtons';
 
 interface GuidesGridProps {
   guides: PdfGuide[];
@@ -54,6 +55,9 @@ export default function GuidesGrid({ guides }: GuidesGridProps) {
                   <FileText size={13} strokeWidth={1.5} />
                   <span>{guide.pages_count} page{guide.pages_count > 1 ? 's' : ''}</span>
                 </div>
+                <div className="flex items-center gap-2">
+                {/* Partager à côté de Télécharger (demande de Thomas 03/12/2026) */}
+                <ShareButtons compact url={`https://www.mespoilus.com/guides/${guide.slug}`} title={`${guide.title} : guide PDF gratuit | Mes Poilus`} />
                 <button
                   onClick={() => setActiveGuide(guide)}
                   className="inline-flex items-center gap-1.5 bg-gradient-to-r from-orange-600 to-orange-500 hover:from-orange-700 hover:to-orange-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition-all duration-300 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-300 focus-visible:ring-offset-2 hover:scale-105 shadow-md"
@@ -62,6 +66,7 @@ export default function GuidesGrid({ guides }: GuidesGridProps) {
                   <Download size={13} strokeWidth={2} />
                   Télécharger gratuitement
                 </button>
+                </div>
               </div>
             </div>
           );
