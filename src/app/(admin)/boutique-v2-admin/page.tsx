@@ -332,7 +332,7 @@ export default async function BoutiqueV2AdminPage({ searchParams }: Props) {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className="max-w-screen-2xl mx-auto px-4 py-6">
+      <div className="px-4 py-6">
 
         {/* Header */}
         <div className="flex items-center justify-between mb-6">

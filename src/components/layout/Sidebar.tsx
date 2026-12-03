@@ -144,8 +144,9 @@ export default function Sidebar({ isOpen, onToggle, initialPendingCount = 0 }: S
           </button>
         </div>
 
-        {/* Nav principal */}
-        <nav className="px-3 pt-3 pb-1">
+        {/* Nav principal : défile si la liste dépasse la hauteur de l'écran (03/12/2026), le logo
+            en haut et "Se déconnecter" en bas restent fixes */}
+        <nav className="px-3 pt-3 pb-1 flex-1 min-h-0 overflow-y-auto scrollbar-thin">
           {navItems.map(({ href, label, icon: Icon, isPublic }) => {
             const isActive = href === '/' ? pathname === '/' : pathname === href;
             const isMod = href === '/adoption-admin';

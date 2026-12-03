@@ -523,7 +523,8 @@ export default async function ArticlePage({ params }: Props) {
           )}
 
           {/* CTA adoption discret (présent sur tous les articles, sans alourdir le texte) */}
-          <Link href="/adoption" className="mt-10 flex items-center justify-between gap-4 rounded-2xl bg-gradient-to-r from-orange-50 to-amber-100 border border-orange-200 p-5 hover:shadow-md transition-shadow fade-up">
+          {/* Mobile : texte puis "Voir les adoptions" en dessous ; côte à côte dès 640 px */}
+          <Link href="/adoption" className="mt-10 flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4 rounded-2xl bg-gradient-to-r from-orange-50 to-amber-100 border border-orange-200 p-5 hover:shadow-md transition-shadow fade-up">
             <div>
               <p className="text-sm font-bold text-gray-900">Et si votre prochain compagnon vous attendait en refuge ?</p>
               <p className="text-xs text-gray-600 mt-0.5">Découvrez nos animaux à adopter près de chez vous.</p>

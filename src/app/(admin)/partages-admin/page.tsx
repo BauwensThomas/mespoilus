@@ -68,7 +68,7 @@ export default async function PartagesAdminPage({ searchParams }: { searchParams
   const fmt = (d: string) => new Date(d).toLocaleString('fr-BE', { timeZone: 'Europe/Brussels', day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
 
   return (
-    <div className="min-h-screen px-6 md:px-8 py-6 space-y-6 max-w-6xl">
+    <div className="min-h-screen px-8 py-8 space-y-6">
       <div className="flex items-center gap-3">
         <div className="p-2.5 bg-orange-500 rounded-xl text-white"><Share2 size={20} /></div>
         <div>

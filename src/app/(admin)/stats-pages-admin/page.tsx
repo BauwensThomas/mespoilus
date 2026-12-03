@@ -98,7 +98,7 @@ export default async function StatsPagesAdmin({ searchParams }: { searchParams: 
   const pill = (active: boolean) => `text-sm px-3 py-1.5 rounded-lg border ${active ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-gray-700 border-gray-300 hover:border-orange-500'}`;
 
   return (
-    <div className="min-h-screen px-6 md:px-8 py-6 space-y-5 max-w-7xl">
+    <div className="min-h-screen px-8 py-8 space-y-5">
       <div className="flex items-center gap-3">
         <div className="p-2.5 bg-orange-500 rounded-xl text-white"><BarChart3 size={20} /></div>
         <div>
@@ -207,15 +207,27 @@ async function EngagementByWeek() {
       <table className="w-full text-sm mt-2">
         <thead className="text-gray-500 text-xs">
           <tr>
-            <th className="px-4 py-2 text-left font-semibold">Semaine du</th>
-            {weeks.map(w => <th key={w.toISOString()} className="px-2 py-2 text-right font-semibold whitespace-nowrap">{w.toLocaleDateString('fr-BE', { day: '2-digit', month: '2-digit' })}</th>)}
+            <th className="px-4 py-2 text-left font-semibold align-bottom">Semaine</th>
+            {weeks.map((w, i) => {
+              // Intervalle lundi → dimanche ; dernière colonne = semaine en cours (03/12/2026)
+              const end = new Date(w); end.setUTCDate(end.getUTCDate() + 6);
+              const d = (x: Date) => x.toLocaleDateString('fr-BE', { day: '2-digit', month: '2-digit', timeZone: 'UTC' });
+              const current = i === weeks.length - 1;
+              return (
+                <th key={w.toISOString()} className={`px-2 py-2 text-right font-semibold whitespace-nowrap ${current ? 'bg-orange-50 text-orange-700' : ''}`}>
+                  <span className="block">{d(w)}</span>
+                  <span className="block font-normal">au {d(end)}</span>
+                  {current && <span className="block text-[10px] uppercase tracking-wide">En cours</span>}
+                </th>
+              );
+            })}
           </tr>
         </thead>
         <tbody className="divide-y divide-gray-100">
           {series.map(s => (
             <tr key={s.label}>
               <td className="px-4 py-2 text-gray-700 whitespace-nowrap">{s.label}</td>
-              {s.data.map((n, i) => <td key={i} className={`px-2 py-2 text-right ${n > 0 ? 'font-semibold text-gray-900' : 'text-gray-300'}`}>{n}</td>)}
+              {s.data.map((n, i) => <td key={i} className={`px-2 py-2 text-right ${i === s.data.length - 1 ? 'bg-orange-50' : ''} ${n > 0 ? 'font-semibold text-gray-900' : 'text-gray-300'}`}>{n}</td>)}
             </tr>
           ))}
         </tbody>

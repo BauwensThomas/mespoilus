@@ -101,7 +101,7 @@ export default function OrchestratePage() {
   ];
 
   return (
-    <div className="px-8 py-8 space-y-8 animate-fade-in max-w-4xl mx-auto">
+    <div className="px-8 py-8 space-y-8 animate-fade-in">
       {/* Header */}
       <div>
         <div className="flex items-center gap-3 mb-2">

@@ -95,7 +95,7 @@ export default async function SanteAdmin() {
   const ref = process.env.NEXT_PUBLIC_SUPABASE_URL ? new URL(process.env.NEXT_PUBLIC_SUPABASE_URL).host.split('.')[0] : '';
 
   return (
-    <div className="min-h-screen px-6 md:px-8 py-6 space-y-6 max-w-6xl">
+    <div className="min-h-screen px-8 py-8 space-y-6">
       <div className="flex items-center gap-3">
         <div className="p-2.5 bg-orange-500 rounded-xl text-white"><Activity size={20} /></div>
         <div>

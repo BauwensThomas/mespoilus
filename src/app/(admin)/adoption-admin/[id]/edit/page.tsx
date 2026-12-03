@@ -55,7 +55,7 @@ export default async function EditPostPage({ params }: Props) {
   const action = updatePost.bind(null, id);
 
   return (
-    <div className="px-8 py-8 max-w-2xl space-y-6 animate-fade-in">
+    <div className="px-8 py-8 space-y-6 animate-fade-in">
       <div className="flex items-center gap-3">
         <Link href="/adoption-admin" className="text-sm text-gray-400 hover:text-gray-700 transition-colors">← Retour</Link>
         <h1 className="text-2xl font-bold text-gray-900">Modifier l'annonce</h1>

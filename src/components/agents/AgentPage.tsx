@@ -275,7 +275,7 @@ export default function AgentPage({ agent, stat, recentLogs, photo, placeholderS
       </div>
 
       {/* Contenu */}
-      <div className="max-w-5xl mx-auto px-6 pb-8 space-y-6 -mt-16 relative z-10">
+      <div className="px-6 pb-8 space-y-6 -mt-16 relative z-10">
 
         {/* Agent Header */}
         <div className={clsx('card p-6 border', agent.borderColor, agent.disabled && 'opacity-60 grayscale')}>
