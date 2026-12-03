@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { lsGet } from '@/lib/safe-storage';
 import Link from 'next/link';
 import { ExternalLink, Star } from 'lucide-react';
 import { useEffect, useState } from 'react';
@@ -52,7 +53,7 @@ export default function CatalogListItem({
 
   const [isFav, setIsFav] = useState(false);
   useEffect(() => {
-    const favs: string[] = JSON.parse(localStorage.getItem('mp_favorites') ?? '[]');
+    const favs: string[] = JSON.parse(lsGet('mp_favorites') ?? '[]');
     setIsFav(favs.includes(catalogId));
     const onFavChange = (e: Event) => {
       const { catalogId: id, isFav: val } = (e as CustomEvent).detail;

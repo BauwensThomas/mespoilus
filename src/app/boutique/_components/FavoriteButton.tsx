@@ -1,13 +1,14 @@
 ﻿'use client';
 
+import { lsGet, lsSet } from '@/lib/safe-storage';
 import { useEffect, useState } from 'react';
 import { Heart } from 'lucide-react';
 
 function getVisitorId(): string {
-  let id = localStorage.getItem('mp_visitor_id');
+  let id = lsGet('mp_visitor_id');
   if (!id) {
     id = crypto.randomUUID();
-    localStorage.setItem('mp_visitor_id', id);
+    lsSet('mp_visitor_id', id);
   }
   return id;
 }
@@ -20,7 +21,7 @@ export default function FavoriteButton({ catalogId, size = 16 }: { catalogId: st
   useEffect(() => {
     setMounted(true);
     const visitorId = getVisitorId();
-    const stored = localStorage.getItem('mp_favorites');
+    const stored = lsGet('mp_favorites');
     const favs: string[] = stored ? JSON.parse(stored) : [];
     setIsFav(favs.includes(catalogId));
   }, [catalogId]);
@@ -35,10 +36,10 @@ export default function FavoriteButton({ catalogId, size = 16 }: { catalogId: st
     setIsFav(newFav);
 
     // Mise à jour localStorage immédiate
-    const stored = localStorage.getItem('mp_favorites');
+    const stored = lsGet('mp_favorites');
     const favs: string[] = stored ? JSON.parse(stored) : [];
     const updated = newFav ? [...favs, catalogId] : favs.filter(id => id !== catalogId);
-    localStorage.setItem('mp_favorites', JSON.stringify(updated));
+    lsSet('mp_favorites', JSON.stringify(updated));
     window.dispatchEvent(new CustomEvent('mp:favorites', { detail: { catalogId, isFav: newFav } }));
 
     // Sync Supabase en arrière-plan

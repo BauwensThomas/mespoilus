@@ -1,5 +1,6 @@
 'use client';
 
+import { lsGet, lsSet } from '@/lib/safe-storage';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 
@@ -24,7 +25,7 @@ export default function AnimalDayPopup() {
     const todayStr = `${today.getFullYear()}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 
     try {
-      const seen = localStorage.getItem(STORAGE_KEY);
+      const seen = lsGet(STORAGE_KEY);
       if (seen === todayStr) return;
     } catch {
       // localStorage indisponible (Firefox strict, navigation privée, iframe sandboxé)
@@ -42,7 +43,7 @@ export default function AnimalDayPopup() {
     const m = today.getMonth() + 1;
     const d = today.getDate();
     const todayStr = `${today.getFullYear()}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-    try { localStorage.setItem(STORAGE_KEY, todayStr); } catch { /* ignore */ }
+    try { lsSet(STORAGE_KEY, todayStr); } catch { /* ignore */ }
     setEvent(null);
   }
 

@@ -1,8 +1,9 @@
 'use client';
 
+import { lsRemove } from '@/lib/safe-storage';
 export default function CookieResetButton() {
   function reset() {
-    localStorage.removeItem('mespoilus_cookie_consent');
+    lsRemove('mespoilus_cookie_consent');
     window.location.reload();
   }
 

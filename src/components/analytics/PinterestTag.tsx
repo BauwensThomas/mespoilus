@@ -1,5 +1,6 @@
 'use client';
 
+import { lsGet } from '@/lib/safe-storage';
 import Script from 'next/script';
 import { useState, useEffect } from 'react';
 
@@ -9,7 +10,7 @@ export default function PinterestTag() {
   const [consented, setConsented] = useState(false);
 
   useEffect(() => {
-    const check = () => setConsented(localStorage.getItem(CONSENT_KEY) === 'accepted');
+    const check = () => setConsented(lsGet(CONSENT_KEY) === 'accepted');
     check();
     window.addEventListener('cookie-consent-updated', check);
     window.addEventListener('storage', check);

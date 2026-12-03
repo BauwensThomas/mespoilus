@@ -1,5 +1,6 @@
 'use client';
 
+import { lsGet } from '@/lib/safe-storage';
 import { useEffect, useRef, useState } from 'react';
 
 const PUB_ID = 'ca-pub-3549294158319032';
@@ -18,7 +19,7 @@ export default function AdBanner({ slot, variant = 'display', className = '' }: 
 
   useEffect(() => {
     if (!ADSENSE_ENABLED) return;
-    const check = () => setConsented(localStorage.getItem(CONSENT_KEY) === 'accepted');
+    const check = () => setConsented(lsGet(CONSENT_KEY) === 'accepted');
     check();
     window.addEventListener('storage', check);
     window.addEventListener('cookie-consent-updated', check);

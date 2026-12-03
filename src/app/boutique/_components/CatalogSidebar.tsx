@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { lsGet } from '@/lib/safe-storage';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef, useTransition, useEffect, useState } from 'react';
 import { Dog, Cat, Bird, Mouse, Zap, PawPrint, BookOpen, Layers, Utensils, Gamepad2, Sparkles, HeartPulse, Home, ShoppingBag } from 'lucide-react';
@@ -45,10 +46,10 @@ export default function CatalogSidebar({
   const [favCount, setFavCount] = useState(0);
 
   useEffect(() => {
-    const favs: string[] = JSON.parse(localStorage.getItem('mp_favorites') ?? '[]');
+    const favs: string[] = JSON.parse(lsGet('mp_favorites') ?? '[]');
     setFavCount(favs.length);
     const onFavChange = () => {
-      const updated: string[] = JSON.parse(localStorage.getItem('mp_favorites') ?? '[]');
+      const updated: string[] = JSON.parse(lsGet('mp_favorites') ?? '[]');
       setFavCount(updated.length);
     };
     window.addEventListener('mp:favorites', onFavChange);
@@ -232,7 +233,7 @@ export default function CatalogSidebar({
                 if (currentFavActive) {
                   navigate({ fav_ids: null });
                 } else {
-                  const favs: string[] = JSON.parse(localStorage.getItem('mp_favorites') ?? '[]');
+                  const favs: string[] = JSON.parse(lsGet('mp_favorites') ?? '[]');
                   navigate({ fav_ids: favs.length > 0 ? favs.join(',') : '00000000-0000-0000-0000-000000000000' });
                 }
               }}

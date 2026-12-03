@@ -1,5 +1,6 @@
 'use client';
 
+import { lsSet, ssGet, ssSet } from '@/lib/safe-storage';
 import { useEffect, useState, useRef, Suspense } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
@@ -38,13 +39,13 @@ function ConfirmationContent() {
           if (pollRef.current) clearInterval(pollRef.current);
           // Stocke le session_id si la devinette n'a pas encore été soumise
           if (!data.achat.devinette && sessionId) {
-            localStorage.setItem('grille_pending_session', sessionId);
+            lsSet('grille_pending_session', sessionId);
           }
           // GA4 : événement d'achat (1 pixel = 1 €), une seule fois par session
           const pixels = data.achat.positions?.length ?? 0;
           const gtag = (window as unknown as { gtag?: (...a: unknown[]) => void }).gtag;
-          if (gtag && pixels > 0 && !sessionStorage.getItem('grille_purchase_tracked_' + sessionId)) {
-            sessionStorage.setItem('grille_purchase_tracked_' + sessionId, '1');
+          if (gtag && pixels > 0 && !ssGet('grille_purchase_tracked_' + sessionId)) {
+            ssSet('grille_purchase_tracked_' + sessionId, '1');
             gtag('event', 'purchase', {
               transaction_id: sessionId,
               value: pixels,

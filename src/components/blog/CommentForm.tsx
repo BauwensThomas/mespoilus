@@ -1,5 +1,6 @@
 'use client';
 
+import { lsGet, lsSet } from '@/lib/safe-storage';
 import { useState, useEffect } from 'react';
 import { MessageCircle } from 'lucide-react';
 
@@ -15,7 +16,7 @@ export default function CommentForm({ slug }: { slug: string }) {
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(LS_KEY);
+      const saved = lsGet(LS_KEY);
       if (saved) setEmail(saved);
     } catch { /* ignore */ }
   }, []);
@@ -34,7 +35,7 @@ export default function CommentForm({ slug }: { slug: string }) {
       const data = await res.json();
       if (!res.ok) { setError(data.error ?? 'Erreur'); return; }
       if (cleanEmail) {
-        try { localStorage.setItem(LS_KEY, cleanEmail); } catch { /* ignore */ }
+        try { lsSet(LS_KEY, cleanEmail); } catch { /* ignore */ }
       }
       setDone(true);
     } catch {

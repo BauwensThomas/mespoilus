@@ -1,5 +1,6 @@
 'use client';
 
+import { lsGet } from '@/lib/safe-storage';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Heart, ArrowLeft, LayoutGrid, List, Info } from 'lucide-react';
@@ -9,7 +10,7 @@ import type { CatalogItem } from '@/app/boutique/_components/CatalogGrid';
 
 function getVisitorId(): string | null {
   if (typeof window === 'undefined') return null;
-  return localStorage.getItem('mp_visitor_id');
+  return lsGet('mp_visitor_id');
 }
 
 export default function FavorisPage() {

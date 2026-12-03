@@ -1,5 +1,6 @@
 'use client';
 
+import { lsGet, lsSet } from '@/lib/safe-storage';
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { Cookie, X, CheckCircle2 } from 'lucide-react';
@@ -10,18 +11,18 @@ export default function CookieBanner() {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const stored = localStorage.getItem(CONSENT_KEY);
+    const stored = lsGet(CONSENT_KEY);
     if (!stored) setVisible(true);
   }, []);
 
   function accept() {
-    localStorage.setItem(CONSENT_KEY, 'accepted');
+    lsSet(CONSENT_KEY, 'accepted');
     window.dispatchEvent(new Event('cookie-consent-updated'));
     setVisible(false);
   }
 
   function refuse() {
-    localStorage.setItem(CONSENT_KEY, 'refused');
+    lsSet(CONSENT_KEY, 'refused');
     setVisible(false);
   }
 

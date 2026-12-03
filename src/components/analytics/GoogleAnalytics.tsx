@@ -1,5 +1,6 @@
 'use client';
 
+import { lsGet } from '@/lib/safe-storage';
 import Script from 'next/script';
 import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
@@ -16,7 +17,7 @@ export default function GoogleAnalytics() {
 
   useEffect(() => {
   const check = () => {
-    setConsented(localStorage.getItem(CONSENT_KEY) === 'accepted');
+    setConsented(lsGet(CONSENT_KEY) === 'accepted');
   };
   check();
 

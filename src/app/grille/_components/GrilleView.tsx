@@ -1,5 +1,6 @@
 'use client';
 
+import { lsGet, lsRemove } from '@/lib/safe-storage';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import { Lock, Trophy, Users, Zap, X, Timer, Share2, Check } from 'lucide-react';
@@ -98,7 +99,7 @@ export default function GrilleView({
   }, [endsAt]);
 
   useEffect(() => {
-    const session = localStorage.getItem('grille_pending_session');
+    const session = lsGet('grille_pending_session');
     if (!session) return;
     fetch(`/api/grille/confirmation?session_id=${session}`)
       .then(r => r.json())
@@ -106,7 +107,7 @@ export default function GrilleView({
         if (d.achat && !d.achat.devinette) {
           setPendingSession(session);
         } else {
-          localStorage.removeItem('grille_pending_session');
+          lsRemove('grille_pending_session');
         }
       })
       .catch(() => {});
@@ -125,7 +126,7 @@ export default function GrilleView({
     setPendingResult(data);
     setPendingSubmitting(false);
     if (!data.error) {
-      localStorage.removeItem('grille_pending_session');
+      lsRemove('grille_pending_session');
       refreshData();
     }
   };

@@ -1,5 +1,6 @@
 ﻿'use client';
 
+import { lsGet } from '@/lib/safe-storage';
 import { useEffect, useState, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Heart } from 'lucide-react';
@@ -11,10 +12,10 @@ export default function MobileFavoritesFilter({ active }: { active: boolean }) {
   const [favCount, setFavCount] = useState(0);
 
   useEffect(() => {
-    const favs: string[] = JSON.parse(localStorage.getItem('mp_favorites') ?? '[]');
+    const favs: string[] = JSON.parse(lsGet('mp_favorites') ?? '[]');
     setFavCount(favs.length);
     const onFavChange = () => {
-      const updated: string[] = JSON.parse(localStorage.getItem('mp_favorites') ?? '[]');
+      const updated: string[] = JSON.parse(lsGet('mp_favorites') ?? '[]');
       setFavCount(updated.length);
     };
     window.addEventListener('mp:favorites', onFavChange);
@@ -27,7 +28,7 @@ export default function MobileFavoritesFilter({ active }: { active: boolean }) {
     if (active) {
       p.delete('fav_ids');
     } else {
-      const favs: string[] = JSON.parse(localStorage.getItem('mp_favorites') ?? '[]');
+      const favs: string[] = JSON.parse(lsGet('mp_favorites') ?? '[]');
       p.set('fav_ids', favs.length > 0 ? favs.join(',') : '00000000-0000-0000-0000-000000000000');
     }
     start(() => router.push(`/boutique?${p.toString()}`, { scroll: false }));

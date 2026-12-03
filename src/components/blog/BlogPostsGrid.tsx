@@ -1,5 +1,6 @@
 'use client';
 
+import { lsGet, lsSet } from '@/lib/safe-storage';
 import { useState, useEffect } from 'react';
 import { LayoutGrid, List, Dog, Cat, Bird, Mouse, Zap, PawPrint } from 'lucide-react';
 import Image from 'next/image';
@@ -96,13 +97,13 @@ export default function BlogPostsGrid({ articles, activeCategory, search, label,
   useEffect(() => { setVisibleCount(PAGE_SIZE); }, [activeCategory, search]);
 
   useEffect(() => {
-    const saved = localStorage.getItem('blog-view');
+    const saved = lsGet('blog-view');
     if (saved === 'list' || saved === 'grid') setView(saved);
   }, []);
 
   function toggle(v: 'grid' | 'list') {
     setView(v);
-    localStorage.setItem('blog-view', v);
+    lsSet('blog-view', v);
   }
 
   const showFeat = showFeatured ?? (!activeCategory && !search);
