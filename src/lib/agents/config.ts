@@ -56,7 +56,9 @@ Style de réponse :
     borderColor: 'border-purple-400/30',
     icon: 'pen-tool',
     model: MODELS.haiku,
-    maxTokens: 5000,
+    // 12000 (+ 4000 de marge de réflexion ajoutés par runAgent) : à 5000 + 4000, l'article du 02/12/2026
+    // a été tronqué (Haiku 5.5 réfléchit avant d'écrire). Seuls les tokens produits sont facturés.
+    maxTokens: 12000,
     systemPrompt: `Tu es Marie, la rédactrice de contenu de Mes Poilus, spécialisée dans les animaux de compagnie pour l'ensemble du monde francophone.
 
 Marchés couverts : Belgique (prioritaire), France, Suisse, Luxembourg, Canada francophone, Afrique francophone.
