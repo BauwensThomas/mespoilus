@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server';
 import { pingIndexNow } from '@/lib/indexnow';
 import { GSC_SITE_ORIGIN } from '@/lib/gsc';
+import { revalidateSeoOverrides } from '@/lib/seo-overrides';
 
 export interface SeoSuggestion {
   id: string;
@@ -57,6 +58,7 @@ export async function applySuggestion(suggestion: SeoSuggestion): Promise<ApplyR
             { onConflict: 'url_path' })
         : await supabase.from('articles').update({ meta_description: suggestion.proposed_value }).eq('slug', slug);
       if (error) return { ok: false, error: error.message };
+      if (suggestion.suggestion_type === 'title') revalidateSeoOverrides();
       await pingIndexNow(`${GSC_SITE_ORIGIN}${suggestion.page}`);
       return { ok: true };
     }
@@ -83,6 +85,7 @@ export async function applySuggestion(suggestion: SeoSuggestion): Promise<ApplyR
       .from('seo_meta_overrides')
       .upsert({ url_path: suggestion.page, [column]: suggestion.proposed_value, updated_at: new Date().toISOString() }, { onConflict: 'url_path' });
     if (error) return { ok: false, error: error.message };
+    revalidateSeoOverrides();
     await pingIndexNow(`${GSC_SITE_ORIGIN}${suggestion.page}`);
     return { ok: true };
   } catch (e) {

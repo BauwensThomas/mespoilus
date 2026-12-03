@@ -10,19 +10,25 @@ import PinterestTag from '@/components/analytics/PinterestTag';
 import ExternalLinks from '@/components/ExternalLinks';
 import AnalyticsPublic from '@/components/AnalyticsPublic';
 import { SpeedInsights } from '@vercel/speed-insights/next';
+import { unstable_cache } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/server';
 import { isGrilleVisible, isNoelEnabled } from '@/lib/site-settings';
 import { isGiftSeason, isNoelSeason } from '@/lib/noel';
 
+// Badge admin "annonces en attente" : compté une fois par heure (aligné sur l'ISR de l'accueil) au lieu d'à chaque rendu
+// de page (03/12/2026 : ~8 000 requêtes HEAD par jour, quota de logs Supabase dépassé).
+// La Sidebar admin rafraîchit déjà le compteur côté client (/api/admin/pending-count).
+const cachedPendingCount = unstable_cache(async (): Promise<number> => {
+  const { count, error } = await createAdminClient()
+    .from('adoption_posts')
+    .select('id', { count: 'exact', head: true })
+    .eq('status', 'pending');
+  if (error) throw error;
+  return count ?? 0;
+}, ['adoption-pending-count'], { revalidate: 3600 });
+
 async function getPendingCount(): Promise<number> {
-  try {
-    const supabase = createAdminClient();
-    const { count } = await supabase
-      .from('adoption_posts')
-      .select('*', { count: 'exact', head: true })
-      .eq('status', 'pending');
-    return count ?? 0;
-  } catch { return 0; }
+  try { return await cachedPendingCount(); } catch { return 0; }
 }
 
 export function generateMetadata(): Metadata {

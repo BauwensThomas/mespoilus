@@ -1,15 +1,19 @@
 import type { Metadata } from 'next';
-import { createAdminClient, createClient } from '@/lib/supabase/server';
+import { cache } from 'react';
+import { createAdminClient } from '@/lib/supabase/server';
 import { redirect, permanentRedirect } from 'next/navigation';
 import Link from 'next/link';
-import { ExternalLink, Star, Tag, Weight, Heart, EyeOff } from 'lucide-react';
+import { ExternalLink, Star, Tag, Weight, Heart } from 'lucide-react';
 import BackBreadcrumb from './_components/BackBreadcrumb';
 import FavoriteButton from '../_components/FavoriteButton';
 import ProductImage from '@/components/boutique/ProductImage';
 import DirectionalTransition from '@/components/ui/DirectionalTransition';
 import { getMetaOverride } from '@/lib/seo-overrides';
 
+// Fiche en cache 1 h par produit (ISR, 03/12/2026). Avant, le contrôle de session admin (cookies)
+// rendait chaque visite dynamique : ~2 000 rendus et ~8 000 requêtes Supabase par jour (robots).
 export const revalidate = 3600;
+export async function generateStaticParams() { return []; }
 
 const CATEGORY_LABELS: Record<string, string> = {
   chiens: 'Chiens', chats: 'Chats', oiseaux: 'Oiseaux',
@@ -35,7 +39,8 @@ function toEUR(price: number, currency: string): number | null {
   return rate ? Math.round(price * rate) : null;
 }
 
-async function getCatalogEntry(id: string) {
+// cache() : une seule lecture partagée entre generateMetadata et la page
+const getCatalogEntry = cache(async function getCatalogEntry(id: string) {
   const supabase = createAdminClient();
 
   const [catalogRes, offersRes] = await Promise.all([
@@ -53,7 +58,10 @@ async function getCatalogEntry(id: string) {
       .order('price', { ascending: true }),
   ]);
 
-  if (catalogRes.error || !catalogRes.data) return null;
+  // Erreur passagère (autre que "aucune ligne") : on lève, l'ISR garde l'ancienne version de la
+  // page au lieu de mettre en cache une redirection vers /boutique pendant 1 h
+  if (catalogRes.error && catalogRes.error.code !== 'PGRST116') throw catalogRes.error;
+  if (!catalogRes.data) return null;
 
   // Garder 1 offre par marchand (la moins chère)
   const merchantMap = new Map<string, NonNullable<typeof offersRes.data>[0]>();
@@ -69,23 +77,18 @@ async function getCatalogEntry(id: string) {
     catalog: catalogRes.data,
     offers,
   };
-}
+});
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
-  const supabase = createAdminClient();
-  const { data } = await supabase
-    .from('products_catalog')
-    .select('name, brand, category')
-    .eq('id', id)
-    .single();
+  const data = (await getCatalogEntry(id))?.catalog;
 
-  if (!data) return { title: 'Produit - Mes Poilus' };
+  if (!data) return { title: 'Produit' };
 
   const override = await getMetaOverride(`/boutique/${id}`);
 
   return {
-    title: override?.title ?? `${data.name} - Mes Poilus`,
+    title: override?.title ?? data.name,
     description: override?.description ?? `Comparez les prix pour ${data.name}${data.brand ? ` de ${data.brand}` : ''}. Trouvez la meilleure offre chez nos marchands partenaires.`,
     // noindex : descriptions copiées des flux affiliés (Awin/CJ) = contenu dupliqué/fin.
     // On retire ces ~6000 fiches de l'index (qualité globale du site + AdSense) ; les liens
@@ -96,16 +99,14 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
 export default async function ProductDetailPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const [result, { data: { user } }] = await Promise.all([
-    getCatalogEntry(id),
-    createClient().then(s => s.auth.getUser()),
-  ]);
-  const isAdmin = !!user;
+  const result = await getCatalogEntry(id);
 
   // Produit supprime du catalogue : redirection 308 (permanente) plutot qu'un 404 sec,
   // pour recuperer le jus SEO des anciens backlinks/liens indexes vers ces fiches.
   if (!result) permanentRedirect('/boutique');
-  if (result.catalog.status === 'hidden' && !isAdmin) redirect('/boutique');
+  // Produit masqué : redirigé pour tout le monde (page en cache, pas de session lue côté serveur).
+  // L'admin gère les produits masqués depuis /boutique-v2-admin?status=hidden.
+  if (result.catalog.status === 'hidden') redirect('/boutique');
 
   const { catalog, offers } = result;
   const bestOffer = offers[0] ?? null;
@@ -115,14 +116,6 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   return (
     <DirectionalTransition>
     <div className="min-h-screen pb-20">
-      {isAdmin && catalog.status === 'hidden' && (
-        <div className="sticky top-0 z-50 flex items-center gap-3 px-4 py-2 bg-red-600/95 backdrop-blur text-white text-xs">
-          <EyeOff size={13} />
-          <span className="font-semibold">Produit masqué</span>
-          <span className="text-red-200">- visible uniquement pour les admins</span>
-          <Link href="/boutique-v2-admin?status=hidden" className="ml-auto underline hover:text-red-100">Gérer les produits masqués</Link>
-        </div>
-      )}
       <div className="max-w-screen-2xl mx-auto px-4 md:px-8 py-6">
 
         {/* Fil d'ariane */}

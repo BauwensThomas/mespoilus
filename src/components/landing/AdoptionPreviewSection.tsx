@@ -1,4 +1,3 @@
-import { unstable_noStore } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/server';
 import Image from 'next/image';
 import Link from 'next/link';
@@ -23,8 +22,10 @@ const LABEL: Record<string, string> = {
 // annonces au hasard. Avant, une seule annonce par espèce : 2 chiens = 1 seule carte visible.
 const MAX_POSTS = 5;
 
+// Pas de unstable_noStore() (retiré le 03/12/2026) : il rendait TOUTE la page d'accueil dynamique,
+// soit ~1 800 rendus et ~15 000 requêtes Supabase par jour. Le tirage change maintenant à chaque
+// régénération de l'accueil (revalidate 1 h) et à chaque approbation/suppression d'annonce.
 async function getPreviewPosts() {
-  unstable_noStore();
   const { data } = await createAdminClient()
     .from('adoption_posts')
     .select('id,animal_type,breed,age,region,photo_urls,photo_focus,poster_name')

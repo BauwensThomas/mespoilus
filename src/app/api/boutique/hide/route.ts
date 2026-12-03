@@ -1,5 +1,6 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
+import { revalidatePath } from 'next/cache';
 
 export async function POST(req: NextRequest) {
   const supabase = await createClient();
@@ -18,6 +19,8 @@ export async function POST(req: NextRequest) {
     .eq('id', catalog_id);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  // Fiche produit en cache (ISR) : masquer/réafficher doit s'appliquer tout de suite
+  revalidatePath(`/boutique/${catalog_id}`);
 
   await adminSupabase.from('activity_logs').insert({
     agent_id: 'thomas', agent_name: 'Thomas',

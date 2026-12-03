@@ -95,6 +95,7 @@ async function approvePost(id: string) {
   }
 
   revalidatePath('/adoption-admin');
+  revalidatePath('/'); // aperçu des annonces sur l'accueil (page en cache depuis le 03/12/2026)
 }
 
 async function sharePost(id: string) {
@@ -152,6 +153,7 @@ async function deletePost(id: string) {
     contact_info:   null,
   }).eq('id', id);
   revalidatePath('/adoption-admin');
+  revalidatePath('/');
 }
 
 async function getData(status: string, animal?: string, reason?: string, search?: string) {
