@@ -5,7 +5,7 @@ import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { AGENTS } from '@/lib/agents/config';
 import { logout } from '@/app/actions/auth';
-import { Zap, Target, Shield, BookOpen, ShoppingBag, Package, PawPrint, LogOut, Briefcase, PenTool, Search, Smartphone, Code, MessageCircle, BarChart3, Mail, Home, ChevronLeft, Menu, FileText, ClipboardList, Star, Send, Grid3x3, Users, QrCode, Bot, ChevronRight } from 'lucide-react';
+import { Zap, Target, Shield, BookOpen, ShoppingBag, Package, PawPrint, LogOut, Briefcase, PenTool, Search, Smartphone, Code, MessageCircle, BarChart3, Mail, Home, ChevronLeft, Menu, FileText, ClipboardList, Star, Send, Grid3x3, Users, QrCode, Bot, ChevronRight, Share2 } from 'lucide-react';
 import clsx from 'clsx';
 
 function getAgentIcon(iconId: string) {
@@ -34,6 +34,7 @@ const navItems = [
   { href: '/races-admin',    label: 'Fiches races',     icon: ClipboardList, isPublic: false },
   { href: '/avis-admin',     label: 'Avis',             icon: Star,          isPublic: false },
   { href: '/seo-admin',      label: 'Suggestions SEO',  icon: Search,        isPublic: false },
+  { href: '/partages-admin', label: 'Partages',         icon: Share2,        isPublic: false },
   { href: '/guides-admin',     label: 'Guides PDF',       icon: FileText,      isPublic: false },
   { href: '/partenaires-admin', label: 'Partenaires',     icon: Star,          isPublic: false },
   { href: '/outreach-admin',   label: 'Prospection',      icon: Send,          isPublic: false },

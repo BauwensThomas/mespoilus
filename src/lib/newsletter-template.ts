@@ -180,6 +180,12 @@ export function buildNewsletterHtml(opts: {
         ${textToHtml(conseil)}
 
         <p style="margin:24px 0 0;font-size:15px;color:${MUTED}">À très vite,<br><strong>Sofia &amp; l'équipe Mes Poilus</strong></p>
+
+        <!-- Demande d'avis (03/12/2026) : très peu d'avis sur le site -->
+        <div style="margin:24px 0 0;padding:16px 18px;background:#fff7ed;border:1px solid #fed7aa;border-radius:12px;text-align:center">
+          <p style="margin:0 0 10px;font-size:14px;color:${TEXT}">Mes Poilus vous est utile ? Votre avis aide d'autres propriétaires à nous découvrir.</p>
+          <a href="https://www.mespoilus.com/avis" style="display:inline-block;background:${ORANGE};color:#fff;font-size:14px;font-weight:700;padding:10px 22px;border-radius:8px;text-decoration:none">Donner mon avis</a>
+        </div>
       </td></tr>
 
       <!-- Footer orange -->

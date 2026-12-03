@@ -37,23 +37,24 @@ export async function GET(req: Request) {
   for (const post of posts ?? []) {
     if (!post.delete_token) continue;
 
-    const deleteUrl = `${BASE_URL}/adoption/supprimer?id=${post.id}&token=${post.delete_token}`;
-
+    const deleteUrl  = `${BASE_URL}/adoption/supprimer?id=${post.id}&token=${post.delete_token}`;
+    // Lien direct "adopté" : raison pré-sélectionnée, puis question "grâce à Mes Poilus ?" et avis (03/12/2026)
+    const adoptedUrl = `${deleteUrl}&raison=adopte`;
     try {
       await sendEmail({
         to: post.email,
-        subject: `Votre ${post.animal_type} a-t-il trouvé un foyer ? 🐾`,
-        html: emailWrapper('Votre animal a-t-il trouve un foyer ?', `
+        // Pas d'emoji dans les emails (règle du site)
+        subject: `Votre ${post.animal_type} a-t-il trouvé une famille ?`,
+        html: emailWrapper('Votre animal a-t-il trouvé une famille ?', `
           <p>Bonjour <strong>${post.poster_name}</strong>,</p>
           <p>Votre annonce d'adoption pour votre <strong>${post.animal_type}</strong> (${post.region}) est en ligne depuis plus d'une semaine.</p>
-          <p>Votre animal a-t-il trouve un foyer ? Si c'est le cas, pensez a supprimer votre annonce !</p>
+          <p>Votre animal a-t-il trouvé une famille ? Dites-le-nous en un clic : l'annonce sera retirée et vous pourrez nous dire si l'adoptant vous a trouvé grâce à Mes Poilus.</p>
           <div style="text-align:center;margin:28px 0">
-            <a href="${deleteUrl}" style="display:inline-block;background:#ef4444;color:#fff;font-weight:600;font-size:15px;padding:12px 28px;border-radius:10px;text-decoration:none">Oui, supprimer mon annonce</a>
+            <a href="${adoptedUrl}" style="display:inline-block;background:#10b981;color:#fff;font-weight:600;font-size:15px;padding:12px 28px;border-radius:10px;text-decoration:none">Oui, mon animal a été adopté</a>
           </div>
-          <p style="font-size:13px;color:#6b7280">Si votre animal n'a pas encore trouve de famille, ne faites rien - votre annonce reste visible.</p>
+          <p style="font-size:13px;color:#6b7280">Pas encore adopté ? Ne faites rien, votre annonce reste visible. Pour la retirer pour une autre raison : <a href="${deleteUrl}" style="color:#6b7280">retirer mon annonce</a>.</p>
         `),
       });
-
       await supabase
         .from('adoption_posts')
         .update({ followup_sent_at: new Date().toISOString() })

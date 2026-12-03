@@ -4,9 +4,13 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import StarRatingInput from './StarRatingInput';
 
-export default function ReviewForm() {
+/**
+ * defaultName / source / title : utilisés après une adoption (page /adoption/supprimer, 03/12/2026)
+ * pour pré-remplir le prénom et marquer l'avis comme venant d'une adoption. Sans redirection dans ce cas.
+ */
+export default function ReviewForm({ defaultName = '', source = 'site', title = 'Laisser un avis' }: { defaultName?: string; source?: 'site' | 'adoption'; title?: string } = {}) {
   const router = useRouter();
-  const [name, setName] = useState('');
+  const [name, setName] = useState(defaultName);
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -31,7 +35,7 @@ export default function ReviewForm() {
       const res = await fetch('/api/reviews/submit', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name.trim(), rating, comment: comment.trim() || undefined }),
+        body: JSON.stringify({ name: name.trim(), rating, comment: comment.trim() || undefined, source }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -40,7 +44,7 @@ export default function ReviewForm() {
         return;
       }
       setSent(true);
-      setTimeout(() => router.push('/?avis=merci'), 1200);
+      if (source === 'site') setTimeout(() => router.push('/?avis=merci'), 1200);
     } catch {
       setError('Erreur réseau, réessayez plus tard.');
       setSending(false);
@@ -57,7 +61,7 @@ export default function ReviewForm() {
 
   return (
     <form onSubmit={handleSubmit} className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-3">
-      <h2 className="text-base font-bold text-gray-900">Laisser un avis</h2>
+      <h2 className="text-base font-bold text-gray-900">{title}</h2>
 
       <div>
         <label htmlFor="review-name" className="block text-sm font-medium text-gray-700 mb-0.5">Prénom</label>

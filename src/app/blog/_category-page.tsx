@@ -8,6 +8,8 @@ import Breadcrumb from '@/components/ui/Breadcrumb';
 import AdBanner from '@/components/ui/AdBanner';
 import BlogSearchBar from '@/components/blog/BlogSearchBar';
 import { Dog, Cat, Bird, Mouse, Zap, PawPrint, Globe } from 'lucide-react';
+import NewsletterBox from '@/components/newsletter/NewsletterBox';
+import { NEWSLETTER_ANIMAL_LABEL, pickGuide } from '@/lib/newsletter-box';
 
 export const CATEGORY_META: Record<string, {
   label: string;
@@ -79,7 +81,7 @@ async function getArticles(category: string, search?: string): Promise<Article[]
 
 export async function CategoryPageContent({ category, search }: { category: string; search?: string }) {
   const meta = CATEGORY_META[category];
-  const articles = await getArticles(category, search);
+  const [articles, guide] = await Promise.all([getArticles(category, search), pickGuide(category, category)]);
 
   return (
     <div className="min-h-screen px-6 md:px-8 py-6 space-y-5">
@@ -142,6 +144,13 @@ export async function CategoryPageContent({ category, search }: { category: stri
           showFeatured={!search}
         />
       )}
+
+      <NewsletterBox
+        animalLabel={NEWSLETTER_ANIMAL_LABEL[category] ?? null}
+        guide={guide}
+        source={`blog:${category}`}
+        title="Ne manquez aucun conseil"
+      />
 
       <AdBanner slot="1266534148" variant="in-article" className="mt-6" />
     </div>

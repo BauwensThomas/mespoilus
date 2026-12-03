@@ -127,6 +127,9 @@ async function getCategoryPhotosFromDB(): Promise<Record<string, { url: string; 
   }
 }
 
+/** Nombre d'avis approuvés à partir duquel la note s'affiche sur l'accueil */
+const HOME_REVIEWS_MIN = 50;
+
 async function getReviewsForHome() {
   try {
     const supabase = createAdminClient();
@@ -302,8 +305,10 @@ export default async function LandingPage() {
       </Suspense>
 
       {/* ── AVIS ────────────────────────────────────────────────────────────
-          Une seule ligne (25/11/2026) : peu d'avis pour l'instant, la liste complète est sur /avis. */}
-      {reviews.total > 0 && (
+          Une seule ligne (25/11/2026) : peu d'avis pour l'instant, la liste complète est sur /avis.
+          Masquée tant qu'il y a moins de 50 avis (décision de Thomas du 03/12/2026 : "3 avis, ça ne
+          donne pas envie"). La page /avis et le lien du pied de page restent accessibles. */}
+      {reviews.total >= HOME_REVIEWS_MIN && (
         <section aria-label="Avis des visiteurs" className="px-6 py-4 bg-gray-50 border-y border-gray-100">
           <Link href="/avis" className="max-w-6xl mx-auto flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-gray-600 focus-ring group">
             <StarRatingDisplay rating={reviews.average} size={16} />

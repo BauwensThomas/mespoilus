@@ -9,6 +9,7 @@ import { fr } from 'date-fns/locale';
 import { PawPrint, Dog, Cat, Bird, Mouse, Zap, Heart, ArrowLeft, Mail, ChevronLeft, ChevronRight, User, Trash2, Send, CheckCircle2, AlertCircle } from 'lucide-react';
 import type { AdoptionPost } from '@/types';
 import { frameStyle } from '@/lib/image-focus';
+import ShareButtons from '@/components/ui/ShareButtons';
 
 const ANIMAL_TYPES = [
   { id: 'chien',   label: 'Chien',   icon: Dog   },
@@ -124,6 +125,15 @@ export default function AdoptionDetailClient({ post }: { post: AdoptionPost }) {
             {typeInfo?.label ?? post.animal_type}{post.breed ? ` · ${post.breed}` : ''}
           </span>
         </div>
+
+        {/* Partage : une annonce partagée a plus de chances de trouver une famille (03/12/2026) */}
+        <ShareButtons
+          url={`${process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.mespoilus.com'}/adoption/${post.id}`}
+          title={`${typeInfo?.label ?? 'Animal'}${post.breed ? ` (${post.breed})` : ''} à adopter${post.region ? ` à ${post.region}` : ''}`}
+          image={photos[0] ?? null}
+          label="Partagez cette annonce :"
+          className="fade-up"
+        />
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
 

@@ -10,7 +10,7 @@ export async function POST(req: NextRequest) {
   const { allowed } = await checkRateLimit(`review:${ip}`, 86_400_000, 1);
   if (!allowed) return NextResponse.json({ error: 'Vous avez déjà laissé un avis récemment, merci !' }, { status: 429 });
 
-  const { name, rating, comment } = await req.json();
+  const { name, rating, comment, source } = await req.json();
 
   if (!name?.trim() || name.trim().length < 2 || name.trim().length > 60)
     return NextResponse.json({ error: 'Nom requis (2 à 60 caractères).' }, { status: 400 });
@@ -27,6 +27,7 @@ export async function POST(req: NextRequest) {
     name: name.trim(),
     rating: ratingNum,
     comment: comment?.trim() || null,
+    source: source === 'adoption' ? 'adoption' : 'site',
   });
 
   if (error) return NextResponse.json({ error: 'Erreur serveur.' }, { status: 500 });

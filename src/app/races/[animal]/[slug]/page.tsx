@@ -10,6 +10,7 @@ import { createAdminClient } from '@/lib/supabase/server';
 import { ANIMAL_URL_MAP, ANIMAL_LABEL, ANIMAL_EMOJI, ANIMAL_GRADIENT, ANIMAL_URL, type Breed } from '@/lib/breeds-list';
 import type { Article } from '@/types';
 import AdBanner from '@/components/ui/AdBanner';
+import ShareButtons from '@/components/ui/ShareButtons';
 import { isRacePageIndexable, NOINDEX_FOLLOW } from '@/lib/breed-indexing';
 
 export const revalidate = 3600;
@@ -183,6 +184,7 @@ export default async function BreedPage({ params }: Props) {
         </div>
         <h1 className="text-3xl font-bold text-gray-900 tracking-tight">{breed.name}</h1>
         {c.excerpt && <p className="text-gray-500 text-sm mt-1">{c.excerpt}</p>}
+        <ShareButtons url={`${appUrl}/races/${animal}/${slug}`} title={`${breed.name} : fiche race`} image={photo} className="mt-4" />
       </div>
 
       {/* Bannière orange avec animation */}

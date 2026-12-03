@@ -43,7 +43,7 @@ async function getData() {
 
 // ─── Composant avis ────────────────────────────────────────────────────────
 
-type Review = { id: string; name: string; rating: number; comment: string | null; created_at: string; status: string };
+type Review = { id: string; name: string; rating: number; comment: string | null; created_at: string; status: string; source?: string };
 
 function ReviewCard({ r, showActions }: { r: Review; showActions: boolean }) {
   const approveWithId = approveReview.bind(null, r.id);
@@ -55,6 +55,7 @@ function ReviewCard({ r, showActions }: { r: Review; showActions: boolean }) {
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-2 mb-1.5 flex-wrap">
           <span className="font-semibold text-sm text-gray-900">{r.name}</span>
+          {r.source === 'adoption' && <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">Après une adoption</span>}
           <StarRatingDisplay rating={r.rating} size={13} />
           <span className="text-xs text-gray-400 ml-auto">{date}</span>
         </div>

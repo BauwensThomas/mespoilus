@@ -10,15 +10,17 @@ export async function POST(req: NextRequest) {
   if (!allowed) return NextResponse.json({ error: 'Trop de tentatives. Réessayez dans 1h.' }, { status: 429 });
 
   try {
-    const { id, token, reason } = await req.json();
+    const { id, token, reason, adoptedVia } = await req.json();
     if (!id || !token) return NextResponse.json({ error: 'Données manquantes' }, { status: 400 });
 
     const deletedReason = reason === 'adopted' ? 'adopted' : 'error';
+    // "Adopté grâce à Mes Poilus ?" (03/12/2026) : uniquement pour une adoption
+    const via = deletedReason === 'adopted' && ['mespoilus', 'ailleurs', 'inconnu'].includes(adoptedVia) ? adoptedVia : null;
 
     const supabase = createAdminClient();
     const { data: post } = await supabase
       .from('adoption_posts')
-      .select('delete_token')
+      .select('delete_token, poster_name')
       .eq('id', id)
       .eq('status', 'approved')
       .single();
@@ -34,6 +36,7 @@ export async function POST(req: NextRequest) {
       deleted_at:     new Date().toISOString(),
       deleted_by:     'user',
       deleted_reason: deletedReason,
+      adopted_via:    via,
       poster_name:    'Anonymisé',
       email:          'supprime@mespoilus.com',
       contact_info:   null,
@@ -44,7 +47,8 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Erreur lors de la suppression' }, { status: 500 });
     }
 
-    return NextResponse.json({ success: true });
+    // Prénom renvoyé (avant anonymisation) pour pré-remplir le formulaire d'avis qui suit
+    return NextResponse.json({ success: true, firstName: (post.poster_name ?? '').split(' ')[0].slice(0, 60) });
   } catch (err) {
     console.error('[adoption:delete]', err);
     return NextResponse.json({ error: 'Erreur serveur' }, { status: 500 });

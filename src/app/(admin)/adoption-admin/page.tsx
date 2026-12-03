@@ -177,14 +177,25 @@ async function getData(status: string, animal?: string, reason?: string, search?
     q = q.or(`poster_name.ilike.%${search}%,region.ilike.%${search}%,description.ilike.%${search}%`);
   }
 
-  const [postsRes, animalCountsRes, pendingCount, approvedCount, rejectedCount, deletedCount] = await Promise.all([
+  const [postsRes, animalCountsRes, pendingCount, approvedCount, rejectedCount, deletedCount, adoptedRes] = await Promise.all([
     q,
     supabase.from('adoption_posts').select('animal_type').eq('status', status),
     supabase.from('adoption_posts').select('id', { count: 'exact', head: true }).eq('status', 'pending'),
     supabase.from('adoption_posts').select('id', { count: 'exact', head: true }).eq('status', 'approved'),
     supabase.from('adoption_posts').select('id', { count: 'exact', head: true }).eq('status', 'rejected'),
     supabase.from('adoption_posts').select('id', { count: 'exact', head: true }).eq('status', 'deleted'),
+    // Adoptions déclarées et rôle de Mes Poilus (adopted_via, 03/12/2026)
+    supabase.from('adoption_posts').select('adopted_via').eq('deleted_reason', 'adopted'),
   ]);
+
+  const adoption = { total: 0, mespoilus: 0, ailleurs: 0, inconnu: 0, nonRenseigne: 0 };
+  for (const r of (adoptedRes.data ?? []) as { adopted_via: string | null }[]) {
+    adoption.total++;
+    if (r.adopted_via === 'mespoilus') adoption.mespoilus++;
+    else if (r.adopted_via === 'ailleurs') adoption.ailleurs++;
+    else if (r.adopted_via === 'inconnu') adoption.inconnu++;
+    else adoption.nonRenseigne++;
+  }
 
   const animalCounts: Record<string, number> = {};
   for (const row of (animalCountsRes.data ?? [])) {
@@ -194,6 +205,7 @@ async function getData(status: string, animal?: string, reason?: string, search?
   return {
     posts:        (postsRes.data as AdoptionPost[]) ?? [],
     animalCounts,
+    adoption,
     statusCounts: {
       pending:  pendingCount.count  ?? 0,
       approved: approvedCount.count ?? 0,
@@ -241,7 +253,7 @@ export default async function ModerationPage({ searchParams }: Props) {
   const activeAnimal = sp.animal ?? 'all';
   const activeReason = sp.reason ?? 'all';
   const activeSearch = sp.q ?? '';
-  const { posts, animalCounts, statusCounts } = await getData(activeStatus, activeAnimal, activeReason, activeSearch);
+  const { posts, animalCounts, statusCounts, adoption } = await getData(activeStatus, activeAnimal, activeReason, activeSearch);
 
   const qParam = activeSearch ? `&q=${encodeURIComponent(activeSearch)}` : '';
 
@@ -261,6 +273,15 @@ export default async function ModerationPage({ searchParams }: Props) {
       <div>
         <h1 className="text-3xl font-bold text-gray-900 tracking-tight">Adoption</h1>
         <p className="text-gray-500 text-base mt-1">Annonces d'adoption</p>
+      </div>
+
+      {/* Bilan des adoptions déclarées par les déposants (page de retrait / email de relance) */}
+      <div className="flex flex-wrap gap-2 text-sm">
+        <span className="px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800"><strong>{adoption.total}</strong> adoption{adoption.total > 1 ? 's' : ''} déclarée{adoption.total > 1 ? 's' : ''}</span>
+        <span className="px-3 py-1.5 rounded-lg bg-orange-50 border border-orange-200 text-orange-800">Grâce à Mes Poilus : <strong>{adoption.mespoilus}</strong></span>
+        <span className="px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-gray-700">Ailleurs : <strong>{adoption.ailleurs}</strong></span>
+        <span className="px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-gray-700">Ne sait pas : <strong>{adoption.inconnu}</strong></span>
+        {adoption.nonRenseigne > 0 && <span className="px-3 py-1.5 rounded-lg bg-gray-50 border border-gray-200 text-gray-500">Non renseigné (avant le 03/12/2026) : {adoption.nonRenseigne}</span>}
       </div>
 
       {/* Onglets statut */}

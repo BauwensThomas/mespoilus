@@ -13,6 +13,9 @@ import Image from 'next/image';
 import DirectionalTransition from '@/components/ui/DirectionalTransition';
 import AdBanner from '@/components/ui/AdBanner';
 import CommentForm from '@/components/blog/CommentForm';
+import NewsletterBox from '@/components/newsletter/NewsletterBox';
+import ShareButtons from '@/components/ui/ShareButtons';
+import { NEWSLETTER_ANIMAL_LABEL, pickGuide } from '@/lib/newsletter-box';
 import { Dog, Cat, Bird, Mouse, Zap, PawPrint, PenTool, MessageCircle } from 'lucide-react';
 import { toHashtag } from '@/lib/hashtag';
 import ProductImage from '@/components/boutique/ProductImage';
@@ -134,7 +137,15 @@ export default async function ArticlePage({ params }: Props) {
   }
 
   // Produits + articles liés (même logique que les fiches races) : maillage interne + monétisation.
-  let relProducts: { catalog_id: string; name: string; image_url: string | null; price: number; currency: string | null; merchant_name: string; affiliate_url: string }[] = [];
+  const [newsletterGuide, commentCount] = await Promise.all([
+    pickGuide(article.category, article.slug),
+    // Nombre de commentaires approuvés pour le bouton "Commenter" du haut (page en ISR,
+    // revalidée à chaque approbation de commentaire)
+    createAdminClient().from('article_comments').select('id', { count: 'exact', head: true })
+      .eq('article_slug', slug).eq('status', 'approved')
+      .then(r => r.count ?? 0, () => 0),
+  ]);
+  let relProducts:{ catalog_id: string; name: string; image_url: string | null; price: number; currency: string | null; merchant_name: string; affiliate_url: string }[] = [];
   let relArticles: RelatedArticle[] = [];
   try {
     const supRel = createAdminClient();
@@ -366,6 +377,9 @@ export default async function ArticlePage({ params }: Props) {
             </div>
           </header>
 
+          {/* Commenter + partager, en haut : beaucoup de lecteurs ne vont pas jusqu'en bas (03/12/2026) */}
+          <ShareButtons url={articleUrl} title={article.title} image={heroImage} commentCount={commentCount} className="mb-6 fade-up" />
+
           {/* Mots-clés */}
           {article.seo_keywords.length > 0 && (
             <div className="flex flex-wrap gap-2 mb-8 fade-up">
@@ -397,6 +411,9 @@ export default async function ArticlePage({ params }: Props) {
             style={{ color: '#1f2937' }}
             dangerouslySetInnerHTML={{ __html: htmlContent }}
           />
+
+          <ShareButtons url={articleUrl} title={article.title} image={heroImage}
+            label="Cet article peut aider un proche ? Partagez-le :" className="mt-10 pt-6 border-t border-gray-200" />
 
           {/* FAQ Section */}
           {faqList.length > 0 && (
@@ -435,6 +452,13 @@ export default async function ArticlePage({ params }: Props) {
               </div>
             </Link>
           )}
+
+          {/* Inscription newsletter + guide PDF de l'animal (03/12/2026) */}
+          <NewsletterBox
+            animalLabel={NEWSLETTER_ANIMAL_LABEL[article.category] ?? null}
+            guide={newsletterGuide}
+            source={`article:${article.slug}`}
+          />
 
           <AdBanner slot="1266534148" variant="in-article" className="my-10" />
 
@@ -539,7 +563,7 @@ export default async function ArticlePage({ params }: Props) {
           </footer>
 
           {/* Commentaires */}
-          <section id="commentaires" className="mt-10 space-y-6">
+          <section id="commentaires" className="mt-10 space-y-6 scroll-mt-20">
             <CommentsSection slug={slug} />
             <div className="bg-gray-50 border border-gray-200 rounded-2xl p-5">
               <CommentForm slug={slug} />
