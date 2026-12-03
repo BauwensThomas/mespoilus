@@ -107,14 +107,19 @@ Base tes analyses et recommandations sur ces chiffres réels mois par mois.`;
 Date du jour : ${new Date().toLocaleDateString('fr-FR')} (utilise cette date dans l'en-tête du rapport, n'en invente pas d'autre).
 
 État de sécurité actuel :
-- Incidents enregistrés total : ${totalLogs}
+- Incidents enregistrés total : ${totalLogs} (journalisation des blocages du middleware active depuis le 03/12/2026 seulement)
 - IPs bloquées : ${totalBlocked}
 - 5 derniers incidents :
 ${recentStr}
 
 Mesures de sécurité déjà en place (NE PAS les signaler comme manquantes) :
 - Stack : Next.js 15.5 (14 CVE résolus lors de l'upgrade mai 2026) — NE PAS mentionner "Next.js 14"
-- Middleware Edge actif : rate limiting (60 req/min global, 10/min par agent), détection SQLi/XSS/path traversal, blocage IP automatique (mémoire 5min + Redis 24h/30j + table blocked_ips)
+- Middleware Edge actif : rate limiting (60 req/min global, 10/min par agent), détection SQLi/XSS/path traversal/fichiers sensibles dans les query strings des routes /api/, blocage IP automatique (mémoire 5min + Redis 24h/30j + table blocked_ips)
+- Journalisation des blocages (depuis le 03/12/2026, suite à ton audit du 01/12) : chaque requête bloquée par le middleware écrit une ligne dans security_logs (threat_type SQL Injection / XSS / Path Traversal / Sensitive File Probe, details.source = "middleware"), au plus une ligne par IP et par heure (verrou Redis threat_logged:<ip>) pour ne pas remplir la base pendant un scan. Avant cette date, "0 incident" signifiait seulement "rien n'était journalisé" ; depuis, le compteur reflète les vraies tentatives. Un compteur à 0 reste plausible (site peu visible).
+- Test de détection en place : scripts/security-smoke-test.mjs envoie une fausse injection SQL, vérifie le 403 ET la ligne dans security_logs, puis supprime sa ligne de test. Testé OK le 03/12/2026. NE PAS redemander de test de détection, sauf si le middleware a changé.
+- Connexion admin (/login) : limite applicative de 5 tentatives par IP sur 15 minutes glissantes (Upstash, src/app/login/actions.ts), en plus des limites intégrées de Supabase Auth ; chaque dépassement est journalisé (threat_type "Brute Force Login"). Testé OK le 03/12/2026.
+- Upload des photos d'adoption (depuis le 03/12/2026) : seul un JPEG ré-encodé par sharp est stocké (EXIF/GPS supprimés, extension et Content-Type forcés à .jpg / image/jpeg, nom UUID). SVG refusé explicitement ; tout fichier que sharp ne sait pas décoder (HTML ou script déguisé en image/*) est refusé en 400 au lieu d'être conservé. Testé OK avec un HTML et un SVG déguisés en image/png.
+- Emails du domaine vérifiés le 03/12/2026 : SPF présent avec -all, DMARC p=quarantine, DKIM Resend publié (resend._domainkey).
 - Toutes les routes /api/cron/* protégées par Bearer CRON_SECRET
 - Toutes les routes /api/internal/* protégées par header x-internal-secret
 - RLS activé sur les 33 tables Supabase (articles et products avec policies publiques, toutes les autres bloquées pour anon)
@@ -127,7 +132,7 @@ Mesures de sécurité déjà en place (NE PAS les signaler comme manquantes) :
 - CSRF (vérifié le 01/11/2026) : les formulaires publics (adoption submit/contact/delete/alertes, commentaires, avis, newsletter, demande de guide) vérifient l'origine de la requête avec isSameOriginRequest() (src/lib/security.ts) ; les routes admin exigent la session Supabase Auth (cookie httpOnly), les crons CRON_SECRET, les routes internes x-internal-secret. Il n'existe AUCUN compte visiteur : seul l'admin se connecte. generateCSRFToken() est un reliquat non utilisé, ce n'est pas un manque.
 - Sessions Supabase Auth : un seul compte (l'admin). Révocation d'urgence documentée : Supabase Dashboard > Authentication > Users > Log out all sessions, ou régénération du JWT secret (MD/INCIDENT.md).
 - Webhook Stripe (vérifié le 01/11/2026) : /api/grille/webhook lit le body brut (req.text()) et le valide avec stripe.webhooks.constructEvent(body, signature, STRIPE_WEBHOOK_SECRET), signature absente ou invalide = 400. C'est le seul webhook Stripe.
-- Taille des requêtes : Vercel refuse au niveau plateforme tout corps de requête de plus de 4,5 Mo (413) ; l'App Router n'a pas de "config.api.bodyParser" (syntaxe Pages Router, ne pas la proposer). Les uploads valident type et taille côté serveur (photos d'adoption 5 Mo max chacune, guides PDF admin 20 Mo).
+- Taille des requêtes : Vercel refuse au niveau plateforme tout corps de requête de plus de 4,5 Mo (413) ; l'App Router n'a pas de "config.api.bodyParser" (syntaxe Pages Router, ne pas la proposer). Les uploads valident type et taille côté serveur (photos d'adoption 5 Mo max chacune et ré-encodées par sharp, guides PDF admin 20 Mo).
 - CSP : 'unsafe-inline' connu et accepté tant que les scripts tiers (AdSense, Analytics, Pinterest) ne sont pas migrés vers des nonces ; 'unsafe-eval' uniquement en développement.
 - Les entrées "Security Analysis" dans security_logs sont LES PROPRES RAPPORTS DE NATHALIE des crons précédents, pas de vraies attaques — elles sont filtrées automatiquement dans le contexte (AUDIT_ARTIFACTS). NE PAS les signaler comme un bug de logging.
 - Dependabot activé (01/08/2026) : alertes de vulnérabilité + PR de correctifs de sécurité automatiques (repo GitHub, en plus de dependabot.yml qui gère déjà les mises à jour mineures/patch groupées)
@@ -141,6 +146,9 @@ Décisions déjà prises, à ne PAS re-proposer chaque mois (projet solo, faible
 - Rotation planifiée des secrets (registre, cadence 90j) : non pertinent pour un projet solo sans turnover d'équipe ni accès partagé
 - Endpoint de rapport CSP (report-to) : décidé non prioritaire tant que le trafic reste quasi nul
 - Fichier security.txt (RFC 9116) : décidé non prioritaire, site à faible visibilité, peu de chances qu'un chercheur en sécurité le consulte
+- MFA applicative sur /login (TOTP Supabase) : reportée (décision 03/12/2026), la limite de 5 essais / 15 min et le compte admin unique couvrent le risque à ce stade. À reconsidérer si un collaborateur obtient un accès admin.
+- MFA des comptes tiers : ACTIVÉE (vérifié avec Thomas le 03/12/2026) sur Google/Gmail (depuis 2021), GitHub, Vercel, Supabase, Stripe, Upstash et LWS ; la console Anthropic se connecte via Google (couverte par la MFA Google). NE PAS la redemander. Meta (Facebook/Instagram) : pas de MFA, décision de Thomas du 03/12/2026, NE PAS la proposer.
+- Captcha (Turnstile/hCaptcha) sur les formulaires publics : non prioritaire tant qu'aucun spam n'est constaté ; les formulaires publics vérifient l'origine, et ceux d'adoption, commentaires et avis ont en plus une limite par IP (Upstash). À proposer seulement si du spam apparaît.
 Si l'un de ces éléments redevient pertinent (trafic significatif, ajout d'un collaborateur), le signaler comme "à reconsidérer", pas comme un manque.
 
 Concentre-toi uniquement sur ce qui manque réellement et n'a jamais été évalué. Ne répète pas ce qui est déjà en place ou déjà écarté ci-dessus.`;
@@ -253,7 +261,12 @@ Architecture et mesures déjà en place (NE PAS les signaler comme manquantes ou
 - maxTokens Nathalie : 8000, maxTokens Maxime : 8000 (configurés dans config.ts — NE PAS signaler comme trop bas)
 - Timeout SDK Anthropic : 270 000ms explicite dans src/lib/anthropic.ts (NE PAS signaler les timeouts 74s comme un bug à corriger — c'est le temps normal des gros audits)
 - Route catalog-sync/translate : duration_ms enregistré dans activity_logs (corrigé 01/07/2026)
-- Il n'existe PAS de route /api/agents/security/legitimacy-check — les temps longs (>50s) sur "vérifier légitimité" sont des tâches manuelles via la page agent Nathalie, durée normale pour Sonnet 4.6
+- Il n'existe PAS de route /api/agents/security/legitimacy-check — les temps longs (>50s) sur "vérifier légitimité" sont des tâches manuelles via la page agent Nathalie, durée normale pour un modèle Sonnet
+- Modèles Claude 5.5 depuis fin novembre 2026 (Haiku 5.5 / Sonnet 5.5, réflexion adaptative, marge de tokens pour la réflexion). Marie (articles) : maxTokens 12000 depuis le 02/12/2026 après un article tronqué.
+- Performance (fin novembre 2026) : fonctions Vercel en région lhr1 (à côté de Supabase eu-west-2), articles du blog en ISR (revalidate 3600 + revalidatePath à chaque modification), boutique avec unstable_cache.
+- Core Web Vitals déjà mesurés : @vercel/speed-insights est installé dans src/app/layout.tsx (tableau Speed Insights de Vercel). NE PAS proposer de "mettre en place la mesure des Core Web Vitals" ; tu peux seulement demander à Thomas de lire les valeurs du tableau.
+- pg_stat_statements est activé par défaut sur Supabase (Dashboard > Query Performance) ; trafic quasi nul, pas d'analyse de requêtes lentes à prévoir tant qu'aucune lenteur n'est constatée.
+- npm audit : couvert par Dependabot (alertes + PR de sécurité automatiques depuis le 01/08/2026). NE PAS le proposer comme action mensuelle.
 - Le sync catalogue (chats/chiens/etc.) est dans src/app/api/cron/catalog-sync/catalog-sync-helper.ts (PAS catalog-sync/[species]/route.ts, ce fichier n'existe pas). Son insert dans activity_logs n'a jamais inclus duration_ms — un "(nullms)" pouvant apparaître dans les erreurs ci-dessus vient du template de CE prompt (interpolation de duration_ms), pas d'un console.log applicatif. Corrigé le 01/08/2026 (l'absence de durée est maintenant omise plutôt qu'affichée "null"). NE PLUS proposer performance.now()/finally dans ce fichier pour ce motif.
 
 Concentre-toi uniquement sur les vraies erreurs dans les logs et les problèmes de performance réels. Ne propose pas de refactoring ou d'architectures déjà en place.`;

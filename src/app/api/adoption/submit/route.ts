@@ -12,6 +12,8 @@ export const maxDuration = 60;
 
 const MAX_PHOTO_SIZE = 5 * 1024 * 1024; // 5 Mo
 
+class InvalidPhotoError extends Error {}
+
 export async function POST(req: NextRequest) {
   if (!isSameOriginRequest(req)) return NextResponse.json({ error: 'Origine invalide' }, { status: 403 });
   const ip = getClientIP(req);
@@ -83,25 +85,25 @@ export async function POST(req: NextRequest) {
     try {
       for (const file of photos) {
         const original = Buffer.from(await file.arrayBuffer());
-        let buffer: Buffer = original;
-        let contentType = file.type;
-        let ext = (file.name.split('.').pop() ?? 'jpg').toLowerCase();
+        // Seul un JPEG ré-encodé par sharp est stocké (audit 01/12/2026) : les métadonnées EXIF/GPS
+        // disparaissent et un fichier non image (SVG, HTML déguisé en image/*) est refusé au lieu
+        // d'être gardé tel quel. Les SVG sont refusés explicitement (sharp sait les rasteriser).
+        if (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name)) throw new InvalidPhotoError();
+        let buffer: Buffer;
         try {
           buffer = await sharp(original)
             .rotate()
             .resize(1600, 1600, { fit: 'inside', withoutEnlargement: true })
             .jpeg({ quality: 82, progressive: true })
             .toBuffer();
-          contentType = 'image/jpeg';
-          ext = 'jpg';
         } catch {
-          // format exotique non décodable par sharp : on garde l'original
+          throw new InvalidPhotoError();
         }
 
-        const path = `${randomUUID()}.${ext}`;
+        const path = `${randomUUID()}.jpg`;
         const { error: upErr } = await supabase.storage
           .from('adoption-photos')
-          .upload(path, buffer, { contentType, upsert: false });
+          .upload(path, buffer, { contentType: 'image/jpeg', upsert: false });
         if (upErr) throw upErr;
 
         uploadedPaths.push(path);
@@ -110,6 +112,9 @@ export async function POST(req: NextRequest) {
       }
     } catch (upErr) {
       if (uploadedPaths.length) await supabase.storage.from('adoption-photos').remove(uploadedPaths);
+      if (upErr instanceof InvalidPhotoError) {
+        return NextResponse.json({ error: 'Une photo est illisible. Utilisez une photo JPEG, PNG ou WebP.' }, { status: 400 });
+      }
       console.error('[adoption:submit] upload error:', upErr);
       return NextResponse.json({ error: "Erreur lors de l'upload des photos" }, { status: 500 });
     }

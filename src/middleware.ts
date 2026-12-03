@@ -1,6 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse } from 'next/server';
-import type { NextRequest } from 'next/server';
+import type { NextRequest, NextFetchEvent } from 'next/server';
 // Variante Edge (pur fetch, sans `process`) - le middleware tourne sur l'Edge Runtime.
 // Les API routes (rateLimit.ts / security.ts) restent sur '@upstash/redis' (Node).
 import { Redis } from '@upstash/redis/cloudflare';
@@ -40,14 +40,46 @@ function checkRateLimit(ip: string): boolean {
   return true;
 }
 
-function detectThreat(url: string): boolean {
+/** Type de menace détecté dans la query string, ou null. */
+function detectThreat(url: string): { type: string; level: 'medium' | 'high' } | null {
   const decoded = (() => { try { return decodeURIComponent(url); } catch { return url; } })();
-  return (
-    /(\bunion\b|\bselect\b|\bdrop\b|\binsert\b|\bdelete\b)/i.test(decoded) ||
-    /<script|javascript:|onerror=|onload=/i.test(decoded) ||
-    /\.\.\//g.test(url) ||
-    /\.(env|git|sql|bak|config)$/i.test(url)
-  );
+  if (/(\bunion\b|\bselect\b|\bdrop\b|\binsert\b|\bdelete\b)/i.test(decoded)) return { type: 'SQL Injection', level: 'high' };
+  if (/<script|javascript:|onerror=|onload=/i.test(decoded)) return { type: 'XSS', level: 'high' };
+  if (/\.\.\//.test(url) || /\.\.\//.test(decoded)) return { type: 'Path Traversal', level: 'medium' };
+  if (/\.(env|git|sql|bak|config)$/i.test(url)) return { type: 'Sensitive File Probe', level: 'medium' };
+  return null;
+}
+
+/**
+ * Journalise un blocage dans security_logs (audit 01/12/2026 : avant, le middleware bloquait
+ * sans rien écrire, donc l'audit mensuel voyait toujours "0 incident").
+ * Une seule ligne par IP et par heure (verrou Redis NX) pour ne pas remplir la base lors d'un scan.
+ * Écriture via l'API REST Supabase (Edge Runtime, pas de client Node), après la réponse (waitUntil).
+ */
+async function logBlockedRequest(ip: string, request: NextRequest, threat: { type: string; level: string }, isTest = false) {
+  try {
+    if (!isTest) {
+      const first = await redis.set(`threat_logged:${ip}`, '1', { nx: true, ex: 3600 });
+      if (!first) return;
+    }
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL, key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+    if (!url || !key) return;
+    await fetch(`${url}/rest/v1/security_logs`, {
+      method: 'POST',
+      headers: { apikey: key, Authorization: `Bearer ${key}`, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+      body: JSON.stringify({
+        ip_address: ip,
+        user_agent: (request.headers.get('user-agent') ?? '').slice(0, 300),
+        endpoint: request.nextUrl.pathname,
+        method: request.method,
+        threat_level: threat.level,
+        threat_type: threat.type,
+        action_taken: 'Bloqué 403 par le middleware (IP en cache 1 h sur cette instance)',
+        blocked: true,
+        details: { query: request.nextUrl.search.slice(0, 500), source: 'middleware', ...(isTest ? { test: true } : {}) },
+      }),
+    });
+  } catch { /* la journalisation ne doit jamais casser la requête */ }
 }
 
 // ─── Admin routes ─────────────────────────────────────────────────────────────
@@ -64,7 +96,7 @@ const ADMIN_API_PREFIXES = [
 
 // ─── Middleware ───────────────────────────────────────────────────────────────
 
-export async function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest, event: NextFetchEvent) {
   const ip = getIP(request);
   const { pathname, searchParams } = request.nextUrl;
 
@@ -121,8 +153,14 @@ export async function middleware(request: NextRequest) {
   // 3. Détection de menaces + rate limiting sur les routes API
   if (pathname.startsWith('/api/')) {
     const url = request.nextUrl.search; // query params only, pas le pathname
-    if (detectThreat(url)) {
-      BLOCKED_IPS_CACHE.set(ip, Date.now() + 60 * 60 * 1000);
+    const threat = detectThreat(url);
+    if (threat) {
+      // Test de détection (scripts/security-smoke-test.mjs) : en-tête signé CRON_SECRET → bloqué
+      // et journalisé (details.test = true) mais l'IP n'est pas mise en quarantaine, pour ne pas
+      // couper l'accès au site à celui qui lance le test.
+      const isTest = !!process.env.CRON_SECRET && request.headers.get('x-security-test') === process.env.CRON_SECRET;
+      if (!isTest) BLOCKED_IPS_CACHE.set(ip, Date.now() + 60 * 60 * 1000);
+      event.waitUntil(logBlockedRequest(ip, request, threat, isTest));
       return NextResponse.json(
         { error: 'Requete bloquee par le systeme de securite' },
         { status: 403 }

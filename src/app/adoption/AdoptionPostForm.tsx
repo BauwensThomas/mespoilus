@@ -272,7 +272,9 @@ async function compressPhoto(file: File): Promise<File> {
     canvas.getContext('2d')?.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
     bitmap.close();
     const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/jpeg', 0.85));
-    if (!blob || blob.size >= file.size) return file;
+    // Un format autre que JPEG/PNG/WebP (HEIC d'iPhone...) est toujours converti : le serveur
+    // refuse tout fichier que sharp ne sait pas lire (audit sécurité 01/12/2026)
+    if (!blob || (blob.size >= file.size && /^image\/(jpeg|png|webp)$/.test(file.type))) return file;
     return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
   } catch {
     // Format non décodable par le navigateur (ex. HEIC sur Chrome) : on garde l'original

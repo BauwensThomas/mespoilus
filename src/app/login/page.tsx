@@ -42,6 +42,12 @@ export default async function LoginPage({ searchParams }: Props) {
               <p className="text-red-700 text-sm">Email ou mot de passe incorrect.</p>
             </div>
           )}
+          {sp.error === 'rate' && (
+            <div className="bg-red-50 border border-red-200 rounded-lg px-4 py-3 mb-6 flex gap-3">
+              <AlertCircle size={20} strokeWidth={1.5} className="text-red-600 flex-shrink-0 mt-0.5" />
+              <p className="text-red-700 text-sm">Trop de tentatives. Réessayez dans 15 minutes.</p>
+            </div>
+          )}
 
           <form action={signIn} className="space-y-5">
             <div>
