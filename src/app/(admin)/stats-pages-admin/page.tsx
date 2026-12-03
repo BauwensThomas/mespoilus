@@ -117,6 +117,8 @@ export default async function StatsPagesAdmin({ searchParams }: { searchParams: 
         <Link href="/partages-admin" className="ml-auto text-sm text-orange-700 hover:underline">Détail des partages &rarr;</Link>
       </div>
 
+      <EngagementByWeek />
+
       <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
         {[['Clics Google', tot.clicks], ['Impressions Google', tot.impressions], ['Partages', tot.shares], ['Commentaires', tot.comments], ['Articles sans impression', silentArticles]].map(([l, v]) => (
           <div key={l as string} className="bg-white border border-gray-200 rounded-xl p-4">
@@ -163,5 +165,61 @@ export default async function StatsPagesAdmin({ searchParams }: { searchParams: 
         {rows.length > 400 && <p className="text-xs text-gray-400 px-4 py-2">400 premières pages affichées sur {rows.length}.</p>}
       </div>
     </div>
+  );
+}
+
+/**
+ * Engagement par semaine (12 dernières semaines, lundi → dimanche) : inscriptions newsletter, avis,
+ * commentaires et clics de partage. Sert à voir l'effet des changements du 03/12/2026 (encadré
+ * newsletter, partage, bouton Commenter, demande d'avis après adoption).
+ */
+async function EngagementByWeek() {
+  const WEEKS = 12;
+  const monday = (d: Date) => { const x = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())); x.setUTCDate(x.getUTCDate() - ((x.getUTCDay() + 6) % 7)); return x; };
+  const start = monday(new Date());
+  start.setUTCDate(start.getUTCDate() - 7 * (WEEKS - 1));
+  const since = start.toISOString();
+  const supabase = createAdminClient();
+  const [subs, reviews, comments, shares] = await Promise.all([
+    supabase.from('newsletter_subscribers').select('created_at').gte('created_at', since).limit(10000),
+    supabase.from('reviews').select('created_at').gte('created_at', since).limit(10000),
+    supabase.from('article_comments').select('created_at').gte('created_at', since).limit(10000),
+    supabase.from('share_clicks').select('created_at').gte('created_at', since).limit(10000),
+  ]);
+  const weeks = Array.from({ length: WEEKS }, (_, i) => { const d = new Date(start); d.setUTCDate(d.getUTCDate() + 7 * i); return d; });
+  const bucket = (rows: { created_at: string }[] | null) => {
+    const c = new Array(WEEKS).fill(0);
+    for (const r of rows ?? []) { const i = Math.floor((new Date(r.created_at).getTime() - start.getTime()) / (7 * 24 * 3600e3)); if (i >= 0 && i < WEEKS) c[i]++; }
+    return c;
+  };
+  const series = [
+    { label: 'Inscriptions newsletter', data: bucket(subs.data) },
+    { label: 'Avis', data: bucket(reviews.data) },
+    { label: 'Commentaires', data: bucket(comments.data) },
+    { label: 'Clics de partage', data: bucket(shares.data) },
+  ];
+  return (
+    <section className="bg-white border border-gray-200 rounded-xl overflow-x-auto">
+      <div className="px-4 pt-3">
+        <h2 className="text-sm font-bold text-gray-900">Engagement par semaine</h2>
+        <p className="text-xs text-gray-500">Semaines du lundi au dimanche. Repère : encadré newsletter, menu Partager, bouton Commenter et demande d&apos;avis après adoption ajoutés le 03/12/2026.</p>
+      </div>
+      <table className="w-full text-sm mt-2">
+        <thead className="text-gray-500 text-xs">
+          <tr>
+            <th className="px-4 py-2 text-left font-semibold">Semaine du</th>
+            {weeks.map(w => <th key={w.toISOString()} className="px-2 py-2 text-right font-semibold whitespace-nowrap">{w.toLocaleDateString('fr-BE', { day: '2-digit', month: '2-digit' })}</th>)}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-gray-100">
+          {series.map(s => (
+            <tr key={s.label}>
+              <td className="px-4 py-2 text-gray-700 whitespace-nowrap">{s.label}</td>
+              {s.data.map((n, i) => <td key={i} className={`px-2 py-2 text-right ${n > 0 ? 'font-semibold text-gray-900' : 'text-gray-300'}`}>{n}</td>)}
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
   );
 }

@@ -158,7 +158,8 @@ export default function ShareButtons({
 
   return (
     <div ref={rootRef} className={`not-prose relative flex flex-wrap items-center gap-2 ${className}`}>
-      {label && <span className="text-sm font-semibold text-gray-700 mr-1">{label}</span>}
+      {/* Phrase sur sa propre ligne, boutons en dessous (demande de Thomas : la phrase se coupait mal) */}
+      {label && <p className={`basis-full text-sm font-semibold text-gray-700 ${className.includes("justify-center") ? "text-center" : ""}`}>{label}</p>}
 
       {commentCount !== undefined && (
         // Beaucoup de lecteurs ne vont pas jusqu'en bas : accès direct aux commentaires

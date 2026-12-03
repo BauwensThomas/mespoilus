@@ -131,7 +131,7 @@ export default function AdoptionDetailClient({ post }: { post: AdoptionPost }) {
           url={`${process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.mespoilus.com'}/adoption/${post.id}`}
           title={`${typeInfo?.label ?? 'Animal'}${post.breed ? ` (${post.breed})` : ''} à adopter${post.region ? ` à ${post.region}` : ''}`}
           image={photos[0] ?? null}
-          label="Partagez cette annonce :"
+          label="Partagez cette annonce, elle peut aider à trouver une famille"
           className="fade-up"
         />
 

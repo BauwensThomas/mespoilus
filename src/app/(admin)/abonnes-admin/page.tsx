@@ -17,6 +17,11 @@ interface Subscriber {
 
 type Action = 'newsletter' | 'grille' | 'adoption' | 'commentaire';
 
+const ORIGIN_LABEL: Record<string, string> = {
+  landing_page: "Page d'accueil", article: 'Fin ou milieu d\'article', blog: 'Page catégorie du blog',
+  guide: 'Guide PDF', adoption: "Dépôt d'annonce", grille: 'Grille mystère', newsletter: 'Newsletter', inconnu: 'Inconnue',
+};
+
 const COLS: { key: Exclude<keyof Subscriber, 'email' | 'newsletterId' | 'source' | 'created_at'>; label: string; color: string; bg: string }[] = [
   { key: 'newsletter',  label: 'Newsletter',    color: 'text-green-600',  bg: 'bg-green-100' },
   { key: 'grille',      label: 'Grille',        color: 'text-orange-600', bg: 'bg-orange-100' },
@@ -91,6 +96,20 @@ export default function AbonnesAdminPage() {
     commentaire: subscribers.filter(s => s.commentaire).length,
   };
 
+  // Origine des inscriptions newsletter (03/12/2026) : "article:<slug>", "blog:<catégorie>",
+  // "guide:<slug>", "landing_page", "adoption", "grille". Montre quels contenus font s'abonner.
+  const origins = new Map<string, { label: string; count: number; detail: Map<string, number> }>();
+  for (const s of subscribers.filter(x => x.newsletter)) {
+    const src = s.source || 'inconnu';
+    const [kind, rest] = src.includes(':') ? [src.split(':')[0], src.slice(src.indexOf(':') + 1)] : [src, ''];
+    const label = ORIGIN_LABEL[kind] ?? kind;
+    const o = origins.get(kind) ?? { label, count: 0, detail: new Map() };
+    o.count++;
+    if (rest) o.detail.set(rest, (o.detail.get(rest) ?? 0) + 1);
+    origins.set(kind, o);
+  }
+  const originList = [...origins.entries()].sort((a, b) => b[1].count - a[1].count);
+
   return (
     <div className="px-8 py-8 space-y-6 animate-fade-in">
       {/* Header */}
@@ -115,6 +134,33 @@ export default function AbonnesAdminPage() {
           />
         </div>
       </div>
+
+      {/* Origine des inscriptions newsletter */}
+      <section className="bg-white border border-gray-200 rounded-xl p-4 space-y-3">
+        <h2 className="text-sm font-bold text-gray-900">D&apos;où viennent les abonnés newsletter ?</h2>
+        {originList.length === 0 ? <p className="text-sm text-gray-400">Aucun abonné.</p> : (
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {originList.map(([kind, o]) => (
+              <div key={kind} className="border border-gray-100 rounded-lg p-3">
+                <div className="flex justify-between text-sm"><span className="font-semibold text-gray-800">{o.label}</span><span className="font-bold text-green-700">{o.count}</span></div>
+                {o.detail.size > 0 && (
+                  <ul className="mt-2 space-y-1">
+                    {[...o.detail.entries()].sort((a, b) => b[1] - a[1]).slice(0, 8).map(([d, n]) => (
+                      <li key={d} className="flex justify-between gap-2 text-xs text-gray-600">
+                        {kind === 'article' ? <a href={`/blog/${d}`} target="_blank" rel="noopener noreferrer" className="truncate hover:text-orange-700">{d}</a>
+                          : kind === 'guide' ? <a href={`/guides/${d}`} target="_blank" rel="noopener noreferrer" className="truncate hover:text-orange-700">{d}</a>
+                          : <span className="truncate">{d}</span>}
+                        <span className="font-semibold">{n}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+        <p className="text-xs text-gray-400">L&apos;origine précise (article, catégorie, guide) est enregistrée depuis le 03/12/2026 ; avant, tout était noté « Page d&apos;accueil ».</p>
+      </section>
 
       {/* Légende */}
       <div className="text-xs text-gray-500 bg-gray-50 border border-gray-100 rounded-xl px-4 py-3 leading-relaxed">

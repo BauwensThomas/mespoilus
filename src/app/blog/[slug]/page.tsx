@@ -423,7 +423,7 @@ export default async function ArticlePage({ params }: Props) {
           />
 
           <ShareButtons url={articleUrl} title={article.title} image={heroImage}
-            label="Cet article peut aider un proche ? Partagez-le :" className="mt-10 pt-6 border-t border-gray-200" />
+            label="Cet article peut aider un proche ? Partagez-le" className="mt-10 pt-6 border-t border-gray-200" />
 
           {/* FAQ Section */}
           {faqList.length > 0 && (
@@ -533,7 +533,7 @@ export default async function ArticlePage({ params }: Props) {
 
           {/* Boîte auteur */}
           {guestAuthor ? (
-          <div className="mt-10 bg-orange-50 border border-orange-200 rounded-2xl p-5 flex items-start gap-4 fade-up">
+          <div className="mt-10 bg-orange-50 border border-orange-200 rounded-2xl p-5 flex flex-col items-center text-center gap-4 sm:flex-row sm:items-start sm:text-left fade-up">
             <div className="w-20 h-20 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center text-3xl font-bold flex-shrink-0" aria-hidden="true">
               {guestAuthor.charAt(0).toUpperCase()}
             </div>
@@ -549,7 +549,7 @@ export default async function ArticlePage({ params }: Props) {
             </div>
           </div>
           ) : (
-          <div className="mt-10 bg-orange-50 border border-orange-200 rounded-2xl p-5 flex items-start gap-4 fade-up">
+          <div className="mt-10 bg-orange-50 border border-orange-200 rounded-2xl p-5 flex flex-col items-center text-center gap-4 sm:flex-row sm:items-start sm:text-left fade-up">
             <div className="w-32 h-32 rounded-full overflow-hidden flex-shrink-0">
               <Image src="/images/team/marie-illustration.webp" alt="Illustration de Marie, l'assistante de rédaction IA de Mes Poilus" width={128} height={128} className="object-cover w-full h-full" />
             </div>

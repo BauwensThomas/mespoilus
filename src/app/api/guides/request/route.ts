@@ -26,7 +26,7 @@ export async function POST(req: NextRequest) {
     // 2. Check guide exists
     const { data: guide, error: guideError } = await supabase
       .from('pdf_guides')
-      .select('id, title, file_path')
+      .select('id, title, slug, file_path')
       .eq('id', guide_id)
       .eq('active', true)
       .maybeSingle();
@@ -67,12 +67,18 @@ export async function POST(req: NextRequest) {
 
     // 6. Newsletter upsert if consent given
     if (newsletter_consent) {
-      await supabase
-        .from('newsletter_subscribers')
-        .upsert(
-          { email: normalizedEmail, status: 'active', source: 'landing_page' },
-          { onConflict: 'email' }
-        );
+      // Origine "guide:<slug>" (03/12/2026, avant : "landing_page" par erreur) ; un abonné existant
+      // garde son origine d'inscription, il est seulement réactivé
+      const { data: existingSub } = await supabase
+        .from('newsletter_subscribers').select('id').eq('email', normalizedEmail).maybeSingle();
+      if (existingSub) {
+        await supabase.from('newsletter_subscribers')
+          .update({ status: 'active', unsubscribed_at: null, updated_at: new Date().toISOString() })
+          .eq('id', existingSub.id);
+      } else {
+        await supabase.from('newsletter_subscribers')
+          .insert({ email: normalizedEmail, status: 'active', source: `guide:${guide.slug}` });
+      }
     }
 
     // 7. Build download URL and send email
