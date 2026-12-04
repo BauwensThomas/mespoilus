@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { CheckCircle2, Crop } from 'lucide-react';
+import { CheckCircle2, Crop, Mail } from 'lucide-react';
 import PhotoFrameEditor from '@/components/ui/PhotoFrameEditor';
 import { frameStyle } from '@/lib/image-focus';
 
@@ -288,6 +288,9 @@ export default function AdoptionPostForm() {
   const [photos, setPhotos] = useState<PhotoEntry[]>([]);
   const [framing, setFraming] = useState<number | null>(null);
   const [newsletter, setNewsletter] = useState(false);
+  // Après le dépôt (04/12/2026) : proposition d'inscription en un clic si la case n'était pas cochée
+  const [submitted, setSubmitted] = useState<{ email: string; subscribed: boolean } | null>(null);
+  const [nlStatus, setNlStatus] = useState<'idle' | 'loading' | 'done' | 'error'>('idle');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle');
   const [error, setError]   = useState('');
   const inputRef    = useRef<HTMLInputElement>(null);
@@ -374,6 +377,7 @@ export default function AdoptionPostForm() {
       const res = await fetch('/api/adoption/submit', { method: 'POST', body: fd });
       const data = await res.json();
       if (!res.ok) { setError(data.error ?? 'Erreur'); setStatus('error'); return; }
+      setSubmitted({ email: rest.email, subscribed: newsletter });
       setStatus('success'); setForm(EMPTY); setPhotos([]); setNewsletter(false);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Erreur inattendue');
@@ -393,6 +397,35 @@ export default function AdoptionPostForm() {
         <div className="flex justify-center mb-3"><CheckCircle2 size={48} strokeWidth={1.5} className="text-emerald-600" /></div>
         <h3 className="text-gray-900 font-semibold text-lg mb-2">Annonce envoyée !</h3>
         <p className="text-gray-500 text-sm">Votre annonce est en cours de vérification et sera publiée dès validation.</p>
+        {/* Inscription newsletter en un clic, uniquement si la case n'a pas été cochée (consentement
+            actif : c'est la personne qui clique, conforme RGPD) */}
+        {submitted && !submitted.subscribed && (
+          <div className="mt-6 mx-auto max-w-md rounded-xl border border-orange-200 bg-white p-4 text-left">
+            {nlStatus === 'done' ? (
+              <p className="flex items-center gap-2 text-sm font-semibold text-green-700"><CheckCircle2 size={18} /> C&apos;est noté, vous recevrez notre prochaine newsletter vendredi.</p>
+            ) : (
+              <>
+                <p className="flex items-center gap-2 text-sm font-semibold text-gray-900"><Mail size={16} className="text-orange-600" /> Suivre les nouvelles annonces et nos conseils ?</p>
+                <p className="mt-1 text-xs text-gray-500">Un email par semaine, le vendredi, sur {submitted.email}. Désinscription en un clic à tout moment.</p>
+                <button type="button" disabled={nlStatus === 'loading'}
+                  onClick={async () => {
+                    setNlStatus('loading');
+                    try {
+                      const r = await fetch('/api/newsletter/subscribe', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ email: submitted.email, source: 'adoption:apres-depot' }),
+                      });
+                      setNlStatus(r.ok ? 'done' : 'error');
+                    } catch { setNlStatus('error'); }
+                  }}
+                  className="mt-3 rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-500 disabled:opacity-60">
+                  {nlStatus === 'loading' ? 'Inscription…' : "Oui, je m'inscris"}
+                </button>
+                {nlStatus === 'error' && <p className="mt-2 text-xs text-red-600">L&apos;inscription n&apos;a pas pu être enregistrée, réessayez plus tard.</p>}
+              </>
+            )}
+          </div>
+        )}
         <button onClick={() => router.push('/adoption')} className="mt-4 text-orange-600 hover:underline text-sm">Revenir aux annonces</button>
       </div>
     );
@@ -627,8 +660,10 @@ export default function AdoptionPostForm() {
           onChange={e => setNewsletter(e.target.checked)}
           className="mt-0.5 w-4 h-4 rounded border-gray-300 text-amber-500 focus:ring-amber-400 cursor-pointer"
         />
-        <span className="text-xs text-gray-500 leading-relaxed">
-          Je souhaite recevoir la newsletter Mes Poilus (conseils, nouvelles annonces d&apos;adoption). Désinscription en un clic à tout moment.
+        {/* Texte orienté bénéfice (04/12/2026) ; la case reste décochée par défaut (RGPD) */}
+        <span className="text-sm text-gray-700 leading-relaxed">
+          <strong className="font-semibold text-gray-900">Je veux être prévenu des nouvelles annonces d&apos;adoption</strong> et recevoir les conseils Mes Poilus.
+          <span className="block text-xs text-gray-500 mt-0.5">1 email par semaine, le vendredi. Désinscription en un clic à tout moment.</span>
         </span>
       </label>
 
