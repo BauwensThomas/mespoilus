@@ -168,6 +168,7 @@ export default async function PressePage() {
                   { href: '/boutique', label: 'Boutique' },
                   { href: 'https://www.instagram.com/mespoilusofficiel', label: 'Instagram', external: true },
                   { href: 'https://www.facebook.com/profile.php?id=61589487954538', label: 'Facebook', external: true },
+                  { href: 'https://www.pinterest.com/mespoilus_officiel/', label: 'Pinterest', external: true },
                 ].map(({ href, label, external }) => (
                   <li key={href}>
                     <a

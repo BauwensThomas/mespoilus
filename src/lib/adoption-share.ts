@@ -101,6 +101,8 @@ Consignes :
 
   const body: Record<string, string> = { content: cleanContent, hashtags: hashtags.join(' '), article_url: listingUrl };
   if (rawImage) body.image_url = await prepareSocialImage(rawImage);
+  // Pas de champs pin_* ici : les annonces d'adoption ne vont PAS sur Pinterest (photos trop
+  // personnelles, décision de Thomas du 04/12/2026). Le module Pinterest de Make est filtré sur /blog/.
 
   try {
     const res = await fetch(makeUrl, {

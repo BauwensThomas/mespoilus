@@ -174,6 +174,10 @@ export default function LayoutShell({ children, pendingCount = 0, grilleVisible 
               <Link href="/cgu" className="hover:text-orange-600 transition-colors">CGU</Link>
               <Link href="/cookies" className="hover:text-orange-600 transition-colors">Cookies</Link>
               <a href="mailto:contact@mespoilus.com" className="hover:text-orange-600 transition-colors">Contact</a>
+              {/* Réseaux sociaux (Pinterest ajouté le 04/12/2026) */}
+              <a href="https://www.instagram.com/mespoilusofficiel" target="_blank" rel="noopener noreferrer" className="hover:text-orange-600 transition-colors">Instagram</a>
+              <a href="https://www.facebook.com/profile.php?id=61589487954538" target="_blank" rel="noopener noreferrer" className="hover:text-orange-600 transition-colors">Facebook</a>
+              <a href="https://www.pinterest.com/mespoilus_officiel/" target="_blank" rel="noopener noreferrer" className="hover:text-orange-600 transition-colors">Pinterest</a>
             </nav>
           </div>
         </footer>

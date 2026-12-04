@@ -76,7 +76,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 name: 'Mes Poilus',
                 url: 'https://www.mespoilus.com',
                 logo: { '@type': 'ImageObject', url: 'https://www.mespoilus.com/icon.svg' },
-                sameAs: ['https://www.instagram.com/mespoilusofficiel', 'https://www.facebook.com/mespoilusofficiel'],
+                sameAs: ['https://www.instagram.com/mespoilusofficiel', 'https://www.facebook.com/mespoilusofficiel', 'https://www.pinterest.com/mespoilus_officiel/'],
               },
               {
                 '@type': 'WebSite',

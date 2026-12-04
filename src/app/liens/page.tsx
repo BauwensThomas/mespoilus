@@ -7,6 +7,7 @@ import { BookOpen, ArrowRight, Mail, Puzzle } from 'lucide-react';
 
 const INSTA = 'https://www.instagram.com/mespoilusofficiel';
 const FB = 'https://www.facebook.com/profile.php?id=61589487954538';
+const PINTEREST = 'https://www.pinterest.com/mespoilus_officiel/';
 
 export const revalidate = 600; // 10 min : les derniers articles restent frais
 
@@ -124,7 +125,7 @@ export default async function LiensPage() {
       )}
 
       {/* Réseaux */}
-      <div className="mt-10 flex items-center justify-center gap-3">
+      <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
         <a
           href={INSTA}
           target="_blank"
@@ -140,6 +141,14 @@ export default async function LiensPage() {
           className="inline-flex items-center gap-2 rounded-full bg-[#1877f2] px-5 py-2.5 text-sm font-semibold text-white hover:brightness-95 transition"
         >
           Facebook
+        </a>
+        <a
+          href={PINTEREST}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex items-center gap-2 rounded-full bg-[#e60023] px-5 py-2.5 text-sm font-semibold text-white hover:brightness-95 transition"
+        >
+          Pinterest
         </a>
       </div>
 

@@ -19,6 +19,7 @@ export function emailWrapper(title: string, body: string): string {
         <p style="font-size:11px;color:#9ca3af;margin:0 0 10px">Mes Poilus - <a href="https://mespoilus.com" style="color:#9ca3af">mespoilus.com</a></p>
         <a href="https://www.facebook.com/profile.php?id=61589487954538" style="display:inline-block;margin:0 4px;background:#1877f2;color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:5px;text-decoration:none">Facebook</a>
         <a href="https://www.instagram.com/mespoilusofficiel/" style="display:inline-block;margin:0 4px;background:#e1306c;color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:5px;text-decoration:none">Instagram</a>
+        <a href="https://www.pinterest.com/mespoilus_officiel/" style="display:inline-block;margin:0 4px;background:#e60023;color:#fff;font-size:11px;font-weight:700;padding:4px 12px;border-radius:5px;text-decoration:none">Pinterest</a>
       </div>
     </div>
     </div>

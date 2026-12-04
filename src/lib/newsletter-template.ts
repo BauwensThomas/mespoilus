@@ -29,6 +29,7 @@ const MUTED = '#374151';
 const LOGO = 'https://ccpkrprfvbgsvobudlam.supabase.co/storage/v1/object/public/partner-logos/logo.jpg';
 const FB = 'https://www.facebook.com/profile.php?id=61589487954538';
 const INSTA = 'https://www.instagram.com/mespoilusofficiel/';
+const PINTEREST = 'https://www.pinterest.com/mespoilus_officiel/';
 
 function esc(s: string): string {
   return (s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -193,6 +194,7 @@ export function buildNewsletterHtml(opts: {
         <p style="margin:0 0 10px">
           <a href="${FB}" style="display:inline-block;margin:0 4px;background:#1877f2;color:#fff;font-size:11px;font-weight:700;padding:5px 14px;border-radius:5px;text-decoration:none">Facebook</a>
           <a href="${INSTA}" style="display:inline-block;margin:0 4px;background:#e1306c;color:#fff;font-size:11px;font-weight:700;padding:5px 14px;border-radius:5px;text-decoration:none">Instagram</a>
+          <a href="${PINTEREST}" style="display:inline-block;margin:0 4px;background:#e60023;color:#fff;font-size:11px;font-weight:700;padding:5px 14px;border-radius:5px;text-decoration:none">Pinterest</a>
         </p>
         <p style="margin:0 0 6px;color:rgba(255,255,255,.92);font-size:12px">© ${year} Mes Poilus - Tous droits réservés</p>
         <p style="margin:0;font-size:11px"><a href="{{UNSUBSCRIBE_URL}}" style="color:rgba(255,255,255,.85);text-decoration:underline">Se désabonner</a></p>

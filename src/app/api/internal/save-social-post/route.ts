@@ -114,6 +114,15 @@ export async function POST(req: NextRequest) {
       // Recadrage au ratio Instagram + URL statique Supabase (voir prepareSocialImage)
       if (imageUrl) body.image_url = await prepareSocialImage(imageUrl);
       if (articleLink) body.article_url = articleLink;
+      // Pinterest (04/12/2026) : vrai titre et résumé de l'article (vouvoiement, sans emoji), plus
+      // adaptés à une épingle que le texte d'Emma (tutoiement et emoji, gardés pour Facebook/Instagram)
+      if (articleSlug) {
+        const a = await supabaseFetch('articles', 'GET', undefined, `slug=eq.${articleSlug}&select=title,meta_description,excerpt`);
+        const row = (a.data as { title?: string; meta_description?: string | null; excerpt?: string | null }[] | null)?.[0];
+        if (row?.title) body.pin_title = row.title.slice(0, 100);
+        const desc = row?.meta_description ?? row?.excerpt;
+        if (desc) body.pin_description = desc.slice(0, 500);
+      }
 
       const res = await fetch(makeUrl, {
         method: 'POST',
