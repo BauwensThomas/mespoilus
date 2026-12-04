@@ -40,6 +40,8 @@ export function generateMetadata(): Metadata {
     },
     description: "Conseils santé, guides pratiques, adoption animaux et boutique pour chiens, chats, oiseaux, rongeurs et reptiles. Communauté francophone.",
     robots: { index: true, follow: true },
+    // Flux RSS des articles (lu par Make pour Pinterest, et par les lecteurs RSS)
+    alternates: { types: { 'application/rss+xml': [{ url: '/rss.xml', title: 'Mes Poilus : articles' }] } },
     openGraph: {
       siteName: 'Mes Poilus',
       locale: 'fr_FR',
