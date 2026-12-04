@@ -666,3 +666,15 @@ html {
 }
 .article-content p > img + em a,
 .article-content p > img + br + em a { color: #6b7280; font-weight: 400; }
+
+/* Accueil (04/12/2026) : en rendu statique (ISR), usePathname() de LayoutShell ne reconnaît pas "/",
+   et le HTML servi avait <main max-w-screen-2xl> (marges beiges sur grand écran) plus le pied de page
+   commun sous le grand pied de page de l'accueil. La racine de l'accueil pose data-home : ces deux règles
+   s'appliquent quel que soit le mode de rendu. */
+main:has(> [data-home]) {
+  max-width: none;
+}
+body:has([data-home]) footer[data-common-footer] {
+  display: none;
+}
+

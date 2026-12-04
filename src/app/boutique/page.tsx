@@ -272,7 +272,7 @@ export default async function BoutiqueV2Page({ searchParams }: Props) {
 
   return (
     <DirectionalTransition>
-    <div className="min-h-screen pb-20">
+    <div className="min-h-screen">
 
       {/* Barre admin sticky */}
       {isAdmin && (
@@ -488,13 +488,6 @@ export default async function BoutiqueV2Page({ searchParams }: Props) {
             <CatalogGrid items={hiddenItems} view={view} isAdmin={true} />
           </div>
         )}
-      </div>
-
-      {/* Disclaimer affilié */}
-      <div className="mt-8 border-t border-gray-200 px-4 py-3 sm:fixed sm:bottom-0 sm:left-0 sm:right-0 sm:z-40 sm:bg-white/95 sm:backdrop-blur-sm sm:border-t sm:py-2.5 sm:mt-0">
-        <p className="text-xs text-gray-500 text-center max-w-6xl mx-auto">
-          Les liens présents sur cette page sont des liens affiliés. Mes Poilus peut percevoir une commission si vous effectuez un achat, sans surcoût pour vous.
-        </p>
       </div>
       
     </div>

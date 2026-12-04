@@ -147,6 +147,7 @@ export default function LayoutShell({ children, pendingCount = 0, grilleVisible 
 
   const isBoutique = pathname.startsWith('/boutique');
   const isHome = pathname === '/';
+  // Pages avec leur propre barre de liens en bas : pas de pied de page commun (confirmé par Thomas le 04/12/2026)
   const hasOwnFooter = ['/a-propos', '/mentions-legales', '/politique-confidentialite', '/cgu', '/cgv', '/cookies', '/presse'].includes(pathname);
 
   return (
@@ -160,15 +161,27 @@ export default function LayoutShell({ children, pendingCount = 0, grilleVisible 
       {!isBoutique && <RefugeFinderPanel />}
       {!isBoutique && <VetFinderPanel />}
       <AnimalDayPopup />
+      {/* Pied de page commun, sauf accueil (masqué aussi en CSS via data-home, voir globals.css) et pages légales. */}
       {!isHome && !hasOwnFooter && (
-        <footer className="mt-16 border-t border-gray-100 bg-white">
+        <footer data-common-footer className="mt-16 border-t border-gray-100 bg-white">
+          {/* Boutique : mention des liens affiliés sur une ligne en haut du pied de page (04/12/2026), au lieu d'une bande fixe */}
+          {isBoutique && (
+            <p className="max-w-screen-2xl mx-auto px-6 pt-4 -mb-4 text-xs text-gray-500 text-center">
+              Les liens présents sur cette page sont des liens affiliés. Mes Poilus peut percevoir une commission si vous effectuez un achat, sans surcoût pour vous.
+            </p>
+          )}
           <div className="max-w-screen-2xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
             <p>&copy; {new Date().getFullYear()} Mes Poilus, média animalier francophone, Belgique</p>
             <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2">
               <Link href="/a-propos" className="hover:text-orange-600 transition-colors">À propos</Link>
               <Link href="/blog" className="hover:text-orange-600 transition-colors">Blog</Link>
+              <Link href="/guides" className="hover:text-orange-600 transition-colors">Guides</Link>
+              <Link href="/races" className="hover:text-orange-600 transition-colors">Races</Link>
+              <Link href="/outils" className="hover:text-orange-600 transition-colors">Outils</Link>
               <Link href="/adoption" className="hover:text-orange-600 transition-colors">Adoption</Link>
+              <Link href="/boutique" className="hover:text-orange-600 transition-colors">Boutique</Link>
               <Link href="/avis" className="hover:text-orange-600 transition-colors">Avis</Link>
+              <Link href="/presse" className="hover:text-orange-600 transition-colors">Presse</Link>
               <Link href="/politique-confidentialite" className="hover:text-orange-600 transition-colors">Confidentialité</Link>
               <Link href="/mentions-legales" className="hover:text-orange-600 transition-colors">Mentions légales</Link>
               <Link href="/cgu" className="hover:text-orange-600 transition-colors">CGU</Link>

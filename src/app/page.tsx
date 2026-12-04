@@ -173,8 +173,9 @@ async function getLandingData() {
 export default async function LandingPage() {
   const [{ heroPhotos, catPhotos, articles, reviews }, grilleVisible] = await Promise.all([getLandingData(), isGrilleVisible()]);
 
+  // data-home : pleine largeur et pas de pied de page commun, même en rendu statique (ISR), voir globals.css
   return (
-    <div className="bg-orange-50 text-gray-900 min-h-screen">
+    <div data-home className="bg-orange-50 text-gray-900 min-h-screen">
 
             {/* ── HERO RESPONSIVE ──────────────────────────────────────────────── */}
       <section className="relative min-h-[75vh] flex items-center overflow-hidden bg-gradient-to-br from-orange-50 via-white to-amber-50">
