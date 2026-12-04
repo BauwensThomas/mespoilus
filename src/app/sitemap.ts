@@ -189,6 +189,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       }))
     ),
     { url: `${APP_URL}/a-propos`,                  changeFrequency: 'monthly' as const, priority: 0.6 },
+    // Pages publiques indexables qui manquaient (04/12/2026)
+    { url: `${APP_URL}/outils`,                    changeFrequency: 'monthly' as const, priority: 0.7 },
+    { url: `${APP_URL}/avis`,                      changeFrequency: 'weekly' as const,  priority: 0.5 },
+    { url: `${APP_URL}/presse`,                    changeFrequency: 'monthly' as const, priority: 0.5 },
     { url: `${APP_URL}/mentions-legales`,          changeFrequency: 'yearly' as const,  priority: 0.3 },
     { url: `${APP_URL}/politique-confidentialite`, changeFrequency: 'yearly' as const,  priority: 0.3 },
     { url: `${APP_URL}/cgu`,     changeFrequency: 'yearly' as const, priority: 0.3 },

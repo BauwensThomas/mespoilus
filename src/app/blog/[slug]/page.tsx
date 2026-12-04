@@ -72,7 +72,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     : [];
 
   return {
-    title: override?.title ? { absolute: override.title } : article.title,
+    // Titre de plus de 70 caractères avec " | Mes Poilus" (13) : suffixe retiré pour rester sous la
+    // limite signalée par Bing (04/12/2026)
+    title: override?.title ? { absolute: override.title } : article.title.length > 57 ? { absolute: article.title } : article.title,
     description,
     keywords: article.seo_keywords,
     robots: { index: true, follow: true },
