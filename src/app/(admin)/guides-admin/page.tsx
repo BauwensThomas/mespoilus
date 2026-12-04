@@ -402,7 +402,7 @@ export default function GuidesAdminPage() {
                     <td className="px-3 py-4 text-gray-600">{g.pages_count}p</td>
                     <td className="px-3 py-4">
                       <a
-                        href={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/pdf-guides/${g.file_path}`}
+                        href={`/api/admin/guides/open?path=${encodeURIComponent(g.file_path)}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="flex items-center gap-1 text-xs text-orange-600 hover:underline"

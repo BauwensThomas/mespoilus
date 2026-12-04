@@ -1,4 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest, NextResponse, after } from 'next/server';
+import { sendWelcomeEmail } from '@/lib/welcome-email';
 import { createAdminClient } from '@/lib/supabase/server';
 import { sendEmail } from '@/lib/resend';
 import { emailWrapper } from '@/lib/cron-email';
@@ -78,6 +79,8 @@ export async function POST(req: NextRequest) {
       } else {
         await supabase.from('newsletter_subscribers')
           .insert({ email: normalizedEmail, status: 'active', source: `guide:${guide.slug}` });
+        // Nouvel abonné via un guide : email de bienvenue avec CE guide uniquement (04/12/2026)
+        after(() => sendWelcomeEmail(normalizedEmail, `guide:${guide.slug}`).catch(e => console.error('[guides:welcome]', e)));
       }
     }
 
