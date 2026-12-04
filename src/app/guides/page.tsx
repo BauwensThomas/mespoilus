@@ -60,8 +60,10 @@ export default async function GuidesPage() {
           <h1 className="text-3xl md:text-4xl font-bold text-gray-900 tracking-tight mb-3 glow-text">
             Guides &amp; Checklists gratuits
           </h1>
-          <p className="text-gray-500 text-base max-w-xl mx-auto">
-            Téléchargez nos guides PDF gratuits - entrez simplement votre email
+          {/* Explication du fonctionnement (04/12/2026) : l'email sert à recevoir le lien de téléchargement */}
+          <p className="text-gray-600 text-base max-w-2xl mx-auto">
+            {guides.length} guides pratiques pour chiens, chats, oiseaux, rongeurs et reptiles. Choisissez votre guide,
+            indiquez votre adresse email et recevez aussitôt le lien pour télécharger le PDF. C&apos;est gratuit.
           </p>
           <h2 className="sr-only">Tous nos guides par catégorie</h2>
         </div>
