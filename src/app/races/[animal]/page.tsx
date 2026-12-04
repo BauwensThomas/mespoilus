@@ -68,7 +68,7 @@ export default async function AnimalRacesPage({ params, searchParams }: Props) {
           Races de {ANIMAL_LABEL[animalType].toLowerCase()}
         </h1>
         <p className="text-gray-500 text-sm">Fiches races : caractère, santé, entretien</p>
-        <p className="text-gray-700 text-[15px] leading-relaxed mt-3 max-w-3xl">{intro.lead}</p>
+        <p className="text-gray-700 text-[15px] leading-relaxed mt-3">{intro.lead}</p>
       </div>
 
       {/* Onglets filtres avec stagger */}
@@ -131,7 +131,8 @@ export default async function AnimalRacesPage({ params, searchParams }: Props) {
       )}
 
       {/* Guide de choix : contenu éditorial propre à chaque espèce (indexation Google) */}
-      <section className="max-w-3xl pt-6 border-t border-gray-200 space-y-5" aria-labelledby="guide-choix">
+      {/* Même largeur que la grille des races (demande de Thomas 04/12/2026), en carte comme sur /guides */}
+      <section className="mt-6 bg-white border border-gray-200 rounded-2xl p-6 md:p-8 space-y-5" aria-labelledby="guide-choix">
         <h2 id="guide-choix" className="text-xl font-bold text-gray-900">
           {intro.title}
         </h2>

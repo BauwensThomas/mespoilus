@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { createAdminClient } from '@/lib/supabase/server';
 import type { Metadata } from 'next';
 import GuidesGrid from '@/components/guides/GuidesGrid';
@@ -77,7 +78,46 @@ export default async function GuidesPage() {
         ) : (
           <GuidesGrid guides={guides} />
         )}
-        
+
+        {/* Texte éditorial sous les guides (04/12/2026, même principe que les pages races) :
+            explique le fonctionnement, la fiabilité et renvoie vers le blog et les races */}
+        <section className="mt-12 bg-white border border-gray-200 rounded-2xl p-6 md:p-8 space-y-5" aria-labelledby="guides-infos">
+          <h2 id="guides-infos" className="text-xl font-bold text-gray-900">Bien utiliser nos guides</h2>
+          <div className="space-y-2">
+            <h3 className="font-semibold text-gray-900">Comment recevoir un guide</h3>
+            <p className="text-gray-700 text-[15px] leading-relaxed">
+              Cliquez sur « Télécharger gratuitement », indiquez votre adresse email et vous recevez dans la minute un lien
+              pour télécharger le PDF. Ce lien reste valable 24 heures. Si vous le souhaitez, vous pouvez aussi cocher la case
+              pour recevoir notre newsletter du vendredi ; ce n&apos;est jamais obligatoire pour obtenir un guide.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <h3 className="font-semibold text-gray-900">Des repères fiables</h3>
+            <p className="text-gray-700 text-[15px] leading-relaxed">
+              Nos guides s&apos;appuient sur les recommandations d&apos;organisations vétérinaires reconnues (WSAVA, International Cat Care,
+              ESCCAP, RSPCA, PDSA, Merck Veterinary Manual), citées à la fin de chaque guide. Ils donnent des repères généraux
+              et ne remplacent pas l&apos;avis de votre vétérinaire, qui connaît votre animal.
+            </p>
+          </div>
+          <div className="space-y-2">
+            <h3 className="font-semibold text-gray-900">À imprimer, à garder, à partager</h3>
+            <p className="text-gray-700 text-[15px] leading-relaxed">
+              Les guides sont conçus pour être lus sur téléphone ou imprimés : checklists d&apos;achat avant une adoption, trousse
+              de secours, aliments toxiques à afficher sur le frigo. Ils se partagent facilement avec un proche qui accueille
+              un nouvel animal, grâce au bouton de partage de chaque guide.
+            </p>
+          </div>
+          <p className="text-gray-700 text-[15px] leading-relaxed">
+            Pour aller plus loin, retrouvez nos conseils sur le blog pour les{' '}
+            <Link href="/blog/chiens" className="text-orange-600 hover:underline">chiens</Link>,{' '}
+            <Link href="/blog/chats" className="text-orange-600 hover:underline">chats</Link>,{' '}
+            <Link href="/blog/oiseaux" className="text-orange-600 hover:underline">oiseaux</Link>,{' '}
+            <Link href="/blog/rongeurs" className="text-orange-600 hover:underline">rongeurs</Link> et{' '}
+            <Link href="/blog/reptiles" className="text-orange-600 hover:underline">reptiles</Link>, nos{' '}
+            <Link href="/races" className="text-orange-600 hover:underline">fiches races</Link> et nos{' '}
+            <Link href="/outils" className="text-orange-600 hover:underline">outils gratuits</Link>.
+          </p>
+        </section>
       </div>
     </div>
   );
