@@ -79,13 +79,13 @@ export default async function GuidesPage() {
           <GuidesGrid guides={guides} />
         )}
 
-        {/* Texte éditorial sous les guides (04/12/2026, même principe que les pages races) :
+        {/* Texte éditorial sous les guides (04/12/2026, même style centré et sans cadre que les autres pages) :
             explique le fonctionnement, la fiabilité et renvoie vers le blog et les races */}
-        <section className="mt-12 bg-white border border-gray-200 rounded-2xl p-6 md:p-8 space-y-5" aria-labelledby="guides-infos">
-          <h2 id="guides-infos" className="text-xl font-bold text-gray-900">Bien utiliser nos guides</h2>
+        <section className="max-w-4xl mx-auto mt-12 border-t border-gray-100 pt-10 text-center space-y-5" aria-labelledby="guides-infos">
+          <h2 id="guides-infos" className="text-lg font-bold text-gray-900">Bien utiliser nos guides</h2>
           <div className="space-y-2">
             <h3 className="font-semibold text-gray-900">Comment recevoir un guide</h3>
-            <p className="text-gray-700 text-[15px] leading-relaxed">
+            <p className="text-sm text-gray-600 leading-relaxed">
               Cliquez sur « Télécharger gratuitement », indiquez votre adresse email et vous recevez dans la minute un lien
               pour télécharger le PDF. Ce lien reste valable 24 heures. Si vous le souhaitez, vous pouvez aussi cocher la case
               pour recevoir notre newsletter du vendredi ; ce n&apos;est jamais obligatoire pour obtenir un guide.
@@ -93,7 +93,7 @@ export default async function GuidesPage() {
           </div>
           <div className="space-y-2">
             <h3 className="font-semibold text-gray-900">Des repères fiables</h3>
-            <p className="text-gray-700 text-[15px] leading-relaxed">
+            <p className="text-sm text-gray-600 leading-relaxed">
               Nos guides s&apos;appuient sur les recommandations d&apos;organisations vétérinaires reconnues (WSAVA, International Cat Care,
               ESCCAP, RSPCA, PDSA, Merck Veterinary Manual), citées à la fin de chaque guide. Ils donnent des repères généraux
               et ne remplacent pas l&apos;avis de votre vétérinaire, qui connaît votre animal.
@@ -101,13 +101,13 @@ export default async function GuidesPage() {
           </div>
           <div className="space-y-2">
             <h3 className="font-semibold text-gray-900">À imprimer, à garder, à partager</h3>
-            <p className="text-gray-700 text-[15px] leading-relaxed">
+            <p className="text-sm text-gray-600 leading-relaxed">
               Les guides sont conçus pour être lus sur téléphone ou imprimés : checklists d&apos;achat avant une adoption, trousse
               de secours, aliments toxiques à afficher sur le frigo. Ils se partagent facilement avec un proche qui accueille
               un nouvel animal, grâce au bouton de partage de chaque guide.
             </p>
           </div>
-          <p className="text-gray-700 text-[15px] leading-relaxed">
+          <p className="text-sm text-gray-600 leading-relaxed">
             Pour aller plus loin, retrouvez nos conseils sur le blog pour les{' '}
             <Link href="/blog/chiens" className="text-orange-600 hover:underline">chiens</Link>,{' '}
             <Link href="/blog/chats" className="text-orange-600 hover:underline">chats</Link>,{' '}

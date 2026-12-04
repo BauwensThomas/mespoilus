@@ -131,18 +131,18 @@ export default async function AnimalRacesPage({ params, searchParams }: Props) {
       )}
 
       {/* Guide de choix : contenu éditorial propre à chaque espèce (indexation Google) */}
-      {/* Même largeur que la grille des races (demande de Thomas 04/12/2026), en carte comme sur /guides */}
-      <section className="mt-6 bg-white border border-gray-200 rounded-2xl p-6 md:p-8 space-y-5" aria-labelledby="guide-choix">
-        <h2 id="guide-choix" className="text-xl font-bold text-gray-900">
+      {/* Même style que les textes des autres pages : centré, sans cadre (demande de Thomas 04/12/2026) */}
+      <section className="max-w-4xl mx-auto mt-12 border-t border-gray-100 pt-10 text-center space-y-5" aria-labelledby="guide-choix">
+        <h2 id="guide-choix" className="text-lg font-bold text-gray-900">
           {intro.title}
         </h2>
         {intro.sections.map(s => (
           <div key={s.h} className="space-y-2">
             <h3 className="font-semibold text-gray-900">{s.h}</h3>
-            {s.p.map((p, i) => <p key={i} className="text-gray-700 text-[15px] leading-relaxed">{p}</p>)}
+            {s.p.map((p, i) => <p key={i} className="text-sm text-gray-600 leading-relaxed">{p}</p>)}
           </div>
         ))}
-        <p className="text-gray-700 text-[15px] leading-relaxed">
+        <p className="text-sm text-gray-600 leading-relaxed">
           Pour affiner votre choix, filtrez les races adaptées à{' '}
           <Link href={`/races/${animal}/appartement`} className="text-orange-600 hover:underline">la vie en appartement</Link>,{' '}
           <Link href={`/races/${animal}/enfants`} className="text-orange-600 hover:underline">une famille avec enfants</Link>,{' '}
