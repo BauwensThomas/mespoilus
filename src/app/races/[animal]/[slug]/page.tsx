@@ -5,6 +5,7 @@ import { NoelGarland } from '@/components/noel/NoelDecor';
 import { frameStyle } from '@/lib/image-focus';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { fitTitle } from '@/lib/seo-title';
 import { CheckCircle2, XCircle, Activity, MapPin, Scale, Heart } from 'lucide-react';
 import { createAdminClient } from '@/lib/supabase/server';
 import { ANIMAL_URL_MAP, ANIMAL_LABEL, ANIMAL_EMOJI, ANIMAL_GRADIENT, ANIMAL_URL, type Breed } from '@/lib/breeds-list';
@@ -46,7 +47,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .single();
   if (!data) return {};
   return {
-    title: `${data.name} - Caractère, Santé, Entretien`,
+    title: fitTitle(`${data.name} - Caractère, Santé, Entretien`),
     description: data.content?.excerpt ?? `Fiche complète du ${data.name} : caractère, tempérament, santé, alimentation, toilettage et conseils pratiques. Tout ce qu'il faut savoir avant l'adoption.`,
     alternates: { canonical: `/races/${animal}/${slug}` },
     ...(await isRacePageIndexable(animal, slug) ? {} : { robots: NOINDEX_FOLLOW }),

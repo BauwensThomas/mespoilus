@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { fitTitle } from '@/lib/seo-title';
 import { CategoryPageContent, CATEGORY_META } from '../_category-page';
 import { getMetaOverride } from '@/lib/seo-overrides';
 
@@ -6,7 +7,7 @@ const meta = CATEGORY_META.chats;
 
 export async function generateMetadata(): Promise<Metadata> {
   const base: Metadata = {
-    title: meta.title,
+    title: fitTitle(meta.title),
     description: meta.description,
     robots: { index: true, follow: true },
     alternates: { canonical: '/blog/chats' },
@@ -23,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const override = await getMetaOverride('/blog/chats');
   return {
     ...base,
-    ...(override?.title ? { title: override.title } : {}),
+    ...(override?.title ? { title: fitTitle(override.title) } : {}),
     ...(override?.description ? { description: override.description } : {}),
   };
 }

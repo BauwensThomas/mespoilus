@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
+import { fitTitle } from '@/lib/seo-title';
 import AdoptionDetailClient from './AdoptionDetailClient';
 import type { AdoptionPost } from '@/types';
 
@@ -33,7 +34,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 
   const animalLabel = ANIMAL_LABEL[post.animal_type] ?? 'Animal';
   const subject = post.breed ?? animalLabel;
-  const title = `${subject} à adopter${post.region ? ` - ${post.region}` : ''} | Mes Poilus`;
+  const title = `${subject} à adopter${post.region ? ` - ${post.region}` : ''}`;
   const description = post.description
     ? post.description.slice(0, 155) + (post.description.length > 155 ? '…' : '')
     : `Adoptez ce ${animalLabel.toLowerCase()}${post.region ? ` à ${post.region}` : ''} sur Mes Poilus.`;
@@ -41,7 +42,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const url = `${APP_URL}/adoption/${post.id}`;
 
   return {
-    title,
+    title: fitTitle(title),
     description,
     openGraph: {
       title,

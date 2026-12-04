@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { createAdminClient } from '@/lib/supabase/server';
 import type { Metadata } from 'next';
+import { fitTitle } from '@/lib/seo-title';
 import GuidesGrid from '@/components/guides/GuidesGrid';
 import type { PdfGuide } from '@/lib/guides';
 import { getMetaOverride } from '@/lib/seo-overrides';
@@ -9,7 +10,7 @@ export const revalidate = 3600;
 
 export async function generateMetadata(): Promise<Metadata> {
   const base: Metadata = {
-    title: 'Guides PDF gratuits pour animaux - À télécharger maintenant',
+    title: fitTitle('Guides PDF gratuits pour animaux - À télécharger maintenant'),
     description:
       'Chien, chat, rongeur, oiseau ou reptile : téléchargez gratuitement nos guides pratiques en PDF. Alimentation, soins, éducation — tout ce qu\'il faut savoir en un fichier.',
     robots: { index: true, follow: true },
@@ -27,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const override = await getMetaOverride('/guides');
   return {
     ...base,
-    ...(override?.title ? { title: override.title } : {}),
+    ...(override?.title ? { title: fitTitle(override.title) } : {}),
     ...(override?.description ? { description: override.description } : {}),
   };
 }

@@ -126,6 +126,11 @@ export default function AdoptionDetailClient({ post }: { post: AdoptionPost }) {
           </span>
         </div>
 
+        {/* H1 de la page (Bing : "Balise H1 manquante", 04/12/2026) */}
+        <h1 className="text-2xl md:text-3xl font-bold text-gray-900 fade-up">
+          {typeInfo?.label ?? post.animal_type}{post.breed ? ` (${post.breed})` : ''} à adopter{post.region ? ` à ${post.region}` : ''}
+        </h1>
+
         {/* Partage : une annonce partagée a plus de chances de trouver une famille (03/12/2026) */}
         <ShareButtons
           url={`${process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.mespoilus.com'}/adoption/${post.id}`}
@@ -143,7 +148,7 @@ export default function AdoptionDetailClient({ post }: { post: AdoptionPost }) {
               <>
                 <div className="relative rounded-2xl overflow-hidden bg-gray-900 aspect-[4/3] group">
                   {/* Photo toujours entière : fond flou de la même photo, aucune partie de l'animal coupée */}
-                  <Image src={photos[photoIndex]} alt="" aria-hidden fill unoptimized className="object-cover blur-2xl scale-110 opacity-70" sizes="50vw" />
+                  <div aria-hidden className="absolute inset-0 bg-cover bg-center blur-2xl scale-110 opacity-70" style={{ backgroundImage: `url(${JSON.stringify(photos[photoIndex])})` }} />
                   <Image
                     src={photos[photoIndex]}
                     alt={`${typeInfo?.label ?? post.animal_type} à adopter${post.breed ? ` - ${post.breed}` : ''}${post.region ? ` à ${post.region}` : ''}`}
@@ -183,7 +188,7 @@ export default function AdoptionDetailClient({ post }: { post: AdoptionPost }) {
                         onClick={() => setPhotoIndex(i)}
                         className={`relative flex-shrink-0 w-16 h-16 rounded-lg overflow-hidden border-2 transition-all duration-300 hover:scale-105 ${i === photoIndex ? 'border-orange-500' : 'border-transparent'}`}
                       >
-                        <Image src={url} alt="" fill unoptimized className="object-cover" sizes="64px" style={frameStyle(post.photo_focus?.[i])} />
+                        <Image src={url} alt={`Photo ${i + 1} : ${typeInfo?.label ?? post.animal_type}${post.breed ? ` ${post.breed}` : ''} à adopter`} fill unoptimized className="object-cover" sizes="64px" style={frameStyle(post.photo_focus?.[i])} />
                       </button>
                     ))}
                   </div>

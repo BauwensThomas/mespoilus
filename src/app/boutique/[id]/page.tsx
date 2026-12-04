@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { fitTitle } from '@/lib/seo-title';
 import { cache } from 'react';
 import { createAdminClient } from '@/lib/supabase/server';
 import { redirect, permanentRedirect } from 'next/navigation';
@@ -93,7 +94,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   const override = await getMetaOverride(`/boutique/${id}`);
 
   return {
-    title: override?.title ?? data.name,
+    title: fitTitle(override?.title ?? data.name),
     description: override?.description ?? `Comparez les prix pour ${data.name}${data.brand ? ` de ${data.brand}` : ''}. Trouvez la meilleure offre chez nos marchands partenaires.`,
     // noindex : descriptions copiées des flux affiliés (Awin/CJ) = contenu dupliqué/fin.
     // On retire ces ~6000 fiches de l'index (qualité globale du site + AdSense) ; les liens
