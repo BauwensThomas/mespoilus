@@ -289,7 +289,7 @@ export default function AdoptionPostForm() {
   // Race : liste des races du site (les fiches), avec "Croisé", "Je ne sais pas" et "Autre" (texte libre).
   const [breedChoice, setBreedChoice] = useState('');
   const breedOptions = useMemo(
-    () => BREEDS_SEED.filter(b => b.animal === form.animal_type).map(b => b.name).sort((a, b) => a.localeCompare(b, 'fr')),
+    () => [...new Set(BREEDS_SEED.filter(b => b.animal === form.animal_type).map(b => b.name))].sort((a, b) => a.localeCompare(b, 'fr')),
     [form.animal_type],
   );
   const [photos, setPhotos] = useState<PhotoEntry[]>([]);

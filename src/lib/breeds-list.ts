@@ -357,7 +357,6 @@ export const BREEDS_SEED: BreedSeed[] = [
   { name: 'Lapin Polish',                slug: 'lapin-polish',                animal: 'rongeur' },
 
   // ─── Rotation biweekly — Cycle 4 : Chats ──────────────────────────────────────
-  { name: 'Munchkin',                    slug: 'munchkin',                    animal: 'chat'    },
   { name: 'Sibérien',                    slug: 'siberien',                    animal: 'chat'    },
   { name: 'Snowshoe',                    slug: 'snowshoe',                    animal: 'chat'    },
   { name: 'Wirehair Américain',          slug: 'wirehair-americain',          animal: 'chat'    },
@@ -370,13 +369,11 @@ export const BREEDS_SEED: BreedSeed[] = [
 
   // ─── Rotation biweekly — Cycle 5 : Chiens ─────────────────────────────────────
   { name: 'Berger Picard',               slug: 'berger-picard',               animal: 'chien'   },
-  { name: 'Beauceron',                   slug: 'beauceron',                   animal: 'chien'   },
   { name: 'Vizsla',                      slug: 'vizsla',                      animal: 'chien'   },
   { name: 'Barbet',                      slug: 'barbet',                      animal: 'chien'   },
   { name: 'Bloodhound',                  slug: 'bloodhound',                  animal: 'chien'   },
   { name: 'Flat-Coated Retriever',       slug: 'flat-coated-retriever',       animal: 'chien'   },
   { name: 'Berger Islandais',            slug: 'berger-islandais',            animal: 'chien'   },
-  { name: 'Shar Pei',                    slug: 'shar-pei',                    animal: 'chien'   },
   { name: 'Borzoi',                      slug: 'borzoi',                      animal: 'chien'   },
 
   // ─── Hebdomadaire, cycles 6-7 : Oiseaux ────────────────────────────────────────
