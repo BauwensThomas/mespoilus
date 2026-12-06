@@ -37,6 +37,9 @@ const nextConfig = {
       { source: '/blog/mon-chien-se-gratte-beaucoup-causes-remedes', destination: '/blog/mon-chien-se-gratte-remedes-naturels-protection-durable', permanent: true },
       { source: '/blog/nourriture-perruche-ondulee-aliments-surs-interdits', destination: '/blog/alimentation-perruche-ondule-guide-complet', permanent: true },
       { source: '/blog/nourriture-perruche-ondul', destination: '/blog/alimentation-perruche-ondule-guide-complet', permanent: true },
+      // Adresses de fiches races corrigées (06/12/2026) : faute de frappe et nom exact de l'espèce
+      { source: '/races/rongeurs/lapin-elier', destination: '/races/rongeurs/lapin-belier', permanent: true },
+      { source: '/races/reptiles/lezard-a-collier', destination: '/races/reptiles/lezard-a-collerette', permanent: true },
     ];
   },
   async headers() {

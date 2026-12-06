@@ -10,7 +10,7 @@ const ANIMAL_LABELS: Record<string, string> = {
   chien:   'Chiens',
   chat:    'Chats',
   oiseau:  'Oiseaux',
-  rongeur: 'Rongeurs',
+  rongeur: 'Petits mammifères',
   reptile: 'Reptiles',
 };
 

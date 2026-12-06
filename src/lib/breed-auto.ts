@@ -56,6 +56,7 @@ export function prepareAutoBreed(raw: Record<string, unknown>, animal: AnimalTyp
   for (const k of ['pour_qui', 'pas_pour_qui', 'sante_points']) if (arr(k).length < 2) reasons.push(`${k} incomplet`);
   for (const k of ['entretien', 'alimentation', 'sante']) if (str(k).length < 40) reasons.push(`${k} trop court`);
   if (!content.reglementation) reasons.push('démarches par pays absentes');
+  if (content.genre !== 'm' && content.genre !== 'f') reasons.push('genre grammatical absent');
   if (INTERDIT.test(text)) reasons.push('mot interdit (prix, éleveur, pedigree...)');
   if (/\p{Extended_Pictographic}|—|–/u.test(JSON.stringify(content))) reasons.push('emoji ou tiret long');
   if (/\b(tu|ton|ta|tes|toi|tu es)\b/i.test(text)) reasons.push('tutoiement');

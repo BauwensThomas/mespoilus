@@ -15,7 +15,7 @@ const ANIMAL_TYPES = [
   { id: 'chien',   label: 'Chien',   icon: Dog   },
   { id: 'chat',    label: 'Chat',    icon: Cat   },
   { id: 'oiseau',  label: 'Oiseau',  icon: Bird  },
-  { id: 'rongeur', label: 'Rongeur', icon: Mouse },
+  { id: 'rongeur', label: 'Petit mammifère', icon: Mouse },
   { id: 'reptile', label: 'Reptile', icon: Zap   },
   { id: 'autre',   label: 'Autre',   icon: Heart },
 ];

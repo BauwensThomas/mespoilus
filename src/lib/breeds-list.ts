@@ -30,6 +30,8 @@ export interface BreedContent {
   // fiches générées (v1) continuent de s'afficher comme avant. `fiche_complete: true` rend la
   // fiche indexable par Google (voir lib/breed-indexing.ts). Ne passer à true qu'après relecture.
   fiche_complete?: boolean;
+  /** Genre grammatical du nom de la race en français : 'f' pour la Couleuvre royale, 'm' (défaut) pour le Whippet. */
+  genre?: 'm' | 'f';
   /** Trace de l'auteur de la rédaction v2 (ex. 'claude-code-2026-12-06'). */
   redaction?: string;
   /** Date ISO (AAAA-MM-JJ) de la dernière relecture, affichée sur la fiche. */
@@ -79,9 +81,28 @@ export const ANIMAL_LABEL: Record<AnimalType, string> = {
   chien:   'Chiens',
   chat:    'Chats',
   oiseau:  'Oiseaux',
-  rongeur: 'Rongeurs',
+  rongeur: 'Petits mammifères',
   reptile: 'Reptiles',
 };
+
+/** Singulier, pour les phrases ("Aucun chat à l'adoption"). La catégorie "rongeur" regroupe aussi lapins, furets, hérissons : d'où "petit mammifère". */
+export const ANIMAL_SINGULAR: Record<AnimalType, string> = {
+  chien: 'chien', chat: 'chat', oiseau: 'oiseau', rongeur: 'petit mammifère', reptile: 'reptile',
+};
+
+/**
+ * Articles d'un nom de race selon son genre (content.genre : 'm' ou 'f', masculin par défaut) :
+ * "le Whippet" / "la Couleuvre Royale" / "l'Abyssin", "du" / "de la" / "de l'", "un" / "une".
+ */
+export function breedGrammar(name: string, genre?: string | null): { le: string; du: string; un: string } {
+  const elide = /^[aeiouyàâäéèêëîïôöùûü]/i.test(name) || /^h[ée](risson|térodon)/i.test(name);
+  const f = genre === 'f';
+  return {
+    le: elide ? "l'" : f ? 'la ' : 'le ',
+    du: elide ? "de l'" : f ? 'de la ' : 'du ',
+    un: f ? 'une ' : 'un ',
+  };
+}
 
 export const ANIMAL_URL: Record<AnimalType, string> = {
   chien:   'chiens',
@@ -220,7 +241,7 @@ export const BREEDS_SEED: BreedSeed[] = [
   { name: 'Dégus',                       slug: 'degus',                       animal: 'rongeur' },
   { name: 'Écureuil de Corée',           slug: 'ecureuil-de-coree',           animal: 'rongeur' },
   { name: 'Lapin Rex',                   slug: 'lapin-rex',                   animal: 'rongeur' },
-  { name: 'Lapin Bélier',               slug: 'lapin-elier',                animal: 'rongeur' },
+  { name: 'Lapin Bélier',               slug: 'lapin-belier',               animal: 'rongeur' },
   { name: 'Lapin Hollandais',            slug: 'lapin-hollandais',            animal: 'rongeur' },
   { name: 'Furet',                       slug: 'furet',                       animal: 'rongeur' },
 
@@ -340,7 +361,7 @@ export const BREEDS_SEED: BreedSeed[] = [
   { name: 'Tortue Russe',                slug: 'tortue-russe',                animal: 'reptile' },
   { name: 'Gecko Tokay',                 slug: 'gecko-tokay',                 animal: 'reptile' },
   { name: 'Caméléon de Jackson',         slug: 'chameleon-de-jackson',        animal: 'reptile' },
-  { name: 'Lézard à Collier',            slug: 'lezard-a-collier',            animal: 'reptile' },
+  { name: 'Lézard à Collerette',         slug: 'lezard-a-collerette',            animal: 'reptile' },
   { name: 'Varan de Savane',             slug: 'varan-de-savane',             animal: 'reptile' },
   { name: 'Agame Barbu Nain',            slug: 'agame-barbu-nain',            animal: 'reptile' },
   { name: 'Couleuvre à Collier',         slug: 'couleuvre-a-collier',         animal: 'reptile' },

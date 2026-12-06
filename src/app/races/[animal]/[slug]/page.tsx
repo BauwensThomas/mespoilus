@@ -8,7 +8,7 @@ import type { Metadata } from 'next';
 import { fitTitle } from '@/lib/seo-title';
 import { CheckCircle2, XCircle, Activity, MapPin, Scale, Heart } from 'lucide-react';
 import { createAdminClient } from '@/lib/supabase/server';
-import { ANIMAL_URL_MAP, ANIMAL_LABEL, ANIMAL_EMOJI, ANIMAL_GRADIENT, ANIMAL_URL, type Breed } from '@/lib/breeds-list';
+import { ANIMAL_URL_MAP, ANIMAL_LABEL, ANIMAL_SINGULAR, breedGrammar, ANIMAL_EMOJI, ANIMAL_GRADIENT, ANIMAL_URL, type Breed } from '@/lib/breeds-list';
 import type { Article } from '@/types';
 import AdBanner from '@/components/ui/AdBanner';
 import ShareButtons from '@/components/ui/ShareButtons';
@@ -162,7 +162,7 @@ export default async function BreedPage({ params }: Props) {
     '@context': 'https://schema.org',
     '@type': 'Article',
     headline: `${breed.name} - Caractère, Santé, Entretien`,
-    description: c.excerpt ?? `Tout sur le ${breed.name} : caractère, santé, entretien et conseils.`,
+    description: c.excerpt ?? `Tout sur ${breedGrammar(breed.name, c.genre).le}${breed.name} : caractère, santé, entretien et conseils.`,
     ...(photo ? { image: { '@type': 'ImageObject', url: photo, alt: `${breed.name} - ${ANIMAL_LABEL[animalType]}` } } : {}),
     datePublished: breed.generated_at ?? undefined,
     dateModified: c.mis_a_jour ?? breed.generated_at ?? undefined,
@@ -322,7 +322,7 @@ export default async function BreedPage({ params }: Props) {
         {/* Description avec animation */}
         {c.description && (
           <div className="bg-white border border-gray-200 rounded-2xl p-6 fade-up">
-            <h2 className="font-semibold text-gray-900 mb-4">À propos du {breed.name}</h2>
+            <h2 className="font-semibold text-gray-900 mb-4">À propos {breedGrammar(breed.name, c.genre).du}{breed.name}</h2>
             <div
               className="prose prose-sm max-w-none text-gray-700 leading-relaxed [&_p]:mb-3 [&_p:last-child]:mb-0"
               dangerouslySetInnerHTML={{ __html: c.description }}
@@ -342,7 +342,7 @@ export default async function BreedPage({ params }: Props) {
               </div>
             )}
             <div className="flex flex-col justify-center min-w-0">
-              <p className="text-xs font-semibold uppercase tracking-wide text-orange-600 mb-1">Notre guide complet sur le {breed.name}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-orange-600 mb-1">Notre guide complet sur {breedGrammar(breed.name, c.genre).le}{breed.name}</p>
               <p className="font-bold text-gray-900 group-hover:text-orange-600 transition-colors">{guide.title}</p>
               {guide.excerpt && <p className="text-sm text-gray-600 mt-1 line-clamp-2">{guide.excerpt}</p>}
               <span className="text-sm font-medium text-orange-600 mt-2">Lire le guide &rarr;</span>
@@ -377,7 +377,7 @@ export default async function BreedPage({ params }: Props) {
         {/* Démarches légales et clubs, par pays */}
         {c.reglementation && (c.reglementation.intro || c.reglementation.pays?.length) ? (
           <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-4 fade-up">
-            <h2 className="font-semibold text-gray-900">Adopter un {breed.name} : démarches{animalType === 'chien' || animalType === 'chat' ? ' et clubs de race' : ''}</h2>
+            <h2 className="font-semibold text-gray-900">Adopter {breedGrammar(breed.name, c.genre).un}{breed.name} : démarches{animalType === 'chien' || animalType === 'chat' ? ' et clubs de race' : ''}</h2>
             {c.reglementation.intro && <p className="text-sm text-gray-700 leading-relaxed">{c.reglementation.intro}</p>}
             <div className="grid grid-cols-1 gap-4">
               {c.reglementation.pays?.map(pays => (
@@ -427,7 +427,7 @@ Ce qu'il faudrait écrire (avec une source si possible) :
 
         {/* Question d'un visiteur : je cherche la réponse et je l'ajoute à la fiche */}
         <div className="fade-up">
-          <BreedQuestionForm animal={animalType} slug={slug} breedName={breed.name} />
+          <BreedQuestionForm animal={animalType} slug={slug} breedName={breed.name} genre={c.genre} />
         </div>
 
         {/* Publicité in-article */}
@@ -437,7 +437,7 @@ Ce qu'il faudrait écrire (avec une source si possible) :
         {adoptionPosts.length === 0 && (
           <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-3 fade-up">
             <h2 className="text-lg font-bold text-gray-900">Ils attendent un foyer</h2>
-            <p className="text-sm text-gray-900">Aucun {animalType} à l&apos;adoption pour le moment.</p>
+            <p className="text-sm text-gray-900">Aucun {ANIMAL_SINGULAR[animalType]} à l&apos;adoption pour le moment.</p>
             <p className="text-sm text-gray-900">Vous êtes un refuge ou un particulier ? Déposez une annonce gratuitement.</p>
             <Link
               href="/adoption/deposer"
@@ -503,7 +503,7 @@ Ce qu'il faudrait écrire (avec une source si possible) :
         {products.length > 0 && (
           <div className="space-y-3 fade-up">
             <div>
-              <h2 className="text-lg font-bold text-gray-900">Notre sélection pour votre {animalType}</h2>
+              <h2 className="text-lg font-bold text-gray-900">Notre sélection pour votre {ANIMAL_SINGULAR[animalType]}</h2>
               <p className="text-sm text-gray-900 mt-0.5">Des produits choisis dans notre boutique, sans lien avec la race de cette fiche.</p>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 stagger-container">

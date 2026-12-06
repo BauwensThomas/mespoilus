@@ -9,7 +9,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.mespoilus.com';
 
 const ANIMAL_LABEL: Record<string, string> = {
   chien: 'Chien', chat: 'Chat', oiseau: 'Oiseau',
-  rongeur: 'Rongeur', reptile: 'Reptile', autre: 'Animal',
+  rongeur: 'Petit mammifère', reptile: 'Reptile', autre: 'Animal',
 };
 
 async function getPost(id: string): Promise<AdoptionPost | null> {

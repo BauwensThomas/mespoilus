@@ -1,11 +1,12 @@
 'use client';
 
 import { useState } from 'react';
+import { breedGrammar } from '@/lib/breeds-list';
 
-interface Props { animal: string; slug: string; breedName: string }
+interface Props { animal: string; slug: string; breedName: string; genre?: string | null }
 
 /** Formulaire "Une question sur cette race ?" : la question nous est transmise, nous cherchons la réponse et l'ajoutons à la fiche. */
-export default function BreedQuestionForm({ animal, slug, breedName }: Props) {
+export default function BreedQuestionForm({ animal, slug, breedName, genre }: Props) {
   const [question, setQuestion] = useState('');
   const [email, setEmail] = useState('');
   const [website, setWebsite] = useState(''); // champ piège pour les robots
@@ -43,7 +44,7 @@ export default function BreedQuestionForm({ animal, slug, breedName }: Props) {
   return (
     <form onSubmit={submit} className="bg-white border border-gray-200 rounded-2xl p-5 space-y-3">
       <div>
-        <h2 className="text-lg font-bold text-gray-900">Une question sur le {breedName} ?</h2>
+        <h2 className="text-lg font-bold text-gray-900">Une question sur {breedGrammar(breedName, genre).le}{breedName} ?</h2>
         <p className="text-sm text-gray-900 mt-1">Vous n&apos;avez pas trouvé votre réponse ? Posez votre question : nous cherchons l&apos;information et nous l&apos;ajoutons à la fiche.</p>
       </div>
       <label className="block">

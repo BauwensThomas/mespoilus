@@ -13,7 +13,7 @@ const ANIMAL_TABS = [
   { id: 'chien',   label: 'Chiens',   emoji: '🐕' },
   { id: 'chat',    label: 'Chats',    emoji: '🐈' },
   { id: 'oiseau',  label: 'Oiseaux',  emoji: '🦜' },
-  { id: 'rongeur', label: 'Rongeurs', emoji: '🐹' },
+  { id: 'rongeur', label: 'Petits mammifères', emoji: '🐹' },
   { id: 'reptile', label: 'Reptiles', emoji: '🦎' },
 ];
 

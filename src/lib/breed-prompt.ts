@@ -29,6 +29,7 @@ Retourne UNIQUEMENT un objet JSON valide (sans markdown, sans commentaires) :
 {
   "excerpt": "Une phrase de 80 a 160 caracteres decrivant la race",
   "description": "<p>Histoire et origine.</p><p>Caractere et personnalite.</p><p>Vie quotidienne et conseils pratiques.</p>",
+  "genre": "m ou f : genre grammatical du nom de la race en francais (m pour le Whippet, f pour la Couleuvre royale)",
   "origine": "Pays ou region d'origine (vide si le texte ne le dit pas)",
   "taille": "petit ou moyen ou grand ou tres grand",
   "taille_cm": null,

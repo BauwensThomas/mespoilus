@@ -294,6 +294,7 @@ export function finalizeBreedContent(raw: Record<string, unknown>, animal: Anima
   delete content.reptile_cas;
   delete content.cites_perroquet; delete content.hybride_non_domestique; delete content.liste_wallonie; delete content.liste_france;
 
+  if (content.genre !== 'm' && content.genre !== 'f') delete content.genre;
   content.fiche_complete = false;
   content.mis_a_jour = new Date().toISOString().slice(0, 10);
   return content;
