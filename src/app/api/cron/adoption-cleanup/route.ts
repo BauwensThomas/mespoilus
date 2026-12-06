@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/server';
 import { firstNameOnly } from '@/lib/first-name';
 import { removeAdoptionPhotos } from '@/lib/adoption-photos';
@@ -34,6 +35,7 @@ export async function GET(req: Request) {
 
   let deleted = 0;
   let failed = 0;
+  const deletedIds: string[] = [];
 
   for (const post of posts ?? []) {
     try {
@@ -74,7 +76,15 @@ export async function GET(req: Request) {
       failed++;
     } else {
       deleted++;
+      deletedIds.push(String(post.id));
     }
+  }
+
+  // Pages en cache (ISR) : sans cela, une annonce expirée restait visible jusqu'à 2 h (07/12/2026)
+  if (deleted > 0) {
+    revalidatePath('/adoption');
+    revalidatePath('/');
+    for (const id of deletedIds) revalidatePath(`/adoption/${id}`);
   }
 
   await supabase.from('activity_logs').insert({

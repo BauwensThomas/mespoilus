@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/server';
 import { firstNameOnly } from '@/lib/first-name';
 import { removeAdoptionPhotos } from '@/lib/adoption-photos';
@@ -54,6 +55,11 @@ export async function POST(req: NextRequest) {
     }
 
     await removeAdoptionPhotos(supabase, post.photo_urls as string[] | null);
+
+    // Pages en cache (ISR) : liste, accueil (aperçu des annonces) et page de l'annonce supprimée (07/12/2026)
+    revalidatePath('/adoption');
+    revalidatePath('/');
+    revalidatePath(`/adoption/${id}`);
 
     // Prénom renvoyé (avant anonymisation) pour pré-remplir le formulaire d'avis qui suit
     return NextResponse.json({ success: true, firstName: firstName === 'Anonymisé' ? '' : firstName });

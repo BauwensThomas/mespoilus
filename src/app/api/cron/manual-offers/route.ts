@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createAdminClient } from '@/lib/supabase/server';
 import { findAwinMerchant } from '@/lib/awin-link';
 import { sendEmail } from '@/lib/resend';
@@ -169,6 +170,13 @@ export async function GET(req: Request) {
       details: { changes, alerts, unreadable },
       status: blocked ? 'error' : 'success',
     });
+  }
+
+  // Dernier cron du lundi pour le catalogue (07:40) : boutique et blocs produits des fiches races rafraîchis
+  // d'un coup, sinon les prix et offres modifiés par les synchronisations restaient jusqu'à 2 h en cache (07/12/2026)
+  if (!dry) {
+    revalidatePath('/boutique', 'layout');
+    revalidatePath('/races', 'layout');
   }
 
   return NextResponse.json({ success: !blocked, dry, total, checked, changes, alerts, unreadable });

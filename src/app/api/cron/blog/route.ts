@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { executeAgentTask } from '@/lib/agents/runner';
 import { createAdminClient } from '@/lib/supabase/server';
 import { getPhotoForCategory } from '@/lib/pexels';
@@ -1023,12 +1024,13 @@ CONSIGNES :
     // Maillage interne ARRIÈRE (Option B) : ajoute un lien vers le NOUVEL article dans 1-2 anciens
     // articles de la même catégorie → Google découvre + transmet de l'autorité au nouvel article.
     // Append-only (ne touche jamais au corps existant), idempotent, plafonné. Non bloquant.
+    const linkedSlugs: string[] = []; // anciens articles modifiés par le maillage arrière (pages à rafraîchir)
     if (articleSlug) {
       try {
         const newUrl = `https://www.mespoilus.com/blog/${articleSlug}`;
         const { data: candidates } = await supabase
           .from('articles')
-          .select('id, content')
+          .select('id, slug, content')
           .eq('status', 'published')
           .neq('slug', articleSlug)
           .or(`category.eq.${animal},categories.cs.{${animal}}`)
@@ -1038,12 +1040,22 @@ CONSIGNES :
           if (!a.content || a.content.includes(newUrl)) return false;          // déjà lié
           return (a.content.match(/À lire aussi/g) ?? []).length < 3;          // pas surchargé
         }).slice(0, 2);
-        for (const t of targets as { id: string; content: string }[]) {
+        for (const t of targets as { id: string; slug: string; content: string }[]) {
+          if (t.slug) linkedSlugs.push(t.slug);
           const block = `\n\n> 📖 **À lire aussi :** [${articleTitle}](${newUrl})\n`;
           await supabase.from('articles').update({ content: t.content + block }).eq('id', t.id);
         }
         if (targets.length) console.log(`[Cron1] Maillage arrière: lien ajouté dans ${targets.length} article(s)`);
       } catch (e) { console.warn('[Cron1] Maillage arrière erreur:', e instanceof Error ? e.message : e); }
+    }
+
+    // Pages en cache (ISR) : l'article a été retouché après sa création (complément, nettoyage, FAQ, honnêteté,
+    // maillage) et le rafraîchissement fait à la création date d'avant ces modifications (07/12/2026)
+    if (articleSlug) {
+      revalidatePath('/');
+      revalidatePath('/blog');
+      revalidatePath(`/blog/${articleSlug}`);
+      for (const s of linkedSlugs) revalidatePath(`/blog/${s}`);
     }
 
     // Supersede les anciens article_ready non consommés (évite que le social poste un vieux sujet)

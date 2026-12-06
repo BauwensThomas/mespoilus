@@ -1,5 +1,6 @@
 ﻿import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 
 async function checkAuth() {
   const authClient = await createClient();
@@ -40,6 +41,9 @@ export async function POST(req: Request) {
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  // Pages en cache (ISR) : liste des guides et page du guide (07/12/2026)
+  revalidatePath('/guides');
+  if (data?.slug) revalidatePath(`/guides/${data.slug}`);
   return NextResponse.json({ guide: data });
 }
 
@@ -60,6 +64,8 @@ export async function PATCH(req: Request) {
     .single();
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidatePath('/guides');
+  if (data?.slug) revalidatePath(`/guides/${data.slug}`);
   return NextResponse.json({ guide: data });
 }
 
@@ -75,12 +81,14 @@ export async function DELETE(req: Request) {
   // Récupère le file_path avant suppression pour nettoyer le Storage
   const { data: guide } = await supabase
     .from('pdf_guides')
-    .select('file_path')
+    .select('file_path, slug')
     .eq('id', id)
     .single();
 
   const { error } = await supabase.from('pdf_guides').delete().eq('id', id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidatePath('/guides');
+  if (guide?.slug) revalidatePath(`/guides/${guide.slug}`);
 
   // Supprime le fichier du Storage (non bloquant)
   if (guide?.file_path) {
