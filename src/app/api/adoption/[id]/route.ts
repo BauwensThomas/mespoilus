@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createAdminClient, createClient } from '@/lib/supabase/server';
 
 export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
@@ -19,5 +20,9 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
     .eq('id', id);
 
   if (error) return NextResponse.json({ error: 'Erreur' }, { status: 500 });
+  // Pages en cache (ISR) : liste, accueil (aperçu des annonces) et page de l'annonce (07/12/2026)
+  revalidatePath('/adoption');
+  revalidatePath('/');
+  revalidatePath(`/adoption/${id}`);
   return NextResponse.json({ success: true });
 }

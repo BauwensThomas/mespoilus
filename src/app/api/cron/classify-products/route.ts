@@ -1,4 +1,5 @@
 ﻿import { NextResponse } from 'next/server';
+import { revalidateCatalogPages } from '@/lib/revalidate-catalog';
 import { createAdminClient } from '@/lib/supabase/server';
 import { anthropic, MODELS, modelParams, textOf } from '@/lib/anthropic';
 import { classifyPrompt } from '@/lib/cron-prompts';
@@ -77,6 +78,8 @@ export async function GET(request: Request) {
     details: { classified, total: products.length, skipped: products.length - updates.length },
     status: 'success',
   });
+
+  if (classified > 0) revalidateCatalogPages();
 
   return NextResponse.json({
     classified,

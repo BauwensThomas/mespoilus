@@ -3,6 +3,7 @@ import { fetchAwinLiveUrls, fetchAwinProductsByCategory, type AwinSyncCategory }
 import { sendEmail } from '@/lib/resend';
 import { cronEmailWrapper, sectionBlock } from '@/lib/cron-email';
 import { NextResponse } from 'next/server';
+import { revalidateCatalogPages } from '@/lib/revalidate-catalog';
 
 export type CatalogSyncCategory =
   | 'chiens' | 'chats' | 'oiseaux' | 'rongeurs'
@@ -618,6 +619,9 @@ export async function runCatalogSyncForCategory(
     }
   }
 
+  // Rafraîchit la boutique et les blocs produits des fiches (aussi quand morning-retry relance ce cron)
+  if (totalInserted + totalUpdated + cleanupStats.deletedOffers + cleanupStats.hiddenProducts > 0) revalidateCatalogPages();
+
   return NextResponse.json({
     success: !isError,
     category,
@@ -724,5 +728,6 @@ export async function runAwinCleanup(req: Request): Promise<Response> {
       }).catch(e => console.error('[catalog-cleanup] email:', e));
     }
   }
+  if (!dry && removed + hidden > 0) revalidateCatalogPages();
   return NextResponse.json({ success: alerts.length === 0, dry, toRemove: toRemove.length, removed, hidden, report, alerts });
 }

@@ -1,6 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server';
 import { createClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
+import { revalidateCatalogPages } from '@/lib/revalidate-catalog';
 
 export async function PATCH(req: Request) {
   const supabase = await createClient();
@@ -28,5 +29,6 @@ export async function PATCH(req: Request) {
   const { error } = await admin.from('products_catalog').update(update).eq('id', id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
 
+  revalidateCatalogPages([id]);
   return NextResponse.json({ ok: true });
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 import { generateFaq } from '@/lib/generate-faq';
 
@@ -17,7 +18,7 @@ export async function GET() {
 
   const { data: articles, error } = await supabase
     .from('articles')
-    .select('id, title, content')
+    .select('id, slug, title, content')
     .eq('status', 'published')
     .is('faq', null)
     .limit(BATCH);
@@ -30,6 +31,7 @@ export async function GET() {
   let processed = 0;
   let withFaq = 0;
   const details: { title: string; questions: number }[] = [];
+  const touched: string[] = []; // articles dont la FAQ a changé : pages à rafraîchir
 
   for (const a of articles) {
     try {
@@ -37,12 +39,19 @@ export async function GET() {
       // On stocke même un tableau vide [] pour marquer l'article comme traité (≠ null)
       await supabase.from('articles').update({ faq }).eq('id', a.id);
       processed++;
+      if (a.slug) touched.push(a.slug);
       if (faq.length > 0) withFaq++;
       details.push({ title: a.title.slice(0, 60), questions: faq.length });
     } catch (e) {
       details.push({ title: a.title.slice(0, 60), questions: -1 });
       console.error('[backfill-faq] erreur:', e instanceof Error ? e.message : e);
     }
+  }
+
+  // Pages en cache (ISR) : la FAQ s'affiche sur la page de l'article (07/12/2026)
+  if (touched.length > 0) {
+    revalidatePath('/blog');
+    for (const slug of touched) revalidatePath(`/blog/${slug}`);
   }
 
   // Reste-t-il des articles sans FAQ ? (pour savoir s'il faut relancer)

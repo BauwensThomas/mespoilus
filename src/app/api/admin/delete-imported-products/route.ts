@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateCatalogPages } from '@/lib/revalidate-catalog';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 
 export async function DELETE(req: NextRequest) {
@@ -57,6 +58,8 @@ export async function DELETE(req: NextRequest) {
       details: { deleted_count: productIds.length },
       status: 'success',
     });
+
+    revalidateCatalogPages();
 
     return NextResponse.json({
       success: true,

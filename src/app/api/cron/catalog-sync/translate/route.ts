@@ -2,6 +2,7 @@
 import { MODELS, modelParams, textOf } from '@/lib/anthropic';
 import { translateNamesPrompt, translateNamesForcedPrompt, translateDescPrompt } from '@/lib/cron-prompts';
 import { NextResponse } from 'next/server';
+import { revalidateCatalogPages } from '@/lib/revalidate-catalog';
 
 export const maxDuration = 300;
 
@@ -339,6 +340,8 @@ export async function GET(req: Request) {
     status: lastError ? 'error' : 'success',
     duration_ms: Date.now() - startTime,
   });
+
+  if (translatedNames + translatedDescs + copiedDescs > 0) revalidateCatalogPages();
 
   return NextResponse.json({
     success: !lastError,

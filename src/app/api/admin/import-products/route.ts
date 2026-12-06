@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateCatalogPages } from '@/lib/revalidate-catalog';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 
 export const runtime = 'nodejs';
@@ -210,6 +211,8 @@ export async function POST(req: NextRequest) {
       errors.push(`Synchronisation : ${e instanceof Error ? e.message : 'erreur inconnue'}`);
     }
   }
+
+  revalidateCatalogPages(); // import en masse : toute la boutique
 
   return NextResponse.json({
     success: true,

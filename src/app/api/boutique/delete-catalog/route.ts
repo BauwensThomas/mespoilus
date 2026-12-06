@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidateCatalogPages } from '@/lib/revalidate-catalog';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 
 export async function POST(req: NextRequest) {
@@ -25,5 +26,6 @@ export async function POST(req: NextRequest) {
     status: 'success',
   });
 
+  revalidateCatalogPages([catalog_id]);
   return NextResponse.json({ ok: true });
 }

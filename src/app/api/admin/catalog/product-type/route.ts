@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { revalidateCatalogPages } from '@/lib/revalidate-catalog';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 
 const VALID_TYPES = ['nourriture', 'jouets', 'hygiene', 'sante', 'habitat', 'accessoires', 'livres', null] as const;
@@ -19,5 +20,6 @@ export async function PATCH(request: Request) {
     .eq('id', catalogId);
 
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidateCatalogPages([catalogId]);
   return NextResponse.json({ ok: true });
 }

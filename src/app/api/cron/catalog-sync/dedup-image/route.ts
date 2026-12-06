@@ -1,5 +1,6 @@
 ﻿import { createAdminClient } from '@/lib/supabase/server';
 import { NextResponse } from 'next/server';
+import { revalidateCatalogPages } from '@/lib/revalidate-catalog';
 
 export const dynamic = 'force-dynamic';
 export const maxDuration = 300;
@@ -251,6 +252,8 @@ export async function GET(req: Request) {
     details: lastError ? { error: lastError } : { pairs: pairs.length, orphans: totalOrphanDeleted, offersDeduped },
     status: lastError ? 'error' : 'success',
   });
+
+  if (totalDeleted + offersDeduped > 0) revalidateCatalogPages();
 
   return NextResponse.json({
     success: !lastError,

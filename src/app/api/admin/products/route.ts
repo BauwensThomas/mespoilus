@@ -1,4 +1,5 @@
 ﻿import { NextRequest, NextResponse } from 'next/server';
+import { revalidateCatalogPages } from '@/lib/revalidate-catalog';
 import { createClient, createAdminClient } from '@/lib/supabase/server';
 
 export const runtime = 'nodejs';
@@ -101,6 +102,7 @@ export async function POST(req: NextRequest) {
 
   if (offerError) return NextResponse.json({ error: offerError.message }, { status: 500 });
 
+  revalidateCatalogPages([String(catalogId)]);
   return NextResponse.json({ success: true, asin, affiliate_url: affiliateUrl, id: catalogId });
 }
 
@@ -146,6 +148,7 @@ export async function PATCH(req: NextRequest) {
 
   const { error } = await admin.from('products_catalog').update(update).eq('id', id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidateCatalogPages([id]);
   return NextResponse.json({ success: true });
 }
 
@@ -161,5 +164,6 @@ export async function DELETE(req: NextRequest) {
   // product_offers supprimées en cascade via ON DELETE CASCADE
   const { error } = await admin.from('products_catalog').delete().eq('id', id);
   if (error) return NextResponse.json({ error: error.message }, { status: 500 });
+  revalidateCatalogPages([id]);
   return NextResponse.json({ success: true });
 }

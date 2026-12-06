@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
 import { executeAgentTask } from '@/lib/agents/runner';
 import { checkRateLimit, getClientIP } from '@/lib/rateLimit';
 import { sanitizeInput } from '@/lib/security';
@@ -223,6 +224,11 @@ Termine avec une conclusion + CTA court.`;
               console.log(`[orchestrate] FAQ générée: ${faq.length} questions`);
             }
           } catch (e) { console.warn('[orchestrate] FAQ erreur:', e instanceof Error ? e.message : e); }
+
+          // Pages en cache (ISR) : l'article a été retouché (image, FAQ) après sa création (07/12/2026)
+          revalidatePath('/');
+          revalidatePath('/blog');
+          revalidatePath(`/blog/${articleSlug}`);
 
           // Sauvegarder dans cron_state en 'done' : orchestrate publie déjà Emma lui-même,
           // donc on NE met PAS 'article_ready' (sinon le cron social re-posterait le même article).
