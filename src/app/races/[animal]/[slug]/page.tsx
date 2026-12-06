@@ -261,7 +261,7 @@ export default async function BreedPage({ params }: Props) {
           )}
           {c.niveau_activite && (
             <div className="flex items-center gap-3">
-              <span className="text-sm text-gray-600 font-medium">Niveau d&apos;activité :</span>
+              <span className="text-sm text-gray-600 font-medium">Niveau d&apos;activité :{' '}</span>
               <span className={`px-3 py-1 rounded-full text-sm font-semibold capitalize ${ACTIVITE_COLORS[c.niveau_activite] ?? 'bg-gray-100 text-gray-700'}`}>
                 {c.niveau_activite}
               </span>
@@ -390,7 +390,7 @@ export default async function BreedPage({ params }: Props) {
 
         {/* Sources, mise à jour et signalement d'erreur */}
         <div className="text-sm text-gray-900 space-y-1 fade-up">
-          {c.mis_a_jour && <p>Fiche {c.fiche_complete ? 'relue et ' : ''}mise à jour le {new Date(c.mis_a_jour).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>}
+          {c.mis_a_jour && <p>Rédaction : <Link href="/a-propos" className="underline hover:text-orange-600">équipe Mes Poilus</Link>. Fiche {c.fiche_complete ? 'relue et ' : ''}mise à jour le {new Date(c.mis_a_jour).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>}
           {c.sources?.length ? (
             <p style={{ marginTop: '1rem' }}>Sources : {c.sources.map((src, i) => (
               <span key={src.url}>{i > 0 && ', '}<a href={src.url} target="_blank" rel="noopener noreferrer" className="underline text-gray-900 hover:text-orange-600">{src.label}</a></span>
@@ -429,6 +429,20 @@ Ce qu'il faudrait écrire (avec une source si possible) :
         <AdBanner slot="1266534148" variant="in-article" className="my-2 fade-up" />
 
         {/* Annonces d'adoption avec animation */}
+        {adoptionPosts.length === 0 && (
+          <div className="space-y-3 fade-up">
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Ils attendent un foyer</h2>
+              <p className="text-sm text-gray-600 mt-0.5">Aucune annonce pour cette race pour le moment, mais d&apos;autres {ANIMAL_LABEL[animalType].toLowerCase()} cherchent une famille.</p>
+            </div>
+            <Link
+              href={`/adoption?animal=${animalType}`}
+              className="inline-flex items-center justify-center rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700 transition-colors"
+            >
+              Voir toutes les annonces
+            </Link>
+          </div>
+        )}
         {adoptionPosts.length > 0 && (
           <div className="space-y-3 fade-up">
             <div>
