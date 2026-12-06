@@ -20,7 +20,7 @@ export default async function ModifierAvisPage({ searchParams }: { searchParams:
 
   return (
     <div className="min-h-[70vh] flex items-center justify-center px-4 py-10">
-      <div className="max-w-md w-full space-y-4">
+      <div className="max-w-2xl w-full space-y-4">
         {review ? (
           <>
             <h1 className="text-xl font-bold text-gray-900 text-center">Modifier mon avis</h1>
