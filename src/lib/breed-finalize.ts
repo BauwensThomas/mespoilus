@@ -15,6 +15,9 @@ export const REGLEMENTATION_CHIEN: NonNullable<BreedContent['reglementation']> =
   pays: [
     {
       nom: 'Belgique',
+      // Club générique : la Société Royale Saint-Hubert est le club canin national belge. Un club de race précis
+      // (champ `clubs` de la fiche) le remplace quand il a été vérifié.
+      club: { nom: 'Société Royale Saint-Hubert (club canin national belge)', url: 'https://www.srsh.be/fr/' },
       points: [
         "Le chien doit être identifié par une puce électronique posée par un vétérinaire, puis enregistré dans la base DogID, avant l'âge de huit semaines.",
         "Lors d'une cession, le changement de propriétaire doit être signalé à DogID dans les huit jours.",
