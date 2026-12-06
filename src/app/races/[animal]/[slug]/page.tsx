@@ -431,11 +431,9 @@ Ce qu'il faudrait écrire (avec une source si possible) :
         {/* Annonces d'adoption avec animation */}
         {adoptionPosts.length > 0 && (
           <div className="space-y-3 fade-up">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-gray-900">{ANIMAL_LABEL[animalType]} à adopter</h2>
-              <Link href={`/adoption?animal=${animalType}`} className="text-sm text-orange-600 hover:underline">
-                Voir tout &rarr;
-              </Link>
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Ils attendent un foyer</h2>
+              <p className="text-sm text-gray-600 mt-0.5">Des {ANIMAL_LABEL[animalType].toLowerCase()} proposés à l&apos;adoption par des particuliers et des refuges, en plus de cette fiche.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 stagger-container">
               {adoptionPosts.map((post, idx) => (
@@ -474,17 +472,21 @@ Ce qu'il faudrait écrire (avec une source si possible) :
                 </Link>
               ))}
             </div>
+            <Link
+              href={`/adoption?animal=${animalType}`}
+              className="inline-flex items-center justify-center rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700 transition-colors"
+            >
+              Voir toutes les annonces
+            </Link>
           </div>
         )}
 
         {/* Produits recommandés avec animation */}
         {products.length > 0 && (
           <div className="space-y-3 fade-up">
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold text-gray-900">Produits pour {ANIMAL_LABEL[animalType].toLowerCase()}</h2>
-              <Link href={`/boutique?category=${category}`} className="text-sm text-orange-600 hover:underline">
-                Voir tout &rarr;
-              </Link>
+            <div>
+              <h2 className="text-lg font-bold text-gray-900">Notre sélection pour votre {animalType}</h2>
+              <p className="text-sm text-gray-600 mt-0.5">Des produits choisis dans notre boutique, sans lien avec la race de cette fiche.</p>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 stagger-container">
               {products.map((p, idx) => (
@@ -515,6 +517,12 @@ Ce qu'il faudrait écrire (avec une source si possible) :
                 </a>
               ))}
             </div>
+            <Link
+              href={`/boutique?category=${category}`}
+              className="inline-flex items-center justify-center rounded-xl border border-orange-600 px-5 py-2.5 text-sm font-semibold text-orange-700 hover:bg-orange-50 transition-colors"
+            >
+              Voir la boutique
+            </Link>
           </div>
         )}
 
