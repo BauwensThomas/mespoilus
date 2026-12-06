@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/server';
 import { firstNameOnly } from '@/lib/first-name';
 import { removeAdoptionPhotos } from '@/lib/adoption-photos';
+import { cleanupSocialImages } from '@/lib/social-image-cleanup';
 import { sendEmail } from '@/lib/resend';
 import { emailWrapper } from '@/lib/cron-email';
 
@@ -97,5 +98,8 @@ export async function GET(req: Request) {
     console.log(`[adoption-cleanup] ${alertsDeleted} alerte(s) non confirmée(s) supprimée(s)`);
   }
 
-  return NextResponse.json({ success: true, deleted, failed, total: posts?.length ?? 0, expiry_days: EXPIRY_DAYS, alerts_cleaned: alertsDeleted ?? 0 });
+  // Copies d'images Facebook/Instagram de plus d'un mois (06/12/2026), voir social-image-cleanup.ts
+  const socialImagesDeleted = await cleanupSocialImages(supabase);
+
+  return NextResponse.json({ success: true, deleted, failed, total: posts?.length ?? 0, expiry_days: EXPIRY_DAYS, alerts_cleaned: alertsDeleted ?? 0, social_images_deleted: socialImagesDeleted });
 }
