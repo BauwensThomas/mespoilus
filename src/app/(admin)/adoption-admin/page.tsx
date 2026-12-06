@@ -234,6 +234,9 @@ const DELETE_REASONS = [
   { id: 'auto',    label: 'Supprimé auto (60j)',    icon: Bot   },
 ] as const;
 
+/** Même durée que le cron adoption-cleanup (EXPIRY_DAYS) */
+const ADOPTION_EXPIRY_DAYS = 60;
+
 const DELETED_REASON_LABEL: Record<string, { label: string; color: string }> = {
   adopted:      { label: 'Adopté',          color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
   kept:         { label: 'Gardé par le propriétaire', color: 'text-amber-700 bg-amber-50 border-amber-200' },
@@ -429,6 +432,18 @@ export default async function ModerationPage({ searchParams }: Props) {
                     {activeStatus === 'deleted' && post.poster_name && post.poster_name !== 'Anonymisé' && (
                       <p>Prénom : {post.poster_name}</p>
                     )}
+                    {/* Temps restant avant le retrait automatique (cron adoption-cleanup : 60 jours après le dépôt), 06/12/2026 */}
+                    {activeStatus === 'approved' && (() => {
+                      const expiry = new Date(new Date(post.created_at).getTime() + ADOPTION_EXPIRY_DAYS * 86_400_000);
+                      const days = Math.ceil((expiry.getTime() - Date.now()) / 86_400_000);
+                      return (
+                        <p className={`font-semibold ${days <= 7 ? 'text-red-600' : 'text-emerald-700'}`}>
+                          {days > 0
+                            ? `Retrait automatique dans ${days} jour${days > 1 ? 's' : ''} (le ${format(expiry, 'dd/MM/yyyy')})`
+                            : 'Retrait automatique cette nuit'}
+                        </p>
+                      );
+                    })()}
                     {activeStatus !== 'deleted' && (
                       <>
                         <p>Par : {post.poster_name}</p>
