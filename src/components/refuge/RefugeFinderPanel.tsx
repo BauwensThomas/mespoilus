@@ -263,12 +263,11 @@ export default function RefugeFinderPanel() {
       <button
         onClick={() => setOpen(true)}
         aria-label="Trouver un refuge"
-        style={{ bottom: 'calc(50% + 60px)' }}
-        className={`fixed right-0 z-40 bg-pink-500 hover:bg-pink-600 text-white rounded-l-lg shadow-md transition-all duration-300 ${open ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+        className={`fixed right-0 bottom-[calc(50%+60px)] min-[800px]:bottom-[calc(50%+80px)] z-40 bg-pink-500 hover:bg-pink-600 text-white rounded-l-lg shadow-md min-[800px]:rounded-l-xl min-[800px]:shadow-lg transition-all duration-300 ${open ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       >
-        <div className="flex flex-col items-center gap-1.5 px-1 py-3">
-          <Heart size={13} strokeWidth={1.75} />
-          <span className="text-[10px] font-semibold tracking-wide" style={{ writingMode: 'vertical-rl' }}>
+        <div className="flex flex-col items-center gap-1.5 px-1 py-3 min-[800px]:gap-2 min-[800px]:px-2.5 min-[800px]:py-5">
+          <Heart size={16} strokeWidth={1.5} className="w-[13px] h-[13px] min-[800px]:w-4 min-[800px]:h-4" />
+          <span className="text-[10px] min-[800px]:text-[11px] font-semibold tracking-wide" style={{ writingMode: 'vertical-rl' }}>
             Refuge
           </span>
         </div>
