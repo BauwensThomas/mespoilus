@@ -405,6 +405,7 @@ export default async function BreedPage({ params }: Props) {
               <span key={src.url}>{i > 0 && ', '}<a href={src.url} target="_blank" rel="noopener noreferrer" className="underline text-gray-900 hover:text-orange-600">{src.label}</a></span>
             ))}</p>
           ) : null}
+          <p style={{ marginTop: '1rem' }}>Les informations sont des moyennes indicatives. Chaque animal est unique.</p>
           <p style={{ marginTop: '1rem' }}>
             Une erreur dans cette fiche, ou une information à ajouter ?{' '}
             <a
@@ -428,11 +429,6 @@ Ce qu'il faudrait écrire (avec une source si possible) :
         <div className="fade-up">
           <BreedQuestionForm animal={animalType} slug={slug} breedName={breed.name} />
         </div>
-
-        {/* Disclaimer avec animation */}
-        <p className="text-sm text-gray-900 text-center fade-up">
-          Les informations sont des moyennes indicatives. Chaque animal est unique.
-        </p>
 
         {/* Publicité in-article */}
         <AdBanner slot="1266534148" variant="in-article" className="my-2 fade-up" />
