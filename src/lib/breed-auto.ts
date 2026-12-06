@@ -74,6 +74,9 @@ export function prepareAutoBreed(raw: Record<string, unknown>, animal: AnimalTyp
 
   const complete = reasons.length === 0;
   content.fiche_complete = complete;
+  // Toute fiche du cron attend la validation humaine avant d'être indexée (décision du 07/12/2026)
+  content.a_valider = true;
+  content.raisons_validation = reasons;
   content.redaction = 'cron-wikipedia-' + new Date().toISOString().slice(0, 10);
   return { content, complete, reasons };
 }

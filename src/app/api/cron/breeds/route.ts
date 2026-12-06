@@ -178,13 +178,8 @@ export async function GET(req: Request) {
     totalTokens
   );
 
-  // Nouvelles fiches signalées à Bing & co (indexables pour Bing même sans guide : noindex réservé à Google)
-  if (complete.length) {
-    await pingIndexNowPaths(complete.map(g => {
-      const [animal, slug] = g.split('/');
-      return `/races/${ANIMAL_URL[animal as AnimalType]}/${slug}`;
-    }));
-  }
+  // Pas de ping IndexNow ici : les fiches du cron restent en noindex jusqu'à leur validation dans l'admin
+  // des races (le ping est envoyé à ce moment-là, voir api/admin/breeds).
 
   // Compte rendu hebdomadaire : fiches publiées, fiches à valider (avec les raisons), races ignorées.
   if (generated.length || errors.length) {
@@ -192,11 +187,11 @@ export async function GET(req: Request) {
     try {
       await sendEmail({
         to: 'contact@mespoilus.com',
-        subject: `Fiches races du dimanche : ${complete.length} complètes, ${toReview.length} à valider`,
+        subject: `Fiches races du dimanche : ${generated.length} à valider dans l'admin (${toReview.length} avec réserves)`,
         html: `<p>Catégorie : <strong>${targetAnimal}</strong>. Reste à générer : ${Math.max(0, remaining)}.</p>
 ${requested.length ? `<p>Races demandées par des annonces d'adoption (traitées en priorité) : ${requested.map(b => li(`${b.animal}/${b.slug}`)).join('')}</p>` : ''}
-<p><strong>Complètes et indexables (${complete.length})</strong></p><ul>${complete.map(li).join('') || '<li>aucune</li>'}</ul>
-<p><strong>À valider (${toReview.length})</strong>, non indexées tant qu'elles ne sont pas validées :</p><ul>${toReview.map(r => li(`${r.slug} : ${r.reasons.join(' ; ')}`)).join('') || '<li>aucune</li>'}</ul>
+<p><strong>Complètes, prêtes à valider (${complete.length})</strong>, non indexées tant que vous ne les avez pas validées dans l'admin des races :</p><ul>${complete.map(li).join('') || '<li>aucune</li>'}</ul>
+<p><strong>Incomplètes ou à vérifier (${toReview.length})</strong>, non indexées, avec les raisons :</p><ul>${toReview.map(r => li(`${r.slug} : ${r.reasons.join(' ; ')}`)).join('') || '<li>aucune</li>'}</ul>
 <p><strong>Erreurs ou races ignorées (${errors.length})</strong></p><ul>${errors.map(li).join('') || '<li>aucune</li>'}</ul>`,
       });
     } catch (e) { console.error('[Cron Races] e-mail', e); }

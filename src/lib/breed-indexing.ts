@@ -9,7 +9,9 @@ import { createAdminClient } from '@/lib/supabase/server';
  *
  * Une page race n'est indexable (et présente dans le sitemap) que si :
  *  - elle a un article guide dédié (articles.breed_slug = slug, publié) ; ou
- *  - elle est une fiche complète rédigée et relue à la main (breeds.content.fiche_complete = true) ; ou
+ *  - elle est une fiche complète (breeds.content.fiche_complete = true) dont la validation a été faite : les
+ *    fiches générées par le cron portent `a_valider: true` et restent en noindex complet (Google ET Bing),
+ *    hors des deux sitemaps, tant que la validation n'a pas été faite depuis l'admin des races ; ou
  *  - elle a obtenu au moins une impression Google sur les GSC_WINDOW_DAYS derniers jours
  *    (table gsc_weekly_stats, alimentée chaque semaine par le cron gsc-sync).
  * Les autres restent accessibles aux visiteurs en `noindex, follow`. Tout est dynamique : une
@@ -17,7 +19,9 @@ import { createAdminClient } from '@/lib/supabase/server';
  */
 const GSC_WINDOW_DAYS = 56;
 
-type RaceIndexing = { ok: boolean; paths: Set<string>; guideSlugs: Set<string> };
+type RaceIndexing = { ok: boolean; paths: Set<string>; guideSlugs: Set<string>; pending: Set<string> };
+
+const ANIMAL_URL: Record<string, string> = { chien: 'chiens', chat: 'chats', oiseau: 'oiseaux', rongeur: 'rongeurs', reptile: 'reptiles' };
 
 // Mémo en mémoire (5 min) : évite 2 requêtes Supabase par fiche lors des régénérations ISR
 const MEMO_MS = 5 * 60_000;
@@ -33,6 +37,7 @@ export async function getIndexableRacePaths(): Promise<RaceIndexing> {
 async function loadIndexableRacePaths(): Promise<RaceIndexing> {
   const paths = new Set<string>();
   const guideSlugs = new Set<string>();
+  const pending = new Set<string>(); // chemins /races/<animal>/<slug> des fiches du cron en attente de validation
   try {
     const supabase = createAdminClient();
     const since = new Date(Date.now() - GSC_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
@@ -40,29 +45,41 @@ async function loadIndexableRacePaths(): Promise<RaceIndexing> {
       supabase.from('articles').select('breed_slug').eq('status', 'published').not('breed_slug', 'is', null),
       supabase.from('gsc_weekly_stats').select('page').eq('page_type', 'race')
         .gte('week_start', since).gt('impressions', 0).range(0, 9999),
-      // Fiches complètes (v2) relues à la main : indexables sans article guide
-      supabase.from('breeds').select('slug').eq('status', 'published').eq('content->>fiche_complete', 'true'),
+      // Fiches complètes (v2) : indexables sans article guide, sauf celles du cron non validées (a_valider)
+      supabase.from('breeds').select('slug, animal, fc:content->>fiche_complete, av:content->>a_valider').eq('status', 'published')
+        .or('content->>fiche_complete.eq.true,content->>a_valider.eq.true'),
     ]);
     if (guides.error || gsc.error || completes.error) throw new Error('lecture indexation races');
     for (const g of guides.data ?? []) if (g.breed_slug) guideSlugs.add(g.breed_slug);
-    for (const f of completes.data ?? []) if (f.slug) guideSlugs.add(f.slug);
+    for (const f of (completes.data ?? []) as { slug: string; animal: string; fc: string | null; av: string | null }[]) {
+      if (!f.slug) continue;
+      if (f.av === 'true') pending.add(`/races/${ANIMAL_URL[f.animal] ?? f.animal}/${f.slug}`);
+      else if (f.fc === 'true') guideSlugs.add(f.slug);
+    }
     for (const r of gsc.data ?? []) {
       const path = String(r.page ?? '').replace(/^https?:\/\/[^/]+/, '').replace(/\/$/, '');
       if (path.startsWith('/races/')) paths.add(decodeURIComponent(path));
     }
-    return { ok: true, paths, guideSlugs };
+    return { ok: true, paths, guideSlugs, pending };
   } catch {
     // Erreur passagère : on ne met PAS de noindex (une page déjà indexée ne doit pas sortir de Google
     // pour une panne d'une minute) ; le sitemap, lui, retombe sur la liste vide.
-    return { ok: false, paths, guideSlugs };
+    return { ok: false, paths, guideSlugs, pending };
   }
 }
 
 /** `animalUrl` = segment d'URL ("chiens"), `slug` = slug de la fiche ou du filtre ("appartement"). */
 export async function isRacePageIndexable(animalUrl: string, slug: string): Promise<boolean> {
-  const { ok, paths, guideSlugs } = await getIndexableRacePaths();
+  const { ok, paths, guideSlugs, pending } = await getIndexableRacePaths();
   if (!ok) return true;
+  if (pending.has(`/races/${animalUrl}/${slug}`)) return false;
   return guideSlugs.has(slug) || paths.has(`/races/${animalUrl}/${slug}`);
+}
+
+/** Fiche générée par le cron et pas encore validée : noindex complet, pas de sitemap. */
+export async function isRacePendingValidation(animalUrl: string, slug: string): Promise<boolean> {
+  const { ok, pending } = await getIndexableRacePaths();
+  return ok && pending.has(`/races/${animalUrl}/${slug}`);
 }
 
 /**
@@ -75,3 +92,6 @@ export const NOINDEX_FOLLOW = {
   follow: true,
   googleBot: { index: false, follow: true },
 } as const;
+
+/** Noindex pour tous les moteurs (fiches du cron en attente de validation). */
+export const NOINDEX_ALL = { index: false, follow: true } as const;

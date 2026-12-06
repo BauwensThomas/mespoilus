@@ -28,8 +28,15 @@ export interface BreedContent {
 
   // --- Fiche complète (v2), rédigée et relue à la main. Tous les champs sont optionnels : les
   // fiches générées (v1) continuent de s'afficher comme avant. `fiche_complete: true` rend la
-  // fiche indexable par Google (voir lib/breed-indexing.ts). Ne passer à true qu'après relecture.
+  // fiche indexable (voir lib/breed-indexing.ts), SAUF si `a_valider` est true : les fiches du cron
+  // restent en noindex tant que la validation n'a pas été faite depuis l'admin des races.
   fiche_complete?: boolean;
+  /** Fiche générée par le cron, en attente de validation humaine : noindex partout, hors sitemaps. Passe à false à la validation. */
+  a_valider?: boolean;
+  /** Raisons pour lesquelles le cron n'a pas pu marquer la fiche complète (affichées dans l'admin). */
+  raisons_validation?: string[];
+  /** Date ISO de la validation humaine. */
+  validee_le?: string;
   /** Genre grammatical du nom de la race en français : 'f' pour la Couleuvre royale, 'm' (défaut) pour le Whippet. */
   genre?: 'm' | 'f';
   /** Trace de l'auteur de la rédaction v2 (ex. 'claude-code-2026-12-06'). */

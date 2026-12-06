@@ -19,8 +19,8 @@ const CRITERES = ['appartement', 'enfants', 'debutants', 'seniors'] as const;
 export async function GET() {
   const urls: { loc: string; lastmod?: string }[] = [];
   try {
-    const [{ data: breeds }, { paths, guideSlugs }] = await Promise.all([
-      createAdminClient().from('breeds').select('animal, slug, generated_at')
+    const [{ data: breeds }, { paths, guideSlugs, pending }] = await Promise.all([
+      createAdminClient().from('breeds').select('animal, slug, generated_at, av:content->>a_valider, fc:content->>fiche_complete')
         .eq('status', 'published').not('content', 'is', null),
       getIndexableRacePaths(),
     ]);
@@ -28,7 +28,8 @@ export async function GET() {
       const animal = ANIMAL_URL[b.animal];
       if (!b.slug || !animal) continue;
       const path = `/races/${animal}/${b.slug}`;
-      if (guideSlugs.has(b.slug) || paths.has(path)) continue; // déjà dans /sitemap.xml
+      if ((b as { av?: string | null }).av === 'true' || pending.has(path)) continue; // fiche du cron non validée : noindex complet, dans aucun sitemap
+      if ((b as { fc?: string | null }).fc === 'true' || guideSlugs.has(b.slug) || paths.has(path)) continue; // déjà dans /sitemap.xml
       urls.push({ loc: `${SITE}/races/${animal}/${encodeURIComponent(b.slug)}`, lastmod: b.generated_at ?? undefined });
     }
     for (const animal of Object.values(ANIMAL_URL)) {

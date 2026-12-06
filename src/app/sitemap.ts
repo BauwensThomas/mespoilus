@@ -100,7 +100,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const supabase = createAdminClient();
     const { data: breeds } = await supabase
       .from('breeds')
-      .select('animal, slug, generated_at, photo_url, mis_a_jour:content->>mis_a_jour')
+      .select('animal, slug, generated_at, photo_url, mis_a_jour:content->>mis_a_jour, av:content->>a_valider, fc:content->>fiche_complete')
       .eq('status', 'published')
       .not('content', 'is', null);
 
@@ -120,10 +120,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     const ANIMAL_URL: Record<string, string> = { chien: 'chiens', chat: 'chats', oiseau: 'oiseaux', rongeur: 'rongeurs', reptile: 'reptiles' };
     // Seules les fiches indexables (guide dédié ou impressions Google récentes) : voir breed-indexing.ts
-    const { paths: racePaths, guideSlugs } = await getIndexableRacePaths();
+    const { paths: racePaths, guideSlugs, pending } = await getIndexableRacePaths();
     breedEntries = (breeds ?? [])
       .filter(b => b.slug && ANIMAL_URL[b.animal])
-      .filter(b => guideSlugs.has(b.slug) || racePaths.has(`/races/${ANIMAL_URL[b.animal]}/${b.slug}`))
+      .filter(b => (b as { av?: string | null }).av !== 'true' && !pending.has(`/races/${ANIMAL_URL[b.animal]}/${b.slug}`)) // fiches du cron non validées : hors sitemap
+      .filter(b => (b as { fc?: string | null }).fc === 'true' || guideSlugs.has(b.slug) || racePaths.has(`/races/${ANIMAL_URL[b.animal]}/${b.slug}`))
       .map(b => ({
         url: `${APP_URL}/races/${ANIMAL_URL[b.animal]}/${encodeURIComponent(b.slug)}`,
         lastModified: breedModified(b) ?? new Date(),

@@ -13,7 +13,7 @@ import type { Article } from '@/types';
 import AdBanner from '@/components/ui/AdBanner';
 import ShareButtons from '@/components/ui/ShareButtons';
 import BreedQuestionForm from '@/components/races/BreedQuestionForm';
-import { isRacePageIndexable, NOINDEX_FOLLOW } from '@/lib/breed-indexing';
+import { isRacePageIndexable, NOINDEX_ALL, NOINDEX_FOLLOW } from '@/lib/breed-indexing';
 
 export const revalidate = 3600;
 
@@ -51,7 +51,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: fitTitle(`${data.name} - Caractère, Santé, Entretien`),
     description: data.content?.excerpt ?? `Fiche complète du ${data.name} : caractère, tempérament, santé, alimentation, toilettage et conseils pratiques. Tout ce qu'il faut savoir avant l'adoption.`,
     alternates: { canonical: `/races/${animal}/${slug}` },
-    ...(await isRacePageIndexable(animal, slug) ? {} : { robots: NOINDEX_FOLLOW }),
+    // a_valider lu directement sur la fiche (pas de mémo) : une fiche neuve du cron n'est jamais servie indexable
+    // Fiche complète et validée : indexable tout de suite, sans attendre le mémo de breed-indexing (5 min)
+    ...(data.content?.a_valider === true ? { robots: NOINDEX_ALL } : data.content?.fiche_complete === true ? {} : await isRacePageIndexable(animal, slug) ? {} : { robots: NOINDEX_FOLLOW }),
   };
 }
 

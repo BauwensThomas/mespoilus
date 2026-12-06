@@ -42,6 +42,9 @@ interface BreedContent {
   alimentation?: string;
   sante?: string;
   convient_pour?: ConvientPour;
+  fiche_complete?: boolean;
+  a_valider?: boolean;
+  raisons_validation?: string[];
 }
 
 interface Breed {
@@ -84,6 +87,19 @@ export default function AdminRacesPage() {
   const [savedContentId, setSavedContentId] = useState<string | null>(null);
   const [breedPreviewMode, setBreedPreviewMode] = useState<'desktop' | 'mobile'>('desktop');
   const fileRef = useRef<HTMLInputElement>(null);
+  const [validatingId, setValidatingId] = useState<string | null>(null);
+
+  // Fiches générées par le cron : noindex tant qu'elles ne sont pas validées (décision du 07/12/2026)
+  async function validateBreed(b: Breed) {
+    if (!window.confirm(`Valider la fiche "${b.name}" ? Elle deviendra indexable par Google et Bing.`)) return;
+    setValidatingId(b.id);
+    try {
+      const r = await fetch('/api/admin/breeds', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: b.id, validate: true }) });
+      if (r.ok) setBreeds(prev => prev.map(x => x.id === b.id ? { ...x, content: { ...(x.content ?? {}), a_valider: false, fiche_complete: true, raisons_validation: undefined } } : x));
+      else window.alert('La validation a échoué.');
+    } finally { setValidatingId(null); }
+  }
+  const pendingBreeds = breeds.filter(b => b.content?.a_valider === true);
 
   const fetchBreeds = useCallback(async () => {
     setLoading(true);
@@ -243,6 +259,34 @@ export default function AdminRacesPage() {
       </div>
 
       <CategoryPhotos />
+
+      {/* Fiches du cron en attente de validation */}
+      {pendingBreeds.length > 0 && (
+        <div className="bg-amber-50 border border-amber-200 rounded-2xl p-5 space-y-3">
+          <div>
+            <h2 className="text-base font-bold text-amber-900">Fiches à valider ({pendingBreeds.length})</h2>
+            <p className="text-sm text-amber-800">Générées par le cron, en noindex et hors sitemap tant que vous ne les avez pas validées. Relisez la fiche, puis validez : elle devient indexable et Bing est prévenu.</p>
+          </div>
+          <ul className="space-y-2">
+            {pendingBreeds.map(b => (
+              <li key={b.id} className="bg-white border border-amber-100 rounded-xl p-3 flex flex-wrap items-center gap-3">
+                <div className="min-w-0 flex-1">
+                  <div className="text-sm font-semibold text-gray-900">{b.name} <span className="text-xs font-normal text-gray-500">({ANIMAL_LABEL[b.animal] ?? b.animal})</span></div>
+                  {b.content?.raisons_validation && b.content.raisons_validation.length > 0 ? (
+                    <div className="text-xs text-red-700 mt-0.5">À vérifier : {b.content.raisons_validation.join(' ; ')}</div>
+                  ) : (
+                    <div className="text-xs text-green-700 mt-0.5">Tous les contrôles automatiques sont passés.</div>
+                  )}
+                </div>
+                <a href={`/races/${({ chien: 'chiens', chat: 'chats', oiseau: 'oiseaux', rongeur: 'rongeurs', reptile: 'reptiles' } as Record<string, string>)[b.animal] ?? b.animal}/${b.slug}`} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-orange-600 hover:underline">Voir la fiche</a>
+                <button onClick={() => validateBreed(b)} disabled={validatingId === b.id} className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-green-600 text-white hover:bg-green-700 disabled:opacity-50">
+                  {validatingId === b.id ? 'Validation...' : 'Valider et indexer'}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Recherche + filtres */}
       <div className="space-y-3">
