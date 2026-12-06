@@ -255,11 +255,11 @@ export default function VetFinderPanel() {
       <button
         onClick={() => setOpen(true)}
         aria-label="Trouver un vétérinaire"
-        className={`fixed right-0 top-1/2 -translate-y-1/2 z-40 bg-blue-600 hover:bg-blue-700 text-white rounded-l-xl shadow-lg transition-all duration-300 ${open ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
+        className={`fixed right-0 top-1/2 -translate-y-1/2 z-40 bg-blue-600 hover:bg-blue-700 text-white rounded-l-lg shadow-md transition-all duration-300 ${open ? 'opacity-0 pointer-events-none' : 'opacity-100'}`}
       >
-        <div className="flex flex-col items-center gap-2 px-2.5 py-5">
-          <Stethoscope size={16} strokeWidth={1.5} />
-          <span className="text-[11px] font-semibold tracking-wide" style={{ writingMode: 'vertical-rl' }}>
+        <div className="flex flex-col items-center gap-1.5 px-1 py-3">
+          <Stethoscope size={13} strokeWidth={1.75} />
+          <span className="text-[10px] font-semibold tracking-wide" style={{ writingMode: 'vertical-rl' }}>
             Vétérinaire
           </span>
         </div>

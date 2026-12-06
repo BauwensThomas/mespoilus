@@ -78,7 +78,7 @@ export default function ReviewForm({ defaultName = '', source = 'site', title = 
     <form onSubmit={handleSubmit} className="bg-white border border-gray-200 rounded-2xl p-4 sm:p-5 space-y-3">
       <div>
         <h2 className="text-base font-bold text-gray-900">{title}</h2>
-        <p className="text-xs text-gray-500 mt-0.5">
+        <p className="text-xs text-gray-700 mt-0.5">
           Votre avis porte sur le site Mes Poilus (conseils, annonces, facilité d&apos;utilisation), pas sur l&apos;issue de l&apos;adoption.
         </p>
       </div>
