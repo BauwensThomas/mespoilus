@@ -37,6 +37,8 @@ export function prepareAutoBreed(raw: Record<string, unknown>, animal: AnimalTyp
   }
   if (animal === 'reptile' && TORTUE.test(`${name} ${wiki.title}`)) reasons.push('tortue : annexe CITES ou espèce exotique envahissante à vérifier');
 
+  if (wiki.lang === 'en') reasons.push('source Wikipédia en anglais seulement : chercher une source en français ou officielle');
+
   const content = finalizeBreedContent(input, animal, { trusted: true });
 
   // Contrôles de qualité
