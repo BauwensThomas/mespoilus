@@ -38,12 +38,7 @@ const nextConfig = {
       { source: '/blog/nourriture-perruche-ondulee-aliments-surs-interdits', destination: '/blog/alimentation-perruche-ondule-guide-complet', permanent: true },
       { source: '/blog/nourriture-perruche-ondul', destination: '/blog/alimentation-perruche-ondule-guide-complet', permanent: true },
       { source: '/blog/meilleure-cage-perruche-onduleee-2026', destination: '/blog/meilleure-cage-perruche-ondulee-2026', permanent: true },
-      // Articles archivés (06/12/2026) : redirigés vers l'article le plus proche ou la boutique
-      { source: '/blog/proteger-chien-chaleur-printemps', destination: '/blog/canicule-chaleur-protection-chiens-chats', permanent: true },
-      { source: '/blog/proteger-animaux-chaleur-30-degres', destination: '/blog/canicule-chaleur-protection-chiens-chats', permanent: true },
-      { source: '/blog/alimentation-perruche-ondule-erreurs-a-eviter', destination: '/blog/alimentation-perruche-ondule-guide-complet', permanent: true },
-      { source: '/blog/boutique-mes-poilus-6500-articles', destination: '/boutique', permanent: true },
-      { source: '/blog/ouverture-boutique-ligne-mes-poilus', destination: '/boutique', permanent: true },
+      // Les 5 articles archivés sont déjà redirigés en 301 par src/middleware.ts (ARTICLE_REDIRECTS)
       { source: '/races/chiens/bulldog-francais', destination: '/races/chiens/bouledogue-francais', permanent: true },
       // Adresses de fiches races corrigées (06/12/2026) : faute de frappe et nom exact de l'espèce
       { source: '/races/rongeurs/lapin-elier', destination: '/races/rongeurs/lapin-belier', permanent: true },
