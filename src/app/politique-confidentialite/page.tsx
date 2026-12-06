@@ -13,7 +13,7 @@ export default function PolitiqueConfidentialitePage() {
     <div className="min-h-screen text-gray-900">
       <div className="max-w-6xl mx-auto px-6 py-12">
         <h1 className="text-3xl font-bold text-gray-900 mt-8 mb-2">Politique de confidentialité</h1>
-        <p className="text-gray-600 text-sm mb-12">Conforme au RGPD (Règlement UE 2016/679) - Dernière mise à jour : novembre 2026</p>
+        <p className="text-gray-600 text-sm mb-12">Conforme au RGPD (Règlement UE 2016/679) - Dernière mise à jour : décembre 2026</p>
 
         <div className="space-y-10 text-gray-700 leading-relaxed">
 
@@ -108,6 +108,7 @@ export default function PolitiqueConfidentialitePage() {
                 { type: 'Adresse email newsletter', duree: "Jusqu'à désinscription" },
                 { type: 'Alertes adoption', duree: "Jusqu'à désinscription (lien dans chaque email)" },
                 { type: 'Annonces d\'adoption', duree: "60 jours après approbation, ou suppression à votre demande" },
+                { type: 'Annonce d\'adoption supprimée', duree: "Email, téléphone et nom de famille effacés ; seuls le prénom, l'animal, la ville et le motif du retrait sont conservés, pour nos statistiques et pour relier un éventuel avis à l'annonce" },
                 { type: 'Photos d\'adoption', duree: "Supprimées avec l'annonce" },
                 { type: 'Publications Facebook / Instagram d\'une annonce', duree: "Jusqu'à suppression à votre demande (elles ne sont pas retirées automatiquement à la fin de l'annonce)" },
                 { type: 'Email téléchargement guide', duree: "Jusqu'à désinscription ou suppression à votre demande" },

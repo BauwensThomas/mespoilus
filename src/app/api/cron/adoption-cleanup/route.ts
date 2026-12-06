@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/server';
+import { firstNameOnly } from '@/lib/first-name';
+import { removeAdoptionPhotos } from '@/lib/adoption-photos';
 import { sendEmail } from '@/lib/resend';
 import { emailWrapper } from '@/lib/cron-email';
 
@@ -20,7 +22,7 @@ export async function GET(req: Request) {
 
   const { data: posts, error } = await supabase
     .from('adoption_posts')
-    .select('id, poster_name, email, animal_type, region')
+    .select('id, poster_name, email, animal_type, region, photo_urls')
     .eq('status', 'approved')
     .lte('created_at', expiryDate);
 
@@ -58,11 +60,13 @@ export async function GET(req: Request) {
         deleted_at:     new Date().toISOString(),
         deleted_by:     'cron',
         deleted_reason: 'auto_expired',
-        poster_name:    'Anonymisé',
+        poster_name:    firstNameOnly(post.poster_name), // prénom seul conservé (06/12/2026)
         email:          'supprime@mespoilus.com',
         contact_info:   null,
+        photo_urls:     [], // photos supprimées du stockage (06/12/2026)
       })
       .eq('id', post.id);
+    if (!delErr) await removeAdoptionPhotos(supabase, post.photo_urls as string[] | null);
 
     if (delErr) {
       console.error(`[adoption-cleanup] delete error for ${post.id}:`, delErr);

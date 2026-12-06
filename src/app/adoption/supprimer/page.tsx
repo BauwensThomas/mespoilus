@@ -2,11 +2,18 @@
 
 import { Suspense, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Trash2, CheckCircle2, XCircle, Heart, AlertCircle } from 'lucide-react';
+import { Trash2, CheckCircle2, XCircle, Heart, AlertCircle, Home, HandHeart } from 'lucide-react';
 import Link from 'next/link';
 import ReviewForm from '@/components/reviews/ReviewForm';
 
-type Reason = 'adopted' | 'error';
+type Reason = 'adopted' | 'kept' | 'refuge' | 'error';
+
+const REASON_OPTIONS: { id: Reason; label: string; hint: string; icon: typeof Heart }[] = [
+  { id: 'adopted', label: 'Animal adopté',              hint: 'Il a trouvé un foyer',          icon: Heart },
+  { id: 'kept',    label: 'Je le garde finalement',     hint: 'Il reste à la maison',          icon: Home },
+  { id: 'refuge',  label: 'Confié à un refuge',         hint: 'Ou à une association',          icon: HandHeart },
+  { id: 'error',   label: 'Erreur / Autre',             hint: 'Annonce incorrecte ou autre',   icon: AlertCircle },
+];
 type Via = 'mespoilus' | 'ailleurs' | 'inconnu';
 
 const VIA_OPTIONS: { id: Via; label: string }[] = [
@@ -74,7 +81,7 @@ function SupprimerContent() {
           </div>
           <div className="space-y-2">
             <p className="text-sm text-gray-700 text-center">Votre avis aide d&apos;autres propriétaires à nous découvrir. Il ne prend que quelques secondes :</p>
-            <ReviewForm defaultName={firstName} source="adoption" title="Comment s'est passée votre expérience ?" />
+            <ReviewForm defaultName={firstName} source="adoption" title="Que pensez-vous de Mes Poilus ?" />
           </div>
           <Link href="/adoption" className="block text-center text-sm text-gray-400 hover:text-gray-600 transition-colors">Non merci, retour aux annonces</Link>
         </div>
@@ -89,9 +96,11 @@ function SupprimerContent() {
           <CheckCircle2 size={48} className="text-emerald-500 mx-auto" strokeWidth={1.5} />
           <h2 className="text-gray-900 font-semibold text-lg">Annonce retirée !</h2>
           <p className="text-gray-500 text-sm">
-            {reason === 'adopted'
-              ? 'Félicitations pour l\'adoption ! Votre animal a trouvé un foyer.'
-              : 'Annonce supprimée avec succès.'}
+            {reason === 'kept'
+              ? 'Votre annonce est retirée. Nous sommes contents qu\'il reste avec vous !'
+              : reason === 'refuge'
+                ? 'Votre annonce est retirée. Merci de l\'avoir confié à des personnes qui sauront en prendre soin.'
+                : 'Annonce supprimée avec succès.'}
           </p>
           <p className="text-gray-400 text-xs">Redirection en cours…</p>
         </div>
@@ -114,36 +123,26 @@ function SupprimerContent() {
         </div>
 
         {/* Choix de la raison */}
+        {/* 4 raisons (06/12/2026 : ajout "Je le garde" et "Refuge ou association") */}
         <div className="grid grid-cols-2 gap-3">
-          <button
-            onClick={() => setReason('adopted')}
-            className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-colors ${
-              reason === 'adopted'
-                ? 'border-emerald-500 bg-emerald-50'
-                : 'border-gray-200 hover:border-emerald-300 hover:bg-emerald-50/50'
-            }`}
-          >
-            <Heart size={24} className={reason === 'adopted' ? 'text-emerald-600' : 'text-gray-400'} strokeWidth={1.5} />
-            <span className={`text-sm font-semibold ${reason === 'adopted' ? 'text-emerald-700' : 'text-gray-600'}`}>
-              Animal adopté
-            </span>
-            <span className="text-xs text-gray-400 text-center leading-tight">Il a trouvé un foyer</span>
-          </button>
-
-          <button
-            onClick={() => setReason('error')}
-            className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-colors ${
-              reason === 'error'
-                ? 'border-gray-500 bg-gray-50'
-                : 'border-gray-200 hover:border-gray-400 hover:bg-gray-50/50'
-            }`}
-          >
-            <AlertCircle size={24} className={reason === 'error' ? 'text-gray-600' : 'text-gray-400'} strokeWidth={1.5} />
-            <span className={`text-sm font-semibold ${reason === 'error' ? 'text-gray-700' : 'text-gray-600'}`}>
-              Erreur / Autre
-            </span>
-            <span className="text-xs text-gray-400 text-center leading-tight">Annonce incorrecte</span>
-          </button>
+          {REASON_OPTIONS.map(o => {
+            const Icon = o.icon;
+            const active = reason === o.id;
+            return (
+              <button
+                key={o.id}
+                type="button"
+                onClick={() => { setReason(o.id); if (o.id !== 'adopted') setVia(null); }}
+                className={`flex flex-col items-center gap-2 p-4 rounded-xl border-2 transition-colors ${
+                  active ? 'border-emerald-500 bg-emerald-50' : 'border-gray-200 hover:border-emerald-300 hover:bg-emerald-50/50'
+                }`}
+              >
+                <Icon size={24} className={active ? 'text-emerald-600' : 'text-gray-400'} strokeWidth={1.5} />
+                <span className={`text-sm font-semibold text-center leading-tight ${active ? 'text-emerald-700' : 'text-gray-600'}`}>{o.label}</span>
+                <span className="text-xs text-gray-400 text-center leading-tight">{o.hint}</span>
+              </button>
+            );
+          })}
         </div>
 
         {/* Adopté grâce à Mes Poilus ? (03/12/2026) */}

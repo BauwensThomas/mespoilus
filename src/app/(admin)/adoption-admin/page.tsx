@@ -1,5 +1,7 @@
 import { revalidatePath } from 'next/cache';
 import { after } from 'next/server';
+import { firstNameOnly } from '@/lib/first-name';
+import { removeAdoptionPhotos } from '@/lib/adoption-photos';
 import { shareAdoptionPost, sendAdoptionOnlineEmail } from '@/lib/adoption-share';
 import { randomBytes } from 'crypto';
 import { createAdminClient } from '@/lib/supabase/server';
@@ -143,15 +145,18 @@ async function rejectPost(id: string, formData: FormData) {
 async function deletePost(id: string) {
   'use server';
   const supabase = createAdminClient();
+  const { data: current } = await supabase.from('adoption_posts').select('poster_name, photo_urls').eq('id', id).single();
   await supabase.from('adoption_posts').update({
     status:         'deleted',
     deleted_at:     new Date().toISOString(),
     deleted_by:     'admin',
     deleted_reason: 'admin',
-    poster_name:    'Anonymisé',
+    poster_name:    firstNameOnly(current?.poster_name), // prénom seul conservé (06/12/2026)
     email:          'supprime@mespoilus.com',
     contact_info:   null,
+    photo_urls:     [], // photos supprimées du stockage (06/12/2026)
   }).eq('id', id);
+  await removeAdoptionPhotos(supabase, current?.photo_urls as string[] | null);
   revalidatePath('/adoption-admin');
   revalidatePath('/');
 }
@@ -231,7 +236,9 @@ const DELETE_REASONS = [
 
 const DELETED_REASON_LABEL: Record<string, { label: string; color: string }> = {
   adopted:      { label: 'Adopté',          color: 'text-emerald-600 bg-emerald-50 border-emerald-200' },
-  error:        { label: 'Erreur utilisateur', color: 'text-gray-600 bg-gray-50 border-gray-200' },
+  kept:         { label: 'Gardé par le propriétaire', color: 'text-amber-700 bg-amber-50 border-amber-200' },
+  refuge:       { label: 'Confié à un refuge', color: 'text-purple-700 bg-purple-50 border-purple-200' },
+  error:        { label: 'Erreur / Autre', color: 'text-gray-600 bg-gray-50 border-gray-200' },
   auto_expired: { label: 'Auto 60j',         color: 'text-blue-600 bg-blue-50 border-blue-200'   },
   admin:        { label: 'Admin',             color: 'text-red-600 bg-red-50 border-red-200'      },
 };
@@ -419,6 +426,9 @@ export default async function ModerationPage({ searchParams }: Props) {
                   <div className="text-xs text-gray-700 space-y-0.5">
                     {post.age    && <p>Âge : {post.age} {post.gender !== 'inconnu' ? `· ${post.gender}` : ''}</p>}
                     <p>Ville : {post.region}</p>
+                    {activeStatus === 'deleted' && post.poster_name && post.poster_name !== 'Anonymisé' && (
+                      <p>Prénom : {post.poster_name}</p>
+                    )}
                     {activeStatus !== 'deleted' && (
                       <>
                         <p>Par : {post.poster_name}</p>

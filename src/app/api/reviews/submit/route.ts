@@ -19,6 +19,9 @@ export async function POST(req: NextRequest) {
   if (!Number.isInteger(ratingNum) || ratingNum < 1 || ratingNum > 5)
     return NextResponse.json({ error: 'Note invalide.' }, { status: 400 });
 
+  // Commentaire obligatoire quelle que soit la note : avis général sur Mes Poilus (06/12/2026)
+  if (typeof comment !== 'string' || comment.trim().length < 5)
+    return NextResponse.json({ error: "Merci d'écrire quelques mots sur Mes Poilus avec votre note." }, { status: 400 });
   if (comment && comment.trim().length > 150)
     return NextResponse.json({ error: 'Commentaire trop long (max. 150 caractères).' }, { status: 400 });
 
