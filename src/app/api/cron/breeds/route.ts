@@ -5,6 +5,7 @@ import { breedPromptGrounded } from '@/lib/breed-prompt';
 import { findWikipediaPage } from '@/lib/wikipedia';
 import { prepareAutoBreed } from '@/lib/breed-auto';
 import { sendEmail } from '@/lib/resend';
+import { loadRequestedBreeds } from '@/lib/breed-requests';
 import { createAdminClient } from '@/lib/supabase/server';
 import { BREEDS_SEED, ANIMAL_URL, type AnimalType } from '@/lib/breeds-list';
 import { pingIndexNowPaths } from '@/lib/indexnow';
@@ -94,7 +95,9 @@ export async function GET(req: Request) {
   }
 
   const toGenerate = BREEDS_SEED.filter(b => b.animal === targetAnimal && !existingSet.has(`${b.animal}:${b.slug}`));
-  if (toGenerate.length === 0) {
+  // Races demandées par des annonces d'adoption (sans fiche) : générées en priorité, quelle que soit la catégorie du jour
+  const requested = await loadRequestedBreeds(supabase, existingSet);
+  if (toGenerate.length === 0 && requested.length === 0) {
     await logActivity(supabase, 'error', Date.now() - globalStart,
       { generated: 0, errors: ['Liste BREEDS_SEED epuisee : ajouter des races dans src/lib/breeds-list.ts'], remaining: 0, targeted_animal: targetAnimal }, 0);
     return NextResponse.json({ success: false, message: `Aucune race ${targetAnimal} a generer`, generated: 0, targeted_animal: targetAnimal });
@@ -109,7 +112,8 @@ export async function GET(req: Request) {
   const dryOut: Record<string, unknown>[] = [];
 
   // Une race sans page Wikipédia valable est écartée (jamais de fiche sans source), et on prend la suivante.
-  const pending = BREEDS_SEED.filter(b => b.animal === targetAnimal && !existingSet.has(`${b.animal}:${b.slug}`));
+  const requestedKeys = new Set(requested.map(b => `${b.animal}:${b.slug}`));
+  const pending = [...requested, ...toGenerate.filter(b => !requestedKeys.has(`${b.animal}:${b.slug}`))];
   let cursor = 0;
   const processBreed = async (breed: typeof pending[number]): Promise<boolean> => {
     const wiki = await findWikipediaPage(breed.name, breed.animal);
@@ -170,7 +174,7 @@ export async function GET(req: Request) {
     supabase,
     errors.length === 0 ? 'success' : 'error',
     duration,
-    { generated: generated.length, complete: complete.length, a_valider: toReview, errors, remaining, targeted_animal: targetAnimal },
+    { generated: generated.length, complete: complete.length, a_valider: toReview, demandees_par_annonces: requested.map(b => `${b.animal}/${b.slug}`), errors, remaining, targeted_animal: targetAnimal },
     totalTokens
   );
 
@@ -190,6 +194,7 @@ export async function GET(req: Request) {
         to: 'contact@mespoilus.com',
         subject: `Fiches races du dimanche : ${complete.length} complètes, ${toReview.length} à valider`,
         html: `<p>Catégorie : <strong>${targetAnimal}</strong>. Reste à générer : ${Math.max(0, remaining)}.</p>
+${requested.length ? `<p>Races demandées par des annonces d'adoption (traitées en priorité) : ${requested.map(b => li(`${b.animal}/${b.slug}`)).join('')}</p>` : ''}
 <p><strong>Complètes et indexables (${complete.length})</strong></p><ul>${complete.map(li).join('') || '<li>aucune</li>'}</ul>
 <p><strong>À valider (${toReview.length})</strong>, non indexées tant qu'elles ne sont pas validées :</p><ul>${toReview.map(r => li(`${r.slug} : ${r.reasons.join(' ; ')}`)).join('') || '<li>aucune</li>'}</ul>
 <p><strong>Erreurs ou races ignorées (${errors.length})</strong></p><ul>${errors.map(li).join('') || '<li>aucune</li>'}</ul>`,
