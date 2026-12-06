@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useRouter } from 'next/navigation';
 import { CheckCircle2, Crop, Mail } from 'lucide-react';
 import PhotoFrameEditor from '@/components/ui/PhotoFrameEditor';
 import { frameStyle } from '@/lib/image-focus';
+import { BREEDS_SEED } from '@/lib/breeds-list';
 
 const ANIMAL_TYPES = [
   { id: 'chien',   label: 'Chien'   },
@@ -285,6 +286,12 @@ async function compressPhoto(file: File): Promise<File> {
 export default function AdoptionPostForm() {
   const router = useRouter();
   const [form, setForm]     = useState(EMPTY);
+  // Race : liste des races du site (les fiches), avec "Croisé", "Je ne sais pas" et "Autre" (texte libre).
+  const [breedChoice, setBreedChoice] = useState('');
+  const breedOptions = useMemo(
+    () => BREEDS_SEED.filter(b => b.animal === form.animal_type).map(b => b.name).sort((a, b) => a.localeCompare(b, 'fr')),
+    [form.animal_type],
+  );
   const [photos, setPhotos] = useState<PhotoEntry[]>([]);
   const [framing, setFraming] = useState<number | null>(null);
   const [newsletter, setNewsletter] = useState(false);
@@ -571,7 +578,7 @@ export default function AdoptionPostForm() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div>
           <label className="block text-xs text-gray-800 mb-1.5 font-medium">Type d'animal *</label>
-          <select required value={form.animal_type} onChange={e => set('animal_type', e.target.value)} className={inputCls}>
+          <select required value={form.animal_type} onChange={e => { set('animal_type', e.target.value); set('breed', ''); setBreedChoice(''); }} className={inputCls}>
             <option value="">Choisir...</option>
             {ANIMAL_TYPES.map(t => <option key={t.id} value={t.id}>{t.label}</option>)}
           </select>
@@ -585,7 +592,25 @@ export default function AdoptionPostForm() {
           ) : (
             <>
               <label className="block text-xs text-gray-800 mb-1.5 font-medium">Race / Espèce</label>
-              <input type="text" value={form.breed} onChange={e => set('breed', e.target.value)} placeholder="ex : Labrador, Siamois…" className={inputCls} />
+              <select
+                value={breedChoice}
+                disabled={!form.animal_type}
+                onChange={e => {
+                  const v = e.target.value;
+                  setBreedChoice(v);
+                  set('breed', v === '__croise' ? 'Croisé' : v === '__inconnue' || v === '__autre' ? '' : v);
+                }}
+                className={inputCls}
+              >
+                <option value="">{form.animal_type ? 'Choisir la race...' : "Choisissez d'abord le type d'animal"}</option>
+                <option value="__croise">Croisé</option>
+                <option value="__inconnue">Je ne connais pas la race</option>
+                {breedOptions.map(n => <option key={n} value={n}>{n}</option>)}
+                <option value="__autre">Autre (je ne trouve pas la race)</option>
+              </select>
+              {breedChoice === '__autre' && (
+                <input type="text" required value={form.breed} onChange={e => set('breed', e.target.value)} placeholder="Précisez la race ou l'espèce" className={`${inputCls} mt-2`} />
+              )}
             </>
           )}
         </div>

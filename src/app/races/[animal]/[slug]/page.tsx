@@ -455,13 +455,13 @@ Ce qu'il faudrait écrire (avec une source si possible) :
           <div className="space-y-3 fade-up">
             <div>
               <h2 className="text-lg font-bold text-gray-900">Ils attendent un foyer</h2>
-              <p className="text-sm text-gray-600 mt-0.5">Des {ANIMAL_LABEL[animalType].toLowerCase()} proposés à l&apos;adoption par des particuliers et des refuges, en plus de cette fiche.</p>
+              <p className="text-sm text-gray-900 mt-0.5">Des {ANIMAL_LABEL[animalType].toLowerCase()} proposés à l&apos;adoption par des particuliers et des refuges, en plus de cette fiche.</p>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 stagger-container">
               {adoptionPosts.map((post, idx) => (
                 <Link
                   key={post.id}
-                  href={`/adoption?animal=${animalType}`}
+                  href={`/adoption/${post.id}`}
                   className="stagger-child bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md hover:-translate-y-1 transition-all duration-300"
                 >
                   <div className="relative h-32">
@@ -469,7 +469,7 @@ Ce qu'il faudrait écrire (avec une source si possible) :
                       <Image
                         src={post.photo_urls[0]}
                         style={frameStyle(post.photo_focus?.[0])}
-                        alt={post.breed ?? ANIMAL_LABEL[animalType]}
+                        alt=""
                         fill unoptimized
                         className="object-cover transition-transform duration-500 hover:scale-105"
                         sizes="300px"
@@ -508,7 +508,7 @@ Ce qu'il faudrait écrire (avec une source si possible) :
           <div className="space-y-3 fade-up">
             <div>
               <h2 className="text-lg font-bold text-gray-900">Notre sélection pour votre {animalType}</h2>
-              <p className="text-sm text-gray-600 mt-0.5">Des produits choisis dans notre boutique, sans lien avec la race de cette fiche.</p>
+              <p className="text-sm text-gray-900 mt-0.5">Des produits choisis dans notre boutique, sans lien avec la race de cette fiche.</p>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 stagger-container">
               {products.map((p, idx) => (
