@@ -100,15 +100,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const supabase = createAdminClient();
     const { data: breeds } = await supabase
       .from('breeds')
-      .select('animal, slug, generated_at, photo_url')
+      .select('animal, slug, generated_at, photo_url, mis_a_jour:content->>mis_a_jour')
       .eq('status', 'published')
       .not('content', 'is', null);
 
     const ANIMAL_KEY: Record<string, string> = { chien: 'chiens', chat: 'chats', oiseau: 'oiseaux', rongeur: 'rongeurs', reptile: 'reptiles' };
+    // Date de dernière modification d'une fiche : la plus récente entre sa génération et sa dernière
+    // mise à jour éditoriale (content.mis_a_jour, réécrite à chaque révision de la fiche).
+    const breedModified = (b: { generated_at: string | null; mis_a_jour?: string | null }): Date | null => {
+      const dates = [b.generated_at, b.mis_a_jour].filter(Boolean).map(d => new Date(d as string)).filter(d => !isNaN(d.getTime()));
+      return dates.length ? new Date(Math.max(...dates.map(d => d.getTime()))) : null;
+    };
     for (const b of breeds ?? []) {
-      if (!b.generated_at) continue;
-      bump('races', new Date(b.generated_at));
-      if (ANIMAL_KEY[b.animal]) bump(`races/${ANIMAL_KEY[b.animal]}`, new Date(b.generated_at));
+      const m = breedModified(b);
+      if (!m) continue;
+      bump('races', m);
+      if (ANIMAL_KEY[b.animal]) bump(`races/${ANIMAL_KEY[b.animal]}`, m);
     }
 
     const ANIMAL_URL: Record<string, string> = { chien: 'chiens', chat: 'chats', oiseau: 'oiseaux', rongeur: 'rongeurs', reptile: 'reptiles' };
@@ -119,7 +126,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       .filter(b => guideSlugs.has(b.slug) || racePaths.has(`/races/${ANIMAL_URL[b.animal]}/${b.slug}`))
       .map(b => ({
         url: `${APP_URL}/races/${ANIMAL_URL[b.animal]}/${encodeURIComponent(b.slug)}`,
-        lastModified: new Date(b.generated_at ?? Date.now()),
+        lastModified: breedModified(b) ?? new Date(),
         changeFrequency: 'yearly' as const,
         priority: 0.7,
         ...(b.photo_url && sanitizeUrl(b.photo_url) ? { images: [sanitizeUrl(b.photo_url)] } : {}),
