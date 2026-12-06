@@ -376,7 +376,7 @@ export default async function ArticlePage({ params }: Props) {
                   </div>
                   <div>
                     <div className="text-xs font-semibold text-gray-900">Marie</div>
-                    <div className="text-[10px] text-gray-500">Assistante de rédaction IA</div>
+                    <div className="text-[10px] text-gray-500">Assistante de rédaction IA, sous la supervision de Thomas</div>
                   </div>
                 </div>
               )}

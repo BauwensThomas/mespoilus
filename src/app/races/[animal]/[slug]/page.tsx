@@ -114,14 +114,14 @@ export default async function BreedPage({ params }: Props) {
       loadAdoption(),
       supabase
         .from('catalog_best_offer')
-        .select('catalog_id, name, image_url, price, currency, merchant_name, affiliate_url')
+        .select('catalog_id, name, brand, image_url, price, currency, merchant_name, affiliate_url')
         .or(`category.eq.${category},categories.cs.{${category}}`)
         // Produits les mieux notés (et pas les moins chers : on affichait des articles à 0,29 €), prix d'au moins 5 €
         .gte('price', 5)
         .not('image_url', 'is', null)
         .order('rating_count', { ascending: false, nullsFirst: false })
         .order('rating', { ascending: false, nullsFirst: false })
-        .limit(4),
+        .limit(30),
       supabase
         .from('articles')
         .select('id, title, slug, excerpt, image_url, image_focus, reading_time')
@@ -139,7 +139,15 @@ export default async function BreedPage({ params }: Props) {
         .maybeSingle(),
     ]);
     adoptionPosts = (a ?? []) as AdoptionPreview[];
-    products      = (p ?? []) as ProductPreview[];
+    // Un seul produit par marque : évite deux variantes du même article côte à côte (ex. deux colliers
+    // antiparasitaires de la même gamme pour des poids opposés)
+    const seenBrand = new Set<string>();
+    products = ((p ?? []) as (ProductPreview & { brand?: string | null })[]).filter(x => {
+      const k = (x.brand || x.name.split(' ')[0]).toLowerCase();
+      if (seenBrand.has(k)) return false;
+      seenBrand.add(k);
+      return true;
+    }).slice(0, 4);
     guide         = (g ?? null) as ArticlePreview | null;
     // Le guide est mis en avant à part : on l'exclut de "Articles & conseils" (4 chargés, 3 affichés)
     articles      = ((ar ?? []) as ArticlePreview[]).filter(x => x.id !== guide?.id).slice(0, 3);
