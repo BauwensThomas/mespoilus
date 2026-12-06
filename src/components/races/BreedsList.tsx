@@ -48,7 +48,7 @@ function GridCard({ breed, animalUrl }: { breed: BreedItem; animalUrl: string })
       <div className="p-3">
         <h2 className="font-bold text-gray-900 group-hover:text-orange-600 transition-colors text-sm mb-1 truncate">{breed.name}</h2>
         {breed.content?.excerpt && (
-          <p className="text-gray-500 text-xs line-clamp-2">{breed.content.excerpt}</p>
+          <p className="text-gray-900 text-xs line-clamp-2">{breed.content.excerpt}</p>
         )}
         <div className="flex items-center gap-1.5 mt-2 flex-wrap">
           {breed.content?.taille && (
@@ -87,7 +87,7 @@ function ListRow({ breed, animalUrl }: { breed: BreedItem; animalUrl: string }) 
       <div className="flex-1 min-w-0">
         <h2 className="text-sm font-semibold text-gray-900 group-hover:text-orange-600 transition-colors truncate">{breed.name}</h2>
         {breed.content?.excerpt && (
-          <p className="text-xs text-gray-500 truncate mt-0.5">{breed.content.excerpt}</p>
+          <p className="text-xs text-gray-900 truncate mt-0.5">{breed.content.excerpt}</p>
         )}
       </div>
       <div className="flex items-center gap-2 flex-shrink-0">
@@ -107,7 +107,7 @@ export default function BreedsList({ breeds, animalUrl, search, view = 'grid' }:
   return (
     <div className="space-y-4">
       {search && (
-        <p className="text-sm text-gray-500">{breeds.length} race{breeds.length !== 1 ? 's' : ''} pour &quot;{search}&quot;</p>
+        <p className="text-sm text-gray-900">{breeds.length} race{breeds.length !== 1 ? 's' : ''} pour &quot;{search}&quot;</p>
       )}
 
       {breeds.length === 0 ? (

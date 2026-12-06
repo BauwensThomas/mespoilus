@@ -12,6 +12,7 @@ import { ANIMAL_URL_MAP, ANIMAL_LABEL, ANIMAL_EMOJI, ANIMAL_GRADIENT, ANIMAL_URL
 import type { Article } from '@/types';
 import AdBanner from '@/components/ui/AdBanner';
 import ShareButtons from '@/components/ui/ShareButtons';
+import BreedQuestionForm from '@/components/races/BreedQuestionForm';
 import { isRacePageIndexable, NOINDEX_FOLLOW } from '@/lib/breed-indexing';
 
 export const revalidate = 3600;
@@ -155,7 +156,7 @@ export default async function BreedPage({ params }: Props) {
     description: c.excerpt ?? `Tout sur le ${breed.name} : caractère, santé, entretien et conseils.`,
     ...(photo ? { image: { '@type': 'ImageObject', url: photo, alt: `${breed.name} - ${ANIMAL_LABEL[animalType]}` } } : {}),
     datePublished: breed.generated_at ?? undefined,
-    dateModified: breed.generated_at ?? undefined,
+    dateModified: c.mis_a_jour ?? breed.generated_at ?? undefined,
     author: { '@type': 'Organization', name: 'Mes Poilus', url: appUrl },
     publisher: { '@type': 'Organization', name: 'Mes Poilus', url: appUrl, logo: { '@type': 'ImageObject', url: `${appUrl}/icon.svg` } },
     mainEntityOfPage: { '@type': 'WebPage', '@id': breedUrl },
@@ -178,13 +179,13 @@ export default async function BreedPage({ params }: Props) {
 
       {/* Fil d'ariane + titre avec animations */}
       <div className="fade-up">
-        <div className="flex items-center gap-1.5 text-sm text-gray-500 mb-1">
+        <div className="flex items-center gap-1.5 text-sm text-gray-900 mb-1">
           <Link href="/races" className="hover:text-orange-600 transition-colors">Races</Link>
           <span>/</span>
           <Link href={`/races/${animal}`} className="hover:text-orange-600 transition-colors">{ANIMAL_LABEL[animalType]}</Link>
         </div>
         <h1 className="text-3xl font-bold text-gray-900 tracking-tight">{breed.name}</h1>
-        {c.excerpt && <p className="text-gray-500 text-sm mt-1">{c.excerpt}</p>}
+        {c.excerpt && <p className="text-gray-900 text-sm mt-1">{c.excerpt}</p>}
         <ShareButtons url={`${appUrl}/races/${animal}/${slug}`} title={`${breed.name} : fiche race`} image={photo} className="mt-4" />
       </div>
 
@@ -232,14 +233,14 @@ export default async function BreedPage({ params }: Props) {
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 stagger-container">
           {[
             { icon: MapPin,   label: 'Origine',          value: c.origine },
-            { icon: Scale,    label: 'Poids',             value: c.poids },
+            { icon: Scale,    label: 'Poids',             value: c.poids_detail?.male && c.poids_detail?.femelle ? (<><span className="block">Mâle : {c.poids_detail.male}</span><span className="block">Femelle : {c.poids_detail.femelle}</span></>) : c.poids },
             { icon: Heart,    label: 'Espérance de vie',  value: c.esperance_vie },
-            { icon: Activity, label: 'Taille',            value: c.taille },
+            { icon: Activity, label: 'Taille',            value: c.taille_cm?.male && c.taille_cm?.femelle ? (<><span className="block">Mâle : {c.taille_cm.male}</span><span className="block">Femelle : {c.taille_cm.femelle}</span></>) : c.taille_texte?.length ? (<>{c.taille_texte.map(l => <span key={l} className="block">{l}</span>)}</>) : c.taille },
           ].map(({ icon: Icon, label, value }, idx) => (
             <div key={label} className="stagger-child bg-white border border-gray-200 rounded-xl p-4 text-center hover:shadow-md transition-shadow duration-300">
               <Icon size={18} strokeWidth={1.5} className="text-orange-500 mx-auto mb-1.5" />
-              <p className="text-xs text-gray-500 mb-0.5">{label}</p>
-              <p className="font-semibold text-gray-900 text-base capitalize">{value || '-'}</p>
+              <p className="text-xs text-gray-900 mb-0.5">{label}</p>
+              <p className={`font-semibold text-gray-900 ${typeof value === 'string' || !value ? 'text-base capitalize' : 'text-sm leading-snug'}`}>{value || '-'}</p>
             </div>
           ))}
         </div>
@@ -269,7 +270,7 @@ export default async function BreedPage({ params }: Props) {
         </div>
 
         {/* Convient pour avec stagger */}
-        {c.convient_pour && (
+        {c.convient_pour && !c.pour_qui?.length && (
           <div className="bg-white border border-gray-200 rounded-2xl p-6 fade-up">
             <h2 className="font-semibold text-gray-900 mb-4">Convient pour</h2>
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 stagger-container">
@@ -286,6 +287,28 @@ export default async function BreedPage({ params }: Props) {
             </div>
           </div>
         )}
+
+        {/* Pour qui / pas pour qui (fiches complètes) */}
+        {(c.pour_qui?.length || c.pas_pour_qui?.length) ? (
+          <div className="grid grid-cols-1 gap-4 fade-up">
+            {c.pour_qui?.length ? (
+              <div className="bg-green-50 border border-green-200 rounded-2xl p-6">
+                <h2 className="font-semibold text-green-900 mb-3 flex items-center gap-2"><CheckCircle2 size={18} strokeWidth={1.5} /> Pour qui</h2>
+                <ul className="space-y-2 text-sm text-green-900 list-disc pl-5">
+                  {c.pour_qui.map(t => <li key={t}>{t}</li>)}
+                </ul>
+              </div>
+            ) : null}
+            {c.pas_pour_qui?.length ? (
+              <div className="bg-red-50 border border-red-100 rounded-2xl p-6">
+                <h2 className="font-semibold text-red-900 mb-3 flex items-center gap-2"><XCircle size={18} strokeWidth={1.5} /> Pas pour qui</h2>
+                <ul className="space-y-2 text-sm text-red-900 list-disc pl-5">
+                  {c.pas_pour_qui.map(t => <li key={t}>{t}</li>)}
+                </ul>
+              </div>
+            ) : null}
+          </div>
+        ) : null}
 
         {/* Description avec animation */}
         {c.description && (
@@ -332,8 +355,73 @@ export default async function BreedPage({ params }: Props) {
           ))}
         </div>
 
+        {/* Santé détaillée */}
+        {c.sante_points?.length ? (
+          <div className="bg-white border border-gray-200 rounded-2xl p-6 fade-up">
+            <h2 className="font-semibold text-gray-900 mb-3">Points de santé à connaître</h2>
+            <ul className="space-y-2 text-sm text-gray-700 list-disc pl-5">
+              {c.sante_points.map(t => <li key={t}>{t}</li>)}
+            </ul>
+          </div>
+        ) : null}
+
+        {/* Démarches légales et clubs, par pays */}
+        {c.reglementation && (c.reglementation.intro || c.reglementation.pays?.length) ? (
+          <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-4 fade-up">
+            <h2 className="font-semibold text-gray-900">Adopter un {breed.name} : démarches{animalType === 'chien' || animalType === 'chat' ? ' et clubs de race' : ''}</h2>
+            {c.reglementation.intro && <p className="text-sm text-gray-700 leading-relaxed">{c.reglementation.intro}</p>}
+            <div className="grid grid-cols-1 gap-4">
+              {c.reglementation.pays?.map(pays => (
+                <div key={pays.nom} className="border border-gray-100 bg-gray-50 rounded-xl p-4">
+                  <h3 className="font-semibold text-gray-900 text-sm mb-2">{pays.nom}</h3>
+                  <ul className="space-y-2 text-sm text-gray-700 list-disc pl-5">
+                    {pays.points.map(t => <li key={t}>{t}</li>)}
+                  </ul>
+                  {pays.club && (
+                    <p className="text-sm text-gray-700 mt-3">
+                      Club de race : {pays.club.url ? <a href={pays.club.url} target="_blank" rel="noopener noreferrer" className="text-orange-600 hover:underline">{pays.club.nom}</a> : <span className="font-medium">{pays.club.nom}</span>}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {/* Sources, mise à jour et signalement d'erreur */}
+        <div className="text-sm text-gray-900 space-y-1 fade-up">
+          {c.mis_a_jour && <p>Fiche {c.fiche_complete ? 'relue et ' : ''}mise à jour le {new Date(c.mis_a_jour).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>}
+          {c.sources?.length ? (
+            <p style={{ marginTop: '1rem' }}>Sources : {c.sources.map((src, i) => (
+              <span key={src.url}>{i > 0 && ', '}<a href={src.url} target="_blank" rel="noopener noreferrer" className="underline text-gray-900 hover:text-orange-600">{src.label}</a></span>
+            ))}</p>
+          ) : null}
+          <p style={{ marginTop: '1rem' }}>
+            Une erreur dans cette fiche, ou une information à ajouter ?{' '}
+            <a
+              href={`mailto:contact@mespoilus.com?subject=${encodeURIComponent(`Erreur ou info à ajouter, fiche : ${breed.name} (${ANIMAL_LABEL[animalType]})`)}&body=${encodeURIComponent(`Bonjour,
+
+Je vous écris au sujet de la fiche "${breed.name}" :
+${breedUrl}
+
+Ce qui est incorrect (ou l'information à ajouter) :
+
+Ce qu'il faudrait écrire (avec une source si possible) :
+`)}`}
+              className="underline text-orange-600 hover:text-orange-700"
+            >
+              Écrivez-nous par e-mail
+            </a>.
+          </p>
+        </div>
+
+        {/* Question d'un visiteur : je cherche la réponse et je l'ajoute à la fiche */}
+        <div className="fade-up">
+          <BreedQuestionForm animal={animalType} slug={slug} breedName={breed.name} />
+        </div>
+
         {/* Disclaimer avec animation */}
-        <p className="text-xs text-gray-500 text-center fade-up">
+        <p className="text-sm text-gray-900 text-center fade-up">
           Les informations sont des moyennes indicatives. Chaque animal est unique.
         </p>
 
@@ -374,7 +462,7 @@ export default async function BreedPage({ params }: Props) {
                   </div>
                   <div className="p-3">
                     <p className="font-semibold text-gray-900 text-sm">{post.breed ?? ANIMAL_LABEL[animalType]}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">
+                    <p className="text-xs text-gray-900 mt-0.5">
                       {[
                         post.age,
                         // Valeurs du formulaire : 'mâle' / 'femelle' / 'inconnu'
@@ -422,7 +510,7 @@ export default async function BreedPage({ params }: Props) {
                   <div className="p-2.5 flex flex-col flex-1">
                     <p className="text-xs text-gray-700 font-medium line-clamp-2 flex-1">{p.name}</p>
                     <p className="text-sm font-bold text-gray-900 mt-1">{p.price.toFixed(2)} {p.currency || '€'}</p>
-                    <p className="text-[10px] text-gray-400 mt-0.5 truncate">{p.merchant_name}</p>
+                    <p className="text-xs text-gray-900 mt-0.5 truncate">{p.merchant_name}</p>
                   </div>
                 </a>
               ))}
@@ -464,7 +552,7 @@ export default async function BreedPage({ params }: Props) {
                   </div>
                   <div className="p-3 flex flex-col flex-1">
                     <p className="text-sm font-semibold text-gray-900 line-clamp-2 flex-1">{a.title}</p>
-                    {a.excerpt && <p className="text-xs text-gray-500 mt-1 line-clamp-2">{a.excerpt}</p>}
+                    {a.excerpt && <p className="text-xs text-gray-900 mt-1 line-clamp-2">{a.excerpt}</p>}
                     {a.reading_time && (
                       <p className="text-[10px] text-orange-500 mt-1.5">{a.reading_time} min de lecture</p>
                     )}

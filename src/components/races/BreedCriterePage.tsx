@@ -188,7 +188,7 @@ export default async function BreedCriterePage({ params, critere, searchParams }
         <h1 className="text-3xl font-bold text-gray-900 tracking-tight mb-1">
           {animalLabel}
         </h1>
-        <p className="text-gray-500 text-sm">Fiches races pour {label.toLowerCase()} : caractère, santé, entretien</p>
+        <p className="text-gray-900 text-sm">Fiches races pour {label.toLowerCase()} : caractère, santé, entretien</p>
       </div>
 
       {/* Onglets filtres */}
@@ -246,11 +246,11 @@ export default async function BreedCriterePage({ params, critere, searchParams }
               <p className="text-sm text-gray-700">{statsIntro}</p>
               <div className="grid grid-cols-2 gap-2 max-w-xs">
                 <div className="bg-white rounded-xl border border-gray-200 p-2.5 text-center">
-                  <p className="text-[10px] text-gray-400 uppercase tracking-wide">Taille</p>
+                  <p className="text-[10px] text-gray-900 uppercase tracking-wide">Taille</p>
                   <p className="text-sm font-semibold text-gray-900 capitalize">{stats.tailleDominante ?? '—'}</p>
                 </div>
                 <div className="bg-white rounded-xl border border-gray-200 p-2.5 text-center">
-                  <p className="text-[10px] text-gray-400 uppercase tracking-wide">Activité</p>
+                  <p className="text-[10px] text-gray-900 uppercase tracking-wide">Activité</p>
                   <p className="text-sm font-semibold text-gray-900 capitalize">{stats.activiteDominante ?? '—'}</p>
                 </div>
               </div>
@@ -276,7 +276,7 @@ export default async function BreedCriterePage({ params, critere, searchParams }
                     className="bg-gradient-to-br from-orange-50 to-white border border-orange-200 rounded-2xl p-4 hover:shadow-md hover:-translate-y-0.5 transition-all duration-300"
                   >
                     <p className="font-bold text-gray-900">{b.name}</p>
-                    <p className="text-xs text-gray-500 mt-1 capitalize">
+                    <p className="text-xs text-gray-900 mt-1 capitalize">
                       {b.content?.taille} · activité {b.content?.niveau_activite}
                     </p>
                   </Link>

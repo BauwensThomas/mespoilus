@@ -92,7 +92,7 @@ export default async function RacesPage() {
       {/* Header avec animation */}
       <div className="fade-up">
         <h1 className="text-3xl font-bold text-gray-900 tracking-tight mb-1">Fiches races</h1>
-        <p className="text-gray-500 text-sm">Caractère, santé, entretien : tout ce qu&apos;il faut savoir sur chaque race</p>
+        <p className="text-gray-900 text-sm">Caractère, santé, entretien : tout ce qu&apos;il faut savoir sur chaque race</p>
       </div>
 
       {/* Banner avec animation */}
@@ -147,7 +147,7 @@ export default async function RacesPage() {
       </div>
 
       {/* Footer avec animation */}
-      <p className="text-xs text-gray-500 text-center fade-up">
+      <p className="text-xs text-gray-900 text-center fade-up">
         Nouvelles fiches ajoutées régulièrement. Les informations sont des moyennes indicatives.
       </p>
 

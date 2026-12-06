@@ -6,18 +6,31 @@
 export function breedPrompt(name: string, animalLabel: string): string {
   return `Tu es un expert en bien-etre animal. Genere une fiche race complete et precise pour : ${name} (${animalLabel}).
 
+REGLES (absolues) :
+- Vouvoiement si tu t'adresses au lecteur. Aucun emoji, aucun tiret long (utilise virgules, deux-points, parentheses).
+- N'ecris que des faits solides et largement documentes. Si tu n'es pas sur d'une information, omets-la (laisse le champ vide ou la liste plus courte) plutot que de l'inventer.
+- Ne parle JAMAIS de prix, de budget, de cout d'achat, d'eleveurs, d'elevages ni de pedigree.
+- Tu es une IA : aucun vecu, aucun temoignage, aucun "nous avons teste".
+- "pour_qui" et "pas_pour_qui" doivent etre assumes et concrets (mode de vie, espace, temps disponible, famille, autres animaux). Ne tout cocher ni tout dire convenable : une race a de vraies limites.
+- "sante_points" : seulement des problemes de sante reellement documentes pour cette race, formules prudemment.
+- "taille_cm" : hauteur au garrot (chien) ou taille de reference du standard officiel, uniquement si tu la connais avec certitude, sinon mets null.
+
 Retourne UNIQUEMENT un objet JSON valide (sans markdown, sans commentaires) :
 {
-  "excerpt": "Une phrase accrocheuse de 80-120 caracteres decrivant la race",
+  "excerpt": "Une phrase accrocheuse de 80-160 caracteres decrivant la race",
   "description": "<p>Paragraphe sur l'histoire et l'origine.</p><p>Paragraphe sur le caractere et la personnalite.</p><p>Paragraphe sur la vie au quotidien et les conseils pratiques.</p>",
   "origine": "Pays ou region d'origine",
   "taille": "petit ou moyen ou grand ou tres grand",
-  "poids": "X-Y kg",
-  "esperance_vie": "X-Y ans",
+  "taille_cm": { "male": "47 a 51 cm", "femelle": "44 a 47 cm" },
+  "poids": "X a Y kg",
+  "esperance_vie": "X a Y ans",
   "caractere": ["trait1", "trait2", "trait3", "trait4", "trait5"],
-  "entretien": "2 phrases sur le toilettage et les soins.",
-  "alimentation": "2 phrases sur les besoins alimentaires specifiques.",
-  "sante": "2 phrases sur les maladies frequentes et la robustesse.",
+  "entretien": "2 a 3 phrases sur le toilettage et les soins.",
+  "alimentation": "2 a 3 phrases sur les besoins alimentaires specifiques.",
+  "sante": "2 a 3 phrases sur la robustesse generale de la race.",
+  "sante_points": ["Point de sante documente 1", "Point 2", "Point 3"],
+  "pour_qui": ["Profil de proprietaire pour qui cette race convient 1", "2", "3"],
+  "pas_pour_qui": ["Profil pour qui cette race ne convient pas 1", "2", "3"],
   "convient_pour": {
     "appartement": true,
     "jardin": false,

@@ -9,6 +9,7 @@ import { createAdminClient } from '@/lib/supabase/server';
  *
  * Une page race n'est indexable (et présente dans le sitemap) que si :
  *  - elle a un article guide dédié (articles.breed_slug = slug, publié) ; ou
+ *  - elle est une fiche complète rédigée et relue à la main (breeds.content.fiche_complete = true) ; ou
  *  - elle a obtenu au moins une impression Google sur les GSC_WINDOW_DAYS derniers jours
  *    (table gsc_weekly_stats, alimentée chaque semaine par le cron gsc-sync).
  * Les autres restent accessibles aux visiteurs en `noindex, follow`. Tout est dynamique : une
@@ -35,13 +36,16 @@ async function loadIndexableRacePaths(): Promise<RaceIndexing> {
   try {
     const supabase = createAdminClient();
     const since = new Date(Date.now() - GSC_WINDOW_DAYS * 86_400_000).toISOString().slice(0, 10);
-    const [guides, gsc] = await Promise.all([
+    const [guides, gsc, completes] = await Promise.all([
       supabase.from('articles').select('breed_slug').eq('status', 'published').not('breed_slug', 'is', null),
       supabase.from('gsc_weekly_stats').select('page').eq('page_type', 'race')
         .gte('week_start', since).gt('impressions', 0).range(0, 9999),
+      // Fiches complètes (v2) relues à la main : indexables sans article guide
+      supabase.from('breeds').select('slug').eq('status', 'published').eq('content->>fiche_complete', 'true'),
     ]);
-    if (guides.error || gsc.error) throw new Error('lecture indexation races');
+    if (guides.error || gsc.error || completes.error) throw new Error('lecture indexation races');
     for (const g of guides.data ?? []) if (g.breed_slug) guideSlugs.add(g.breed_slug);
+    for (const f of completes.data ?? []) if (f.slug) guideSlugs.add(f.slug);
     for (const r of gsc.data ?? []) {
       const path = String(r.page ?? '').replace(/^https?:\/\/[^/]+/, '').replace(/\/$/, '');
       if (path.startsWith('/races/')) paths.add(decodeURIComponent(path));

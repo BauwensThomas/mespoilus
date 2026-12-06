@@ -5,6 +5,7 @@ import { breedPrompt } from '@/lib/cron-prompts';
 import { createAdminClient } from '@/lib/supabase/server';
 import { BREEDS_SEED, ANIMAL_URL, type AnimalType } from '@/lib/breeds-list';
 import { pingIndexNowPaths } from '@/lib/indexnow';
+import { finalizeBreedContent } from '@/lib/breed-finalize';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
@@ -114,7 +115,7 @@ export async function GET(req: Request) {
       for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       try {
       const response = await client.messages.create({
-        ...modelParams(MODELS.haiku, 4096),
+        ...modelParams(MODELS.sonnet, 6144),
         messages: [{
           role: 'user',
           content: breedPrompt(breed.name, ANIMAL_LABEL_FR[breed.animal]),
@@ -160,7 +161,7 @@ export async function GET(req: Request) {
         animal: breed.animal,
         name: breed.name,
         slug: breed.slug,
-        content,
+        content: finalizeBreedContent(content, breed.animal),
         status: 'published',
         generated_at: new Date().toISOString(),
       }, { onConflict: 'animal,slug' });

@@ -67,7 +67,7 @@ export default async function AnimalRacesPage({ params, searchParams }: Props) {
         <h1 className="text-3xl font-bold text-gray-900 tracking-tight mb-1">
           Races de {ANIMAL_LABEL[animalType].toLowerCase()}
         </h1>
-        <p className="text-gray-500 text-sm">Fiches races : caractère, santé, entretien</p>
+        <p className="text-gray-900 text-sm">Fiches races : caractère, santé, entretien</p>
         <p className="text-gray-700 text-[15px] leading-relaxed mt-3">{intro.lead}</p>
       </div>
 
@@ -119,7 +119,7 @@ export default async function AnimalRacesPage({ params, searchParams }: Props) {
         <div className="bg-gray-50 border border-gray-200 rounded-2xl p-12 text-center fade-up">
           <p className="text-4xl mb-3">{ANIMAL_EMOJI[animalType]}</p>
           <p className="text-gray-600 font-medium">Fiches en cours de génération</p>
-          <p className="text-gray-400 text-sm mt-1">Revenez bientôt !</p>
+          <p className="text-gray-900 text-sm mt-1">Revenez bientôt !</p>
         </div>
       ) : (
         <BreedsList

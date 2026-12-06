@@ -166,11 +166,11 @@ export default function LayoutShell({ children, pendingCount = 0, grilleVisible 
         <footer data-common-footer className="mt-16 border-t border-gray-100 bg-white">
           {/* Boutique : mention des liens affiliés sur une ligne en haut du pied de page (04/12/2026), au lieu d'une bande fixe */}
           {isBoutique && (
-            <p className="max-w-screen-2xl mx-auto px-6 pt-4 -mb-4 text-xs text-gray-500 text-center">
+            <p className="max-w-screen-2xl mx-auto px-6 pt-4 -mb-4 text-xs text-gray-900 text-center">
               Les liens présents sur cette page sont des liens affiliés. Mes Poilus peut percevoir une commission si vous effectuez un achat, sans surcoût pour vous.
             </p>
           )}
-          <div className="max-w-screen-2xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-500">
+          <div className="max-w-screen-2xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-900">
             <p>&copy; {new Date().getFullYear()} Mes Poilus, média animalier francophone, Belgique</p>
             <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2">
               <Link href="/a-propos" className="hover:text-orange-600 transition-colors">À propos</Link>

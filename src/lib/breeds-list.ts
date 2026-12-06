@@ -25,6 +25,33 @@ export interface BreedContent {
     seniors: boolean;
   };
   niveau_activite: 'faible' | 'modéré' | 'élevé' | 'très élevé';
+
+  // --- Fiche complète (v2), rédigée et relue à la main. Tous les champs sont optionnels : les
+  // fiches générées (v1) continuent de s'afficher comme avant. `fiche_complete: true` rend la
+  // fiche indexable par Google (voir lib/breed-indexing.ts). Ne passer à true qu'après relecture.
+  fiche_complete?: boolean;
+  /** Trace de l'auteur de la rédaction v2 (ex. 'claude-code-2026-12-06'). */
+  redaction?: string;
+  /** Date ISO (AAAA-MM-JJ) de la dernière relecture, affichée sur la fiche. */
+  mis_a_jour?: string;
+  /** Hauteur au garrot en cm (standard officiel), ex. { male: '47 à 51 cm', femelle: '44 à 47 cm' }. */
+  taille_cm?: { male?: string; femelle?: string };
+  poids_detail?: { male?: string; femelle?: string };
+  /** Taille en lignes libres quand elle varie (ex. Caniche : une ligne par variété). Utilisé si taille_cm est absent. */
+  taille_texte?: string[];
+  /** Pour qui : points concrets, assumés. */
+  pour_qui?: string[];
+  /** Pas pour qui : limites réelles de la race. */
+  pas_pour_qui?: string[];
+  /** Points de santé précis (maladies réellement documentées pour la race). */
+  sante_points?: string[];
+  /** Démarches légales et clubs de race, par pays. Uniquement des faits vérifiés avec source. */
+  reglementation?: {
+    intro?: string;
+    pays?: { nom: string; points: string[]; club?: { nom: string; url?: string } }[];
+  };
+  /** Sources citées en bas de fiche. */
+  sources?: { label: string; url: string }[];
 }
 
 export interface Breed {
@@ -174,7 +201,6 @@ export const BREEDS_SEED: BreedSeed[] = [
   { name: 'Canari Domestique',           slug: 'canari-domestique',           animal: 'oiseau' },
   { name: 'Diamant Mandarin',            slug: 'diamant-mandarin',            animal: 'oiseau' },
   { name: 'Inséparable Masqué',          slug: 'inseparable-masque',          animal: 'oiseau' },
-  { name: 'Cacatoès Rosalbin',           slug: 'cacatoes-rosalbin',           animal: 'oiseau' },
   { name: 'Conure Soleil',               slug: 'conure-soleil',               animal: 'oiseau' },
   { name: 'Perroquet du Sénégal',        slug: 'perroquet-du-senegal',        animal: 'oiseau' },
   { name: 'Perruche Alexandrine',        slug: 'perruche-alexandrine',        animal: 'oiseau' },
@@ -197,7 +223,6 @@ export const BREEDS_SEED: BreedSeed[] = [
   { name: 'Lapin Bélier',               slug: 'lapin-elier',                animal: 'rongeur' },
   { name: 'Lapin Hollandais',            slug: 'lapin-hollandais',            animal: 'rongeur' },
   { name: 'Furet',                       slug: 'furet',                       animal: 'rongeur' },
-  { name: 'Octodon',                     slug: 'octodon',                     animal: 'rongeur' },
 
   // ─── Reptiles (10) ────────────────────────────────────────────────────────────
   { name: 'Pogona (Dragon Barbu)',        slug: 'pogona',                      animal: 'reptile' },
@@ -319,9 +344,6 @@ export const BREEDS_SEED: BreedSeed[] = [
   { name: 'Varan de Savane',             slug: 'varan-de-savane',             animal: 'reptile' },
   { name: 'Agame Barbu Nain',            slug: 'agame-barbu-nain',            animal: 'reptile' },
   { name: 'Couleuvre à Collier',         slug: 'couleuvre-a-collier',         animal: 'reptile' },
-  { name: 'Gecko Vautour',               slug: 'gecko-vautour',               animal: 'reptile' },
-  { name: 'Scinque des Prairies',        slug: 'scinque-des-prairies',        animal: 'reptile' },
-  { name: 'Python Brun',                 slug: 'python-brun',                 animal: 'reptile' },
 
   // ─── Rotation biweekly — Cycle 3 : Rongeurs ───────────────────────────────────
   { name: 'Lapin Hotot',                 slug: 'lapin-hotot',                 animal: 'rongeur' },
@@ -333,7 +355,6 @@ export const BREEDS_SEED: BreedSeed[] = [
   { name: 'Cochon d\'Inde Angora',       slug: 'cochon-d-inde-angora',        animal: 'rongeur' },
   { name: 'Hamster de Chine',            slug: 'hamster-de-chine',            animal: 'rongeur' },
   { name: 'Lapin Polish',                slug: 'lapin-polish',                animal: 'rongeur' },
-  { name: 'Gerbille Fauve',              slug: 'gerbille-fauve',              animal: 'rongeur' },
 
   // ─── Rotation biweekly — Cycle 4 : Chats ──────────────────────────────────────
   { name: 'Munchkin',                    slug: 'munchkin',                    animal: 'chat'    },
@@ -353,7 +374,6 @@ export const BREEDS_SEED: BreedSeed[] = [
   { name: 'Vizsla',                      slug: 'vizsla',                      animal: 'chien'   },
   { name: 'Barbet',                      slug: 'barbet',                      animal: 'chien'   },
   { name: 'Bloodhound',                  slug: 'bloodhound',                  animal: 'chien'   },
-  { name: 'Corgi Gallois de Pembroke',   slug: 'corgi-gallois-de-pembroke',   animal: 'chien'   },
   { name: 'Flat-Coated Retriever',       slug: 'flat-coated-retriever',       animal: 'chien'   },
   { name: 'Berger Islandais',            slug: 'berger-islandais',            animal: 'chien'   },
   { name: 'Shar Pei',                    slug: 'shar-pei',                    animal: 'chien'   },
