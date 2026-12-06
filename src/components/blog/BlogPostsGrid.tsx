@@ -177,7 +177,7 @@ export default function BlogPostsGrid({ articles, activeCategory, search, label,
                 onClick={showMore}
                 className="inline-flex items-center justify-center px-6 py-3 rounded-xl bg-white border border-gray-300 text-gray-700 text-sm font-semibold hover:border-orange-400 hover:text-orange-600 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-orange-300 focus-visible:ring-offset-2"
               >
-                Voir plus ({remaining} article{remaining > 1 ? 's' : ''})
+                Voir {remaining} autre{remaining > 1 ? 's' : ''} article{remaining > 1 ? 's' : ''}
               </button>
             </div>
           )}
