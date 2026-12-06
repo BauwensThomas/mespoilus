@@ -854,7 +854,7 @@ export default function OutreachAdminPage() {
                   >Réutiliser</button>
                   <button
                     type="button"
-                    title="Telecharger le rapport JSON"
+                    title="Télécharger le rapport JSON"
                     onClick={() => {
                       const report = {
                         subject: c.subject,
@@ -875,7 +875,7 @@ export default function OutreachAdminPage() {
                   >JSON</button>
                   <button
                     type="button"
-                    title="Telecharger le visuel HTML"
+                    title="Télécharger le visuel HTML"
                     onClick={() => {
                       const blob = new Blob([c.html ?? ''], { type: 'text/html' });
                       const url = URL.createObjectURL(blob);

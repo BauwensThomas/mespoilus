@@ -30,7 +30,7 @@ async function getPost(id: string): Promise<AdoptionPost | null> {
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
   const post = await getPost(id);
-  if (!post) return { title: 'Annonce introuvable | Mes Poilus' };
+  if (!post) return { title: 'Annonce introuvable' };
 
   const animalLabel = ANIMAL_LABEL[post.animal_type] ?? 'Animal';
   const subject = post.breed ?? animalLabel;

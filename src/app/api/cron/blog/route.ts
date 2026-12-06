@@ -14,7 +14,7 @@ import { HONESTY_RULE, hasFalseClaim, removeFalseClaims } from '@/lib/article-ho
 import { isNoelSeason, noelTheme } from '@/lib/noel';
 import { subjectTooSimilar } from '@/lib/subject-similarity';
 import { VET_SOURCES_PROMPT, normalizeVetSourceLinks } from '@/lib/vet-sources';
-import { fixTutoiement } from '@/lib/vouvoiement';
+import { fixTutoiement, findTutoiement } from '@/lib/vouvoiement';
 import { sendEmail } from '@/lib/resend';
 
 export const runtime = 'nodejs';
@@ -837,6 +837,34 @@ CONSIGNES :
         }
       } catch (err) {
         console.warn('[Cron1] Contrôle vouvoiement échoué :', err instanceof Error ? err.message : err);
+      }
+    }
+
+    // Garde-fou titre, résumé, méta-description et slug (06/12/2026) : le contrôle ci-dessus ne lisait que le corps.
+    // Résumés tutoyés corrigés au vouvoiement ; slug avec une lettre triplée (ex. "onduleee") signalé par email.
+    if (articleSlug) {
+      try {
+        const { data: art } = await supabase.from('articles').select('title, excerpt, meta_description').eq('slug', articleSlug).maybeSingle();
+        const patch: Record<string, string> = {};
+        const problems: string[] = [];
+        for (const k of ['title', 'excerpt', 'meta_description'] as const) {
+          const v = art?.[k];
+          if (!v || !findTutoiement(v).length) continue;
+          const r = await fixTutoiement(v);
+          if (r && r.fixed > 0 && !r.remaining.length) patch[k] = r.content.trim();
+          else problems.push(`${k} tutoyé : ${v}`);
+        }
+        if (Object.keys(patch).length) await supabase.from('articles').update(patch).eq('slug', articleSlug);
+        if (/[a-z]{1}/.test(articleSlug) && articleSlug.split('').some((c, i, a) => i > 1 && c !== '-' && c === a[i - 1] && c === a[i - 2])) problems.push(`slug suspect (lettre triplée) : ${articleSlug}`);
+        if (problems.length) {
+          await sendEmail({
+            to: 'contact@mespoilus.com',
+            subject: '[Mes Poilus] Article à relire : titre, résumé ou adresse',
+            html: `<p>Article <a href="https://www.mespoilus.com/blog/${articleSlug}">${articleSlug}</a> :</p><ul>${problems.map(r => `<li>${r.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</li>`).join('')}</ul>`,
+          });
+        }
+      } catch (err) {
+        console.warn('[Cron1] Contrôle métadonnées échoué :', err instanceof Error ? err.message : err);
       }
     }
 

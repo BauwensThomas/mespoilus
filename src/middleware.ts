@@ -168,7 +168,7 @@ export async function middleware(request: NextRequest, event: NextFetchEvent) {
     }
     if (!checkRateLimit(ip)) {
       return NextResponse.json(
-        { error: 'Trop de requetes. Reessayez dans 60 secondes.' },
+        { error: 'Trop de requêtes. Réessayez dans 60 secondes.' },
         { status: 429, headers: { 'Retry-After': '60' } }
       );
     }

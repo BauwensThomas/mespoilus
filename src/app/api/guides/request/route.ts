@@ -94,7 +94,7 @@ export async function POST(req: NextRequest) {
         <p>Bonjour,</p>
         <p>Merci pour votre interet ! Voici votre lien pour telecharger <strong>${guide.title}</strong> :</p>
         <p style="text-align:center;margin:24px 0">
-          <a href="${downloadUrl}" style="display:inline-block;background:#ea580c;color:#fff;padding:14px 28px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:15px">Telecharger mon guide PDF</a>
+          <a href="${downloadUrl}" style="display:inline-block;background:#ea580c;color:#fff;padding:14px 28px;border-radius:10px;text-decoration:none;font-weight:bold;font-size:15px">Télécharger mon guide PDF</a>
         </p>
         <p style="color:#6b7280;font-size:13px">Ce lien est valable 24 heures.</p>
       `),

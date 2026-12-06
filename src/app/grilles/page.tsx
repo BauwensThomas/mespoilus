@@ -7,7 +7,7 @@ import { computeGrilleResults } from '@/lib/grille-finish';
 import { Trophy, ArrowRight } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Grilles passées - Grille Mystère | Mes Poilus',
+  title: 'Grilles passées - Grille Mystère',
   description: 'Découvrez les grilles mystères terminées de Mes Poilus : les animaux révélés, les gagnants et les sommes reversées aux refuges.',
   robots: { index: true, follow: true },
   alternates: { canonical: '/grilles' },
