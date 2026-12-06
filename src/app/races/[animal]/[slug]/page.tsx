@@ -442,7 +442,7 @@ Ce qu'il faudrait écrire (avec une source si possible) :
           <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-3 fade-up">
             <h2 className="text-lg font-bold text-gray-900">Ils attendent un foyer</h2>
             <p className="text-sm text-gray-900">Aucun {animalType} à l&apos;adoption pour le moment.</p>
-            <p className="text-sm text-gray-600">Vous êtes un refuge ou un particulier ? Déposez une annonce gratuitement.</p>
+            <p className="text-sm text-gray-900">Vous êtes un refuge ou un particulier ? Déposez une annonce gratuitement.</p>
             <Link
               href="/adoption/deposer"
               className="inline-flex items-center justify-center rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700 transition-colors"
