@@ -389,7 +389,7 @@ export default async function BreedPage({ params }: Props) {
         ) : null}
 
         {/* Sources, mise à jour et signalement d'erreur */}
-        <div className="text-sm text-gray-900 space-y-1 fade-up">
+        <div className="bg-white border border-gray-200 rounded-2xl p-6 text-sm text-gray-900 space-y-1 fade-up">
           {c.mis_a_jour && <p>Rédaction : <Link href="/a-propos" className="underline hover:text-orange-600">équipe Mes Poilus</Link>. Fiche {c.fiche_complete ? 'relue et ' : ''}mise à jour le {new Date(c.mis_a_jour).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>}
           {c.sources?.length ? (
             <p style={{ marginTop: '1rem' }}>Sources : {c.sources.map((src, i) => (
