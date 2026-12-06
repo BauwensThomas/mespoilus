@@ -69,6 +69,8 @@
     },
     "@typescript-eslint/typescript-estree": {
       "minimatch": "^11.0.10"
-    }
+    },
+    "cross-spawn": "^7.1.2",
+    "terser": "^5.51.4"
   }
 }
