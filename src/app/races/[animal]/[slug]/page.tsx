@@ -95,14 +95,23 @@ export default async function BreedPage({ params }: Props) {
   let guide: ArticlePreview | null = null;
 
   try {
-    const [{ data: a }, { data: p }, { data: ar }, { data: g }] = await Promise.all([
-      supabase
+    // Annonces : d'abord la même race, puis les autres annonces de la même espèce (3 au maximum).
+    const loadAdoption = async () => {
+      const base = () => supabase
         .from('adoption_posts')
         .select('id, breed, age, gender, region, photo_urls, photo_focus')
         .eq('status', 'approved')
         .eq('animal_type', animalType)
-        .order('created_at', { ascending: false })
-        .limit(3),
+        .order('created_at', { ascending: false });
+      const sameBreed = await base().ilike('breed', `%${breed.name.replace(/[%_,()]/g, ' ').trim()}%`).limit(3);
+      const first = sameBreed.data ?? [];
+      if (first.length >= 3) return { data: first };
+      const others = await base().limit(6);
+      const seen = new Set(first.map(x => x.id));
+      return { data: [...first, ...(others.data ?? []).filter(x => !seen.has(x.id))].slice(0, 3) };
+    };
+    const [{ data: a }, { data: p }, { data: ar }, { data: g }] = await Promise.all([
+      loadAdoption(),
       supabase
         .from('catalog_best_offer')
         .select('catalog_id, name, image_url, price, currency, merchant_name, affiliate_url')
@@ -429,6 +438,19 @@ Ce qu'il faudrait écrire (avec une source si possible) :
         <AdBanner slot="1266534148" variant="in-article" className="my-2 fade-up" />
 
         {/* Annonces d'adoption avec animation */}
+        {adoptionPosts.length === 0 && (
+          <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-3 fade-up">
+            <h2 className="text-lg font-bold text-gray-900">Ils attendent un foyer</h2>
+            <p className="text-sm text-gray-900">Aucun {animalType} à l&apos;adoption pour le moment.</p>
+            <p className="text-sm text-gray-600">Vous êtes un refuge ou un particulier ? Déposez une annonce gratuitement.</p>
+            <Link
+              href="/adoption/deposer"
+              className="inline-flex items-center justify-center rounded-xl bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-orange-700 transition-colors"
+            >
+              Déposer une annonce
+            </Link>
+          </div>
+        )}
         {adoptionPosts.length > 0 && (
           <div className="space-y-3 fade-up">
             <div>
