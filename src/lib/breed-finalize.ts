@@ -67,6 +67,10 @@ export const SOURCES_CHAT_LEGAL: NonNullable<BreedContent['sources']> = [
   { label: 'I-CAD', url: 'https://www.i-cad.fr' },
 ];
 
+/** Savannah et autres hybrides de chat sauvage : point France verifie dans l'arrete du 8 octobre 2018 (AIDA). */
+export const POINT_HYBRIDE_FRANCE = "Selon l'arrêté du 8 octobre 2018, un hybride dont l'ascendance compte, dans les quatre générations précédentes, au moins un spécimen d'une espèce non domestique (comme le serval) est considéré comme non domestique, et c'est le régime de détention du parent non domestique qui s'applique. Les premières générations d'un Savannah peuvent donc être soumises à autorisation : renseignez-vous auprès de la DDPP de votre département avant toute adoption.";
+export const SOURCE_HYBRIDE_FRANCE = { label: "AIDA : arrêté du 8 octobre 2018 (détention d'animaux d'espèces non domestiques, règle des hybrides)", url: 'https://aida.ineris.fr/node/28660' };
+
 export const REGLEMENTATION_PERROQUET: NonNullable<BreedContent['reglementation']> = {
   intro: "Presque tous les perroquets (perroquets, perruches, aras, cacatoès) sont protégés par la convention CITES, et les règles dépendent de l'espèce et du pays. Vérifiez d'abord le statut de votre espèce (annexe A ou B du règlement européen) avant toute adoption. Voici ce que nous avons vérifié ; ailleurs, renseignez-vous auprès des autorités de votre pays.",
   pays: [
@@ -250,11 +254,15 @@ export function finalizeBreedContent(raw: Record<string, unknown>, animal: Anima
     };
     content.sources = [...ownSources, ...SOURCES_CHIEN_LEGAL];
   } else if (animal === 'chat') {
+    const hybride = raw.hybride_non_domestique === true;
     content.reglementation = {
       ...REGLEMENTATION_CHAT,
-      pays: REGLEMENTATION_CHAT.pays?.map(p => (clubs?.[p.nom] ? { ...p, club: clubs[p.nom] } : p)),
+      pays: REGLEMENTATION_CHAT.pays?.map(p => {
+        const withClub = clubs?.[p.nom] ? { ...p, club: clubs[p.nom] } : p;
+        return hybride && p.nom === 'France' ? { ...withClub, points: [...(withClub.points ?? []), POINT_HYBRIDE_FRANCE] } : withClub;
+      }),
     };
-    content.sources = [...ownSources, ...SOURCES_CHAT_LEGAL];
+    content.sources = [...ownSources, ...SOURCES_CHAT_LEGAL, ...(hybride ? [SOURCE_HYBRIDE_FRANCE] : [])];
   } else if (animal === 'oiseau' && opts.trusted && raw.cites_perroquet === true) {
     content.reglementation = REGLEMENTATION_PERROQUET;
     content.sources = [...ownSources, ...SOURCES_PERROQUET_LEGAL];
@@ -273,7 +281,7 @@ export function finalizeBreedContent(raw: Record<string, unknown>, animal: Anima
     content.sources = ownSources;
   }
   delete content.reptile_cas;
-  delete content.cites_perroquet; delete content.liste_wallonie; delete content.liste_france;
+  delete content.cites_perroquet; delete content.hybride_non_domestique; delete content.liste_wallonie; delete content.liste_france;
 
   content.fiche_complete = false;
   content.mis_a_jour = new Date().toISOString().slice(0, 10);
