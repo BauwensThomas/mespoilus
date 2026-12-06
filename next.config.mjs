@@ -54,6 +54,10 @@ const nextConfig = {
       { source: '/blog/meilleure-cage-perruche-ondulee-2026', destination: '/blog/meilleure-cage-perruche-ondulee', permanent: true },
       { source: '/blog/meilleur-substrat-gecko-leopard-2026', destination: '/blog/meilleur-substrat-gecko-leopard', permanent: true },
       { source: '/blog/bien-etre-animal-2026-checklist-complete', destination: '/blog/bien-etre-animal-checklist-complete', permanent: true },
+      // Fusions d'articles (06/12/2026, audit lot B)
+      { source: '/blog/meilleur-terrarium-gecko-leopard-2026', destination: '/blog/terrarium-gecko-leopard-guide-complet', permanent: true },
+      { source: '/blog/gecko-leopard-setup-terrarium-temperature-humidite', destination: '/blog/terrarium-gecko-leopard-guide-complet', permanent: true },
+      { source: '/blog/chat-siamois-perd-ses-poils-causes-solutions', destination: '/blog/chat-perd-poils-causes-solutions-alimentation', permanent: true },
       // Les 5 articles archivés sont déjà redirigés en 301 par src/middleware.ts (ARTICLE_REDIRECTS)
       { source: '/races/chiens/bulldog-francais', destination: '/races/chiens/bouledogue-francais', permanent: true },
       // Adresses de fiches races corrigées (06/12/2026) : faute de frappe et nom exact de l'espèce
