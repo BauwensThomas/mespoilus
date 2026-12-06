@@ -133,7 +133,7 @@ export const BREEDS_SEED: BreedSeed[] = [
   { name: 'Labrador Retriever',          slug: 'labrador-retriever',          animal: 'chien' },
   { name: 'Berger Allemand',             slug: 'berger-allemand',             animal: 'chien' },
   { name: 'Golden Retriever',            slug: 'golden-retriever',            animal: 'chien' },
-  { name: 'Bouledogue Français',          slug: 'bulldog-francais',            animal: 'chien' },
+  { name: 'Bouledogue Français',          slug: 'bouledogue-francais',         animal: 'chien' },
   { name: 'Husky Sibérien',              slug: 'husky-siberien',              animal: 'chien' },
   { name: 'Beagle',                      slug: 'beagle',                      animal: 'chien' },
   { name: 'Caniche',                     slug: 'caniche',                     animal: 'chien' },
