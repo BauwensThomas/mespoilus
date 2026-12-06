@@ -18,7 +18,7 @@ import { getMetaOverride } from '@/lib/seo-overrides';
 
 export async function generateMetadata(): Promise<Metadata> {
   const base: Metadata = {
-    title: 'Boutique animaux - Mes Poilus',
+    title: 'Boutique animaux',
     description: 'Trouvez les meilleurs produits pour vos animaux de compagnie. Comparez les prix entre tous nos marchands partenaires.',
     robots: { index: true, follow: true },
     alternates: { canonical: '/boutique' },
@@ -36,7 +36,7 @@ export const revalidate = 3600;
 const VALID_PER_PAGE: PerPageValue[] = [20, 50, 100];
 const DEFAULT_PER_PAGE: PerPageValue = 20;
 
-const VALID_SORTS: CatalogSortValue[] = ['price_asc', 'price_desc', 'name_asc', 'name_desc'];
+const VALID_SORTS: CatalogSortValue[] = ['popular', 'price_asc', 'price_desc', 'name_asc', 'name_desc'];
 
 const MOBILE_CATEGORIES = [
   { id: 'all',      label: 'Tous',     icon: PawPrint },
@@ -88,10 +88,11 @@ async function getCatalogItems(params: {
     if (params.maxPrice) q = q.lte('price', params.maxPrice);
     if (params.favIds && params.favIds.length > 0) q = q.in('catalog_id', params.favIds);
 
-    if (params.sort === 'price_desc') q = q.order('price', { ascending: false });
+    if (params.sort === 'price_asc') q = q.order('price', { ascending: true }).order('catalog_id');
+    else if (params.sort === 'price_desc') q = q.order('price', { ascending: false });
     else if (params.sort === 'name_asc') q = q.order('name', { ascending: true });
     else if (params.sort === 'name_desc') q = q.order('name', { ascending: false });
-    else q = q.order('price', { ascending: true });
+    else q = q.order('rating_count', { ascending: false, nullsFirst: false }).order('rating', { ascending: false, nullsFirst: false }).order('catalog_id');
 
     q = q.range(offset, offset + PAGE_SIZE - 1);
 
@@ -232,7 +233,7 @@ export default async function BoutiqueV2Page({ searchParams }: Props) {
   const productType     = sp.product_type;
   const search          = sp.search?.trim();
   const sort            = (VALID_SORTS.includes(sp.sort as CatalogSortValue)
-    ? sp.sort : 'price_asc') as CatalogSortValue;
+    ? sp.sort : 'popular') as CatalogSortValue;
   const page            = Math.max(1, parseInt(sp.page ?? '1', 10) || 1);
   const view            = sp.view === 'list' ? 'list' as const : 'grid' as const;
   const minPrice        = sp.min_price ? parseFloat(sp.min_price) : undefined;
@@ -260,7 +261,7 @@ export default async function BoutiqueV2Page({ searchParams }: Props) {
   if (category) baseParams.set('category', category);
   if (productType) baseParams.set('product_type', productType);
   if (search) baseParams.set('search', search);
-  if (sort !== 'price_asc') baseParams.set('sort', sort);
+  if (sort !== 'popular') baseParams.set('sort', sort);
   if (view === 'list') baseParams.set('view', 'list');
   if (minPrice) baseParams.set('min_price', String(minPrice));
   if (maxPrice) baseParams.set('max_price', String(maxPrice));
@@ -428,12 +429,12 @@ export default async function BoutiqueV2Page({ searchParams }: Props) {
                       <Link href={buildPageUrl(baseParams, page - 1)}
                         className="flex items-center gap-1 px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 hover:border-orange-500 hover:text-orange-600 transition-colors text-sm font-medium">
                         <ChevronLeft size={15} />
-                        <span className="hidden sm:inline">Precedent</span>
+                        <span className="hidden sm:inline">Précédent</span>
                       </Link>
                     ) : (
                       <span className="flex items-center gap-1 px-3 py-2 rounded-lg border border-gray-100 text-gray-300 text-sm font-medium cursor-not-allowed">
                         <ChevronLeft size={15} />
-                        <span className="hidden sm:inline">Precedent</span>
+                        <span className="hidden sm:inline">Précédent</span>
                       </span>
                     )}
 

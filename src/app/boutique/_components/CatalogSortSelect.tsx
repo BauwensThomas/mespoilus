@@ -5,6 +5,7 @@ import { useTransition } from 'react';
 import { ArrowUpDown } from 'lucide-react';
 
 const SORT_OPTIONS = [
+  { value: 'popular',    label: 'Les plus populaires' },
   { value: 'price_asc',  label: 'Prix croissant' },
   { value: 'price_desc', label: 'Prix decroissant' },
   { value: 'name_asc',   label: 'Nom A-Z' },
@@ -20,7 +21,7 @@ export default function CatalogSortSelect({ defaultValue }: { defaultValue: Cata
 
   function handleChange(e: React.ChangeEvent<HTMLSelectElement>) {
     const p = new URLSearchParams(searchParams.toString());
-    if (e.target.value === 'price_asc') p.delete('sort');
+    if (e.target.value === 'popular') p.delete('sort');
     else p.set('sort', e.target.value);
     p.delete('page');
     start(() => router.push(`/boutique?${p.toString()}`, { scroll: false }));

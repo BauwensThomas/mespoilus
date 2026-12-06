@@ -8,7 +8,7 @@ import { formatReviewDate } from '@/lib/formatReviewDate';
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: 'Avis clients - Mes Poilus',
+  title: 'Avis clients',
   description: 'Découvrez les avis de nos visiteurs et laissez le vôtre sur Mes Poilus.',
   alternates: { canonical: '/avis' },
 };

@@ -116,7 +116,11 @@ export default async function BreedPage({ params }: Props) {
         .from('catalog_best_offer')
         .select('catalog_id, name, image_url, price, currency, merchant_name, affiliate_url')
         .or(`category.eq.${category},categories.cs.{${category}}`)
-        .order('price', { ascending: true })
+        // Produits les mieux notés (et pas les moins chers : on affichait des articles à 0,29 €), prix d'au moins 5 €
+        .gte('price', 5)
+        .not('image_url', 'is', null)
+        .order('rating_count', { ascending: false, nullsFirst: false })
+        .order('rating', { ascending: false, nullsFirst: false })
         .limit(4),
       supabase
         .from('articles')

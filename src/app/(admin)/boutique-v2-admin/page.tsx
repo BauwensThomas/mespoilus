@@ -786,11 +786,11 @@ export default async function BoutiqueV2AdminPage({ searchParams }: Props) {
                 href={`/boutique-v2-admin?${new URLSearchParams({ ...baseParams, page: String(page - 1) })}`}
                 className="flex items-center gap-1 px-3 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 hover:border-orange-500 hover:text-orange-600 text-sm"
               >
-                <ChevronLeft size={15} /> Precedent
+                <ChevronLeft size={15} /> Précédent
               </Link>
             ) : (
               <span className="flex items-center gap-1 px-3 py-2 rounded-lg border border-gray-100 text-gray-300 text-sm cursor-not-allowed">
-                <ChevronLeft size={15} /> Precedent
+                <ChevronLeft size={15} /> Précédent
               </span>
             )}
             <span className="text-sm text-gray-500 px-3">Page {page} / {totalPages}</span>

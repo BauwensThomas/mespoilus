@@ -227,7 +227,7 @@ export default async function AdoptionPage({ searchParams }: Props) {
             Mes Poilus met en relation les particuliers qui souhaitent donner un animal avec ceux qui souhaitent en accueillir un. Le service est entièrement gratuit, sans inscription et sans commission. Les annonces sont vérifiées avant publication pour éviter les arnaques et les situations suspectes.
           </p>
           <p>
-            Pour <strong>déposer une annonce</strong>, rendez-vous sur la page de dépôt, remplissez le formulaire avec les informations sur l&apos;animal (espèce, race, âge, sexe, région) et ajoutez une ou plusieurs photos. Votre coordonnées restent privées : les personnes intéressées vous contactent via un formulaire sécurisé, et c&apos;est vous qui décidez de leur répondre ou non. Les annonces restent actives 60 jours et sont supprimées automatiquement passé ce délai.
+            Pour <strong>déposer une annonce</strong>, rendez-vous sur la page de dépôt, remplissez le formulaire avec les informations sur l&apos;animal (espèce, race, âge, sexe, région) et ajoutez une ou plusieurs photos. Vos coordonnées restent privées : les personnes intéressées vous contactent via un formulaire sécurisé, et c&apos;est vous qui décidez de leur répondre ou non. Les annonces restent actives 60 jours et sont supprimées automatiquement passé ce délai.
           </p>
           <p>
             Pour <strong>adopter un animal</strong>, parcourez les annonces disponibles, filtrez par espèce, région ou critères, et contactez le déposant via le bouton de contact. L&apos;adoption entre particuliers permet souvent de connaître l&apos;histoire de l&apos;animal et ses habitudes, ce qui facilite l&apos;intégration dans un nouveau foyer.

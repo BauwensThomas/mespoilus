@@ -22,7 +22,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const ogImage = g ? `${siteUrl}/api/grille/${g.id}/image?fmt=jpg` : `${siteUrl}/icon.svg`;
 
   return {
-    title: 'Grille Mystère - Mes Poilus',
+    title: 'Grille Mystère',
     description: DESCRIPTION,
     robots: { index: true, follow: true },
     alternates: { canonical: '/grille' },
