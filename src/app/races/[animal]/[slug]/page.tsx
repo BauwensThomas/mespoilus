@@ -142,7 +142,10 @@ export default async function BreedPage({ params }: Props) {
     // Un seul produit par marque : évite deux variantes du même article côte à côte (ex. deux colliers
     // antiparasitaires de la même gamme pour des poids opposés)
     const seenBrand = new Set<string>();
+    // Produits propres à une taille, un âge ou un type de poil écartés : la fiche concerne toute une race
+    const SPECIFIQUE = /(petits?|grands?|mini|toy|chiots?|puppy|junior|senior|kitten|chatons?)|poil long|démêl|dematting|[≤<>]s?d+s?kg/i;
     products = ((p ?? []) as (ProductPreview & { brand?: string | null })[]).filter(x => {
+      if (SPECIFIQUE.test(x.name)) return false;
       const k = (x.brand || x.name.split(' ')[0]).toLowerCase();
       if (seenBrand.has(k)) return false;
       seenBrand.add(k);
