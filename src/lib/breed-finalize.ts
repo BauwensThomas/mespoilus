@@ -69,6 +69,14 @@ export const SOURCES_CHAT_LEGAL: NonNullable<BreedContent['sources']> = [
 
 /** Savannah et autres hybrides de chat sauvage : point France verifie dans l'arrete du 8 octobre 2018 (AIDA). */
 export const POINT_HYBRIDE_FRANCE = "Selon l'arrêté du 8 octobre 2018, un hybride dont l'ascendance compte, dans les quatre générations précédentes, au moins un spécimen d'une espèce non domestique (comme le serval) est considéré comme non domestique, et c'est le régime de détention du parent non domestique qui s'applique. Les premières générations d'un Savannah peuvent donc être soumises à autorisation : renseignez-vous auprès de la DDPP de votre département avant toute adoption.";
+export const POINTS_HYBRIDE_BELGIQUE = [
+  "En Wallonie, selon la réponse de la ministre au Parlement de Wallonie (question écrite n° 378, 2023), les Savannah (comme les Bengal) ne figurent pas sur la liste des mammifères pouvant être détenus (arrêté du Gouvernement wallon du 18 juillet 2018, article 3), car ils ne sont pas considérés comme des chats domestiques : leur détention et leur élevage sont soumis à un agrément.",
+  "À Bruxelles, les chats issus d'un croisement avec une espèce féline sauvage (Savannah, Chausie, Safari) demandent un agrément obligatoire, à demander à Bruxelles Environnement avec une annexe propre aux chats hybrides. Le texte consulté ne distingue pas les générations F1 à F4 pour le Savannah : renseignez-vous auprès de votre Région avant toute adoption. Les règles flamandes n'ont pas été vérifiées.",
+];
+export const SOURCES_HYBRIDE_BELGIQUE = [
+  { label: 'Parlement de Wallonie : question écrite n° 378 (2022-2023) sur les chats hybrides', url: 'https://www.parlement-wallonie.be/pwpages?p=interp-questions-voir&type=28&iddoc=118866' },
+  { label: 'Bruxelles Environnement : quel animal puis-je détenir (chats hybrides)', url: 'https://environnement.brussels/thematiques/bien-etre-animal/acquisition-dun-animal/quel-animal-puis-je-detenir' },
+];
 export const SOURCE_HYBRIDE_FRANCE = { label: "AIDA : arrêté du 8 octobre 2018 (détention d'animaux d'espèces non domestiques, règle des hybrides)", url: 'https://aida.ineris.fr/node/28660' };
 
 export const REGLEMENTATION_PERROQUET: NonNullable<BreedContent['reglementation']> = {
@@ -201,7 +209,7 @@ export const SOURCES_HERMANN_LEGAL: NonNullable<BreedContent['sources']> = [
 ];
 
 // Une phrase qui parle de prix, de budget ou d'éleveurs est écartée (faits non vérifiables).
-const INTERDIT = /€|\bprix\b|\bcoûte|\bcoute|\bbudget\b|\btarif|éleveur|eleveur|élevage|elevage|pedigree|LOF\b/i;
+export const INTERDIT = /€|\bprix\b|\bcoûte|\bcoute|\bbudget\b|\btarif|éleveur|eleveur|élevage|elevage|pedigree|LOF\b/i;
 
 const asStrings = (v: unknown, max: number): string[] =>
   Array.isArray(v)
@@ -259,10 +267,13 @@ export function finalizeBreedContent(raw: Record<string, unknown>, animal: Anima
       ...REGLEMENTATION_CHAT,
       pays: REGLEMENTATION_CHAT.pays?.map(p => {
         const withClub = clubs?.[p.nom] ? { ...p, club: clubs[p.nom] } : p;
-        return hybride && p.nom === 'France' ? { ...withClub, points: [...(withClub.points ?? []), POINT_HYBRIDE_FRANCE] } : withClub;
+        if (!hybride) return withClub;
+        if (p.nom === 'France') return { ...withClub, points: [...(withClub.points ?? []), POINT_HYBRIDE_FRANCE] };
+        if (p.nom === 'Belgique') return { ...withClub, points: [...(withClub.points ?? []), ...POINTS_HYBRIDE_BELGIQUE] };
+        return withClub;
       }),
     };
-    content.sources = [...ownSources, ...SOURCES_CHAT_LEGAL, ...(hybride ? [SOURCE_HYBRIDE_FRANCE] : [])];
+    content.sources = [...ownSources, ...SOURCES_CHAT_LEGAL, ...(hybride ? [...SOURCES_HYBRIDE_BELGIQUE, SOURCE_HYBRIDE_FRANCE] : [])];
   } else if (animal === 'oiseau' && opts.trusted && raw.cites_perroquet === true) {
     content.reglementation = REGLEMENTATION_PERROQUET;
     content.sources = [...ownSources, ...SOURCES_PERROQUET_LEGAL];

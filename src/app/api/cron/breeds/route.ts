@@ -1,11 +1,13 @@
 import { NextResponse } from 'next/server';
 import Anthropic from '@anthropic-ai/sdk';
 import { MODELS, modelParams, textOf } from '@/lib/anthropic';
-import { breedPrompt } from '@/lib/cron-prompts';
+import { breedPromptGrounded } from '@/lib/breed-prompt';
+import { findWikipediaPage } from '@/lib/wikipedia';
+import { prepareAutoBreed } from '@/lib/breed-auto';
+import { sendEmail } from '@/lib/resend';
 import { createAdminClient } from '@/lib/supabase/server';
 import { BREEDS_SEED, ANIMAL_URL, type AnimalType } from '@/lib/breeds-list';
 import { pingIndexNowPaths } from '@/lib/indexnow';
-import { finalizeBreedContent } from '@/lib/breed-finalize';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
@@ -91,11 +93,7 @@ export async function GET(req: Request) {
     targetAnimal = candidates.find(hasRemaining) ?? candidates[0];
   }
 
-  // Selectionne les prochaines races de la categorie cible uniquement
-  const toGenerate = BREEDS_SEED
-    .filter(b => b.animal === targetAnimal && !existingSet.has(`${b.animal}:${b.slug}`))
-    .slice(0, batchSize);
-
+  const toGenerate = BREEDS_SEED.filter(b => b.animal === targetAnimal && !existingSet.has(`${b.animal}:${b.slug}`));
   if (toGenerate.length === 0) {
     await logActivity(supabase, 'error', Date.now() - globalStart,
       { generated: 0, errors: ['Liste BREEDS_SEED epuisee : ajouter des races dans src/lib/breeds-list.ts'], remaining: 0, targeted_animal: targetAnimal }, 0);
@@ -103,105 +101,100 @@ export async function GET(req: Request) {
   }
 
   let totalTokens = 0;
-  const generated: string[] = [];
+  const generated: string[] = [];       // fiches enregistrées
+  const complete: string[] = [];        // parmi elles : indexables (tous les contrôles réussis)
+  const toReview: { slug: string; reasons: string[] }[] = [];
   const errors: string[] = [];
+  const dry = url.searchParams.get('dry') === '1'; // essai : rien n'est écrit en base
+  const dryOut: Record<string, unknown>[] = [];
 
-  const queue = [...toGenerate];
-  const worker = async () => {
-    while (queue.length > 0) {
-      const breed = queue.shift();
-      if (!breed) return;
-
-      for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
+  // Une race sans page Wikipédia valable est écartée (jamais de fiche sans source), et on prend la suivante.
+  const pending = BREEDS_SEED.filter(b => b.animal === targetAnimal && !existingSet.has(`${b.animal}:${b.slug}`));
+  let cursor = 0;
+  const processBreed = async (breed: typeof pending[number]): Promise<boolean> => {
+    const wiki = await findWikipediaPage(breed.name, breed.animal);
+    if (!wiki) { errors.push(`${breed.name}: aucune page Wikipédia trouvée, race ignorée`); return false; }
+    for (let attempt = 1; attempt <= MAX_ATTEMPTS; attempt++) {
       try {
-      const response = await client.messages.create({
-        ...modelParams(MODELS.sonnet, 6144),
-        messages: [{
-          role: 'user',
-          content: breedPrompt(breed.name, ANIMAL_LABEL_FR[breed.animal]),
-        }],
-      });
+        const response = await client.messages.create({
+          ...modelParams(MODELS.sonnet, 6144),
+          messages: [{ role: 'user', content: breedPromptGrounded(breed.name, ANIMAL_LABEL_FR[breed.animal], wiki.title, wiki.extract, breed.animal === 'chien') }],
+        });
+        totalTokens += response.usage.input_tokens + response.usage.output_tokens;
+        if (response.stop_reason === 'max_tokens') throw new Error('Reponse tronquee (max_tokens atteint)');
 
-      totalTokens += response.usage.input_tokens + response.usage.output_tokens;
+        const raw = textOf(response).trim();
+        const jsonMatch = raw.match(/\{[\s\S]*\}/);
+        if (!jsonMatch) throw new Error('JSON introuvable dans la reponse');
+        const jsonStr = jsonMatch[0].replace(/,\s*([}\]])/g, '$1');
+        const parsed: Record<string, unknown> = JSON.parse(jsonStr);
 
-      if (response.stop_reason === 'max_tokens') {
-        throw new Error('Reponse tronquee (max_tokens atteint)');
-      }
-
-      const raw = textOf(response).trim();
-      const jsonMatch = raw.match(/\{[\s\S]*\}/);
-      if (!jsonMatch) throw new Error('JSON introuvable dans la reponse');
-
-      let jsonStr = jsonMatch[0];
-      jsonStr = jsonStr
-        .replace(/,\s*([}\]])/g, '$1')
-        .replace(/:\s*'([^']*?)'/g, ': "$1"');
-
-      let content: Record<string, unknown>;
-      try {
-        content = JSON.parse(jsonStr);
-      } catch (parseErr1) {
-        console.error(`[Cron Races] Premiere tentative JSON.parse echouee pour ${breed.name}:`, parseErr1);
-        let fixed = jsonStr.trimEnd();
-        if (!fixed.endsWith('}')) {
-          const lastComplete = fixed.lastIndexOf(',"niveau_activite"');
-          if (lastComplete > 0) fixed = fixed.slice(0, lastComplete);
-          const opens = (fixed.match(/\{/g) ?? []).length - (fixed.match(/\}/g) ?? []).length;
-          fixed += '}'.repeat(Math.max(0, opens));
-        }
-        try {
-          content = JSON.parse(fixed);
-          console.log(`[Cron Races] JSON repare avec succes pour ${breed.name}`);
-        } catch (parseErr2) {
-          throw new Error(`JSON invalide pour ${breed.name}: ${(parseErr2 as Error).message}`);
-        }
-      }
-
-      const { error } = await supabase.from('breeds').upsert({
-        animal: breed.animal,
-        name: breed.name,
-        slug: breed.slug,
-        content: finalizeBreedContent(content, breed.animal),
-        status: 'published',
-        generated_at: new Date().toISOString(),
-      }, { onConflict: 'animal,slug' });
-
-      if (error) throw error;
-
-      generated.push(`${breed.animal}/${breed.slug}`);
-      console.log(`[Cron Races] OK ${breed.name}`);
-      break;
+        const result = prepareAutoBreed(parsed, breed.animal, breed.name, wiki);
+        if (dry) { dryOut.push({ slug: breed.slug, complete: result.complete, reasons: result.reasons, content: result.content }); return true; }
+        const { error } = await supabase.from('breeds').upsert({
+          animal: breed.animal, name: breed.name, slug: breed.slug,
+          content: result.content, status: 'published', generated_at: new Date().toISOString(),
+        }, { onConflict: 'animal,slug' });
+        if (error) throw error;
+        generated.push(`${breed.animal}/${breed.slug}`);
+        if (result.complete) complete.push(`${breed.animal}/${breed.slug}`);
+        else toReview.push({ slug: `${breed.animal}/${breed.slug}`, reasons: result.reasons });
+        console.log(`[Cron Races] OK ${breed.name} (${result.complete ? 'complete' : 'a valider'})`);
+        return true;
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
         console.error(`[Cron Races] ERREUR ${breed.name} (tentative ${attempt}/${MAX_ATTEMPTS}):`, msg);
         if (attempt === MAX_ATTEMPTS) errors.push(`${breed.name}: ${msg}`);
       }
-      }
     }
+    return false;
   };
 
-  const workerCount = Math.min(3, toGenerate.length);
-  await Promise.all(Array.from({ length: workerCount }, () => worker()));
+  let done = 0;
+  const worker = async () => {
+    while (done < batchSize && cursor < pending.length) {
+      const breed = pending[cursor++];
+      if (await processBreed(breed)) done++;
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(3, batchSize) }, () => worker()));
+  const generatedCount = dry ? dryOut.length : generated.length;
+  if (dry) return NextResponse.json({ dry: true, targeted_animal: targetAnimal, results: dryOut, errors, tokens_used: totalTokens });
 
   const duration = Date.now() - globalStart;
   const remaining = BREEDS_SEED.filter(b => b.animal === targetAnimal).length
     - BREEDS_SEED.filter(b => b.animal === targetAnimal && existingSet.has(`${b.animal}:${b.slug}`)).length
-    - generated.length;
+    - generatedCount;
 
   await logActivity(
     supabase,
     errors.length === 0 ? 'success' : 'error',
     duration,
-    { generated: generated.length, errors, remaining, targeted_animal: targetAnimal },
+    { generated: generated.length, complete: complete.length, a_valider: toReview, errors, remaining, targeted_animal: targetAnimal },
     totalTokens
   );
 
   // Nouvelles fiches signalées à Bing & co (indexables pour Bing même sans guide : noindex réservé à Google)
-  if (generated.length) {
-    await pingIndexNowPaths(generated.map(g => {
+  if (complete.length) {
+    await pingIndexNowPaths(complete.map(g => {
       const [animal, slug] = g.split('/');
       return `/races/${ANIMAL_URL[animal as AnimalType]}/${slug}`;
     }));
+  }
+
+  // Compte rendu hebdomadaire : fiches publiées, fiches à valider (avec les raisons), races ignorées.
+  if (generated.length || errors.length) {
+    const li = (x: string) => `<li>${x.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]!))}</li>`;
+    try {
+      await sendEmail({
+        to: 'contact@mespoilus.com',
+        subject: `Fiches races du dimanche : ${complete.length} complètes, ${toReview.length} à valider`,
+        html: `<p>Catégorie : <strong>${targetAnimal}</strong>. Reste à générer : ${Math.max(0, remaining)}.</p>
+<p><strong>Complètes et indexables (${complete.length})</strong></p><ul>${complete.map(li).join('') || '<li>aucune</li>'}</ul>
+<p><strong>À valider (${toReview.length})</strong>, non indexées tant qu'elles ne sont pas validées :</p><ul>${toReview.map(r => li(`${r.slug} : ${r.reasons.join(' ; ')}`)).join('') || '<li>aucune</li>'}</ul>
+<p><strong>Erreurs ou races ignorées (${errors.length})</strong></p><ul>${errors.map(li).join('') || '<li>aucune</li>'}</ul>`,
+      });
+    } catch (e) { console.error('[Cron Races] e-mail', e); }
   }
 
   return NextResponse.json({
