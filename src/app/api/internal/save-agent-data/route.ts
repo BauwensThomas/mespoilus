@@ -58,12 +58,14 @@ async function saveEmma(content: string) {
   const hashtags = postContent.match(/#[\wÀ-ɏ]+/g) || [];
   // 1. Essayer de récupérer l'image de l'article promu (même URL Supabase que le blog)
   let imageUrl: string | null = null;
+  let articleTitle: string | undefined;
   const slugMatch = postContent.match(/mespoilus\.com\/blog\/([a-z0-9-]+)/);
   if (slugMatch) {
     try {
-      const { data } = await dbFetch('articles', 'GET', undefined, `slug=eq.${slugMatch[1]}&select=image_url`);
-      const rows = data as { image_url: string | null }[] | null;
+      const { data } = await dbFetch('articles', 'GET', undefined, `slug=eq.${slugMatch[1]}&select=image_url,title`);
+      const rows = data as { image_url: string | null; title: string | null }[] | null;
       imageUrl = rows?.[0]?.image_url ?? null;
+      articleTitle = rows?.[0]?.title ?? undefined;
     } catch { /* fallback */ }
   }
 
@@ -90,7 +92,7 @@ async function saveEmma(content: string) {
   }
 
   // Recadrage au ratio Instagram + URL statique Supabase (voir prepareSocialImage)
-  const socialImageUrl = imageUrl ? await prepareSocialImage(imageUrl) : null;
+  const socialImageUrl = imageUrl ? await prepareSocialImage(imageUrl, { headline: articleTitle ? { title: articleTitle } : undefined }) : null;
 
   // Un seul webhook → Make déclenche Facebook puis Instagram en séquence
   const makeUrl = process.env.MAKE_WEBHOOK_URL;

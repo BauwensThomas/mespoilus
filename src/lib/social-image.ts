@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import sharp from 'sharp';
 import { createAdminClient } from '@/lib/supabase/server';
+import { headlineOverlay, type Headline } from '@/lib/social-overlay';
 
 // Instagram refuse les photos hors du ratio 4:5 (0.8) - 1.91:1 (erreur 36003 "aspect ratio
 // not supported") ; les images d'articles (Pexels) et les photos d'annonces adoption (upload
@@ -32,15 +33,26 @@ export async function cropForInstagram(buf: Buffer): Promise<Buffer> {
  * jamais et Instagram répondait "Only photo or video can be accepted as media type" (9004).
  * Repli sur le proxy si le stockage échoue.
  */
-export async function prepareSocialImage(src: string): Promise<string> {
+export async function prepareSocialImage(src: string, opts: { headline?: Headline } = {}): Promise<string> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://www.mespoilus.com';
   const proxyUrl = `${baseUrl}/api/social-image?src=${encodeURIComponent(src)}`;
   try {
     const res = await fetch(src, { signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error(`fetch ${res.status}`);
-    const jpeg = await cropForInstagram(Buffer.from(await res.arrayBuffer()));
+    let jpeg = await cropForInstagram(Buffer.from(await res.arrayBuffer()));
 
-    const path = `social/ig-${createHash('sha1').update(src).digest('hex').slice(0, 16)}.jpg`;
+    // Titre de l'article écrit sur l'image (06/12/2026) : lisible quand la publication est partagée en story
+    if (opts.headline) {
+      try {
+        const meta = await sharp(jpeg).metadata();
+        const overlay = await headlineOverlay(meta.width ?? 1080, meta.height ?? 1080, opts.headline);
+        jpeg = await sharp(jpeg).composite([{ input: overlay }]).jpeg({ quality: 88 }).toBuffer();
+      } catch (e) {
+        console.error('[social-image] bandeau titre échoué, image sans texte:', e instanceof Error ? e.message : e);
+      }
+    }
+
+    const path = `social/ig-${createHash('sha1').update(src + JSON.stringify(opts.headline ?? '')).digest('hex').slice(0, 16)}.jpg`;
     const supabase = createAdminClient();
     const { error } = await supabase.storage
       .from('blog-images')

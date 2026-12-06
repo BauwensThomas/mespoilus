@@ -6,6 +6,8 @@ const nextConfig = {
   staticPageGenerationTimeout: 120,
   serverExternalPackages: ['@anthropic-ai/sdk'],
   experimental: { viewTransition: true },
+  // Police Nunito des bandeaux texte sur les images Facebook/Instagram (src/lib/social-overlay.tsx, 06/12/2026)
+  outputFileTracingIncludes: { '/api/**/*': ['./src/assets/fonts/**'] },
   images: {
     // Optimisation Vercel désactivée → 0 transformation (plan gratuit limité à 5000/mois).
     // Sûr car les images sont déjà compressées en amont : Pexels servi en 'large' (940px),

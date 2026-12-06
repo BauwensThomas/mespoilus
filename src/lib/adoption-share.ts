@@ -100,7 +100,8 @@ Consignes :
   const rawImage: string | undefined = post.photo_urls?.[0];
 
   const body: Record<string, string> = { content: cleanContent, hashtags: hashtags.join(' '), article_url: listingUrl };
-  if (rawImage) body.image_url = await prepareSocialImage(rawImage);
+  // Seulement "Adopte-moi !" sur l'image (choix de Thomas, 06/12/2026) : les détails restent dans la légende et sur le site
+  if (rawImage) body.image_url = await prepareSocialImage(rawImage, { headline: { title: 'Adopte-moi !' } });
   // Pas de champs pin_* ici : les annonces d'adoption ne vont PAS sur Pinterest (photos trop
   // personnelles, décision de Thomas du 04/12/2026). Le module Pinterest de Make est filtré sur /blog/.
 

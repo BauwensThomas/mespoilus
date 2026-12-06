@@ -111,8 +111,6 @@ export async function POST(req: NextRequest) {
           .trim(),
         hashtags: hashtags.join(' '),
       };
-      // Recadrage au ratio Instagram + URL statique Supabase (voir prepareSocialImage)
-      if (imageUrl) body.image_url = await prepareSocialImage(imageUrl);
       if (articleLink) body.article_url = articleLink;
       // Pinterest (04/12/2026) : vrai titre et résumé de l'article (vouvoiement, sans emoji), plus
       // adaptés à une épingle que le texte d'Emma (tutoiement et emoji, gardés pour Facebook/Instagram)
@@ -123,6 +121,8 @@ export async function POST(req: NextRequest) {
         const desc = row?.meta_description ?? row?.excerpt;
         if (desc) body.pin_description = desc.slice(0, 500);
       }
+      // Recadrage au ratio Instagram + titre de l'article sur l'image + URL statique Supabase (voir prepareSocialImage)
+      if (imageUrl) body.image_url = await prepareSocialImage(imageUrl, { headline: body.pin_title ? { title: body.pin_title } : undefined });
 
       const res = await fetch(makeUrl, {
         method: 'POST',
