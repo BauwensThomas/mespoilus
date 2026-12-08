@@ -678,3 +678,16 @@ body:has([data-home]) footer[data-common-footer] {
   display: none;
 }
 
+/* Curseur avant/après dans un article (components/blog/AvantApres.tsx, 08/12/2026) */
+.article-content .avant-apres { margin: 2rem 0; }
+.article-content .avant-apres figcaption { margin-top: 0.5rem; text-align: center; font-size: 0.75rem; color: #6b7280; }
+.article-content .aa-pret { --pos: 50%; position: relative; max-width: 27rem; margin: 0 auto; aspect-ratio: 3 / 4; overflow: hidden; border-radius: 0.75rem; }
+.article-content .aa-pret img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; margin: 0; border-radius: 0; }
+.article-content .aa-pret img:nth-of-type(2) { clip-path: inset(0 0 0 var(--pos)); }
+.aa-range { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: ew-resize; z-index: 3; }
+.aa-barre { position: absolute; top: 0; bottom: 0; left: var(--pos); width: 3px; transform: translateX(-50%); background: #fff; pointer-events: none; z-index: 2; }
+.aa-barre::after { content: '‹ ›'; position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 2.5rem; height: 2.5rem; border-radius: 9999px; background: #fff; color: #ea580c; font-weight: 700; display: flex; align-items: center; justify-content: center; white-space: nowrap; box-shadow: 0 2px 8px rgb(0 0 0 / 0.3); }
+.aa-range:focus-visible ~ .aa-barre::after { outline: 3px solid #ea580c; outline-offset: 2px; }
+.aa-etiquette { position: absolute; bottom: 0.5rem; padding: 0.1rem 0.5rem; border-radius: 9999px; background: rgb(0 0 0 / 0.55); color: #fff; font-size: 0.7rem; pointer-events: none; z-index: 1; }
+.aa-gauche { left: 0.5rem; }
+.aa-droite { right: 0.5rem; }

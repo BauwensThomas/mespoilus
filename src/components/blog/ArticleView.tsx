@@ -1,4 +1,5 @@
 import { createAdminClient } from '@/lib/supabase/server';
+import AvantApres from '@/components/blog/AvantApres';
 import ArticleAdminBar from '@/components/blog/ArticleAdminBar';
 import { Article } from '@/types';
 import { format } from 'date-fns';
@@ -351,6 +352,7 @@ export default async function ArticleView({ article, preview = false }: { articl
             style={{ color: '#1f2937' }}
             dangerouslySetInnerHTML={{ __html: htmlContent }}
           />
+          <AvantApres />
 
           {/* Boîte auteur : juste sous le texte, avant le partage et les suggestions (08/12/2026) */}
           {guestAuthor ? (
