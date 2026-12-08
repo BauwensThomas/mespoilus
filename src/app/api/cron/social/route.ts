@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { publicationEnPause } from '@/lib/cron-pause';
 import { executeAgentTask } from '@/lib/agents/runner';
 import { createAdminClient } from '@/lib/supabase/server';
 
@@ -23,6 +24,14 @@ export async function GET(req: Request) {
   const authHeader = req.headers.get('authorization');
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  if (publicationEnPause()) {
+    await createAdminClient().from('activity_logs').insert({
+      agent_id: 'thomas', agent_name: 'Thomas',
+      action: "[Cron social] pause prévue aujourd'hui, rien publié", details: {}, status: 'success',
+    });
+    return NextResponse.json({ skipped: true, reason: 'pause' });
   }
 
   const globalStart = Date.now();

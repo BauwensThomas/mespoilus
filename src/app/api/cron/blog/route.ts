@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { publicationEnPause } from '@/lib/cron-pause';
 import { revalidatePath } from 'next/cache';
 import { executeAgentTask } from '@/lib/agents/runner';
 import { createAdminClient } from '@/lib/supabase/server';
@@ -94,6 +95,14 @@ export async function GET(req: Request) {
   const authHeader = req.headers.get('authorization');
   if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  if (new URL(req.url).searchParams.get('auto') === 'true' && publicationEnPause()) {
+    await createAdminClient().from('activity_logs').insert({
+      agent_id: 'thomas', agent_name: 'Thomas',
+      action: "[Cron blog] pause prévue aujourd'hui, rien publié", details: {}, status: 'success',
+    });
+    return NextResponse.json({ skipped: true, reason: 'pause' });
   }
 
   const globalStart = Date.now();
