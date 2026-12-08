@@ -6,7 +6,7 @@ import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 
 // Pas de statistiques sur les pages d'administration (mêmes règles que AnalyticsPublic)
-const ADMIN_PATH = /^\/(?:dashboard|agents|orchestrate|login)(?:\/|$)|^\/[a-z-]+-admin(?:\/|$)/;
+const ADMIN_PATH = /^\/(?:dashboard|agents|orchestrate|login|blog\/apercu)(?:\/|$)|^\/[a-z-]+-admin(?:\/|$)/;
 
 const GA_ID = 'G-QE9XSS18YQ';
 const CONSENT_KEY = 'mespoilus_cookie_consent';
