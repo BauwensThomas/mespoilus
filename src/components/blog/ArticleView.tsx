@@ -352,6 +352,41 @@ export default async function ArticleView({ article, preview = false }: { articl
             dangerouslySetInnerHTML={{ __html: htmlContent }}
           />
 
+          {/* Boîte auteur : juste sous le texte, avant le partage et les suggestions (08/12/2026) */}
+          {guestAuthor ? (
+          <div className="mt-10 bg-orange-50 border border-orange-200 rounded-2xl p-5 flex flex-col items-center text-center gap-4 sm:flex-row sm:items-start sm:text-left fade-up">
+            <div className="w-20 h-20 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center text-3xl font-bold flex-shrink-0" aria-hidden="true">
+              {guestAuthor.charAt(0).toUpperCase()}
+            </div>
+            <div className="min-w-0">
+              <p className="text-[11px] font-semibold uppercase tracking-wide text-orange-700">Article invité</p>
+              <p className="font-semibold text-gray-900">{guestAuthor}</p>
+              {article.guest_author_bio && (
+                <p className="text-sm text-gray-600 leading-relaxed mt-1">{bioAvecLiens(article.guest_author_bio)}</p>
+              )}
+              <p className="text-xs text-gray-500 leading-relaxed mt-2">
+                Cet article a été rédigé par un auteur invité et relu par Mes Poilus. Il ne remplace pas l&apos;avis d&apos;un vétérinaire.
+              </p>
+            </div>
+          </div>
+          ) : (
+          <div className="mt-10 bg-orange-50 border border-orange-200 rounded-2xl p-5 flex flex-col items-center text-center gap-4 sm:flex-row sm:items-start sm:text-left fade-up">
+            <div className="w-32 h-32 rounded-full overflow-hidden flex-shrink-0">
+              <Image src="/images/team/marie-illustration.webp" alt="Illustration de Marie, l'assistante de rédaction IA de Mes Poilus" width={128} height={128} className="object-cover w-full h-full" />
+            </div>
+            <div className="min-w-0">
+              <p className="font-semibold text-gray-900">Marie</p>
+              <p className="text-xs text-orange-600 mb-2">Assistante de rédaction (intelligence artificielle)</p>
+              <p className="text-sm text-gray-600 leading-relaxed">
+                Cet article a été rédigé avec l&apos;aide de Marie, l&apos;intelligence artificielle de Mes Poilus, à partir de recommandations vétérinaires reconnues et sous la supervision de Thomas, fondateur du site. Il ne remplace pas l&apos;avis d&apos;un vétérinaire. Une erreur ? Écrivez-nous, nous corrigeons rapidement.
+              </p>
+              <Link href="/a-propos" className="text-xs text-orange-600 hover:underline mt-1.5 inline-block">
+                En savoir plus →
+              </Link>
+            </div>
+          </div>
+          )}
+
           {!preview && <ShareButtons url={articleUrl} title={article.title} image={heroImage}
             label="Cet article peut aider un proche ? Partagez-le" className="mt-10 pt-6 border-t border-gray-200" />}
 
@@ -461,41 +496,6 @@ export default async function ArticleView({ article, preview = false }: { articl
             </div>
             <span className="shrink-0 text-sm font-semibold text-orange-700 whitespace-nowrap">Voir les adoptions &rarr;</span>
           </Link>
-
-          {/* Boîte auteur */}
-          {guestAuthor ? (
-          <div className="mt-10 bg-orange-50 border border-orange-200 rounded-2xl p-5 flex flex-col items-center text-center gap-4 sm:flex-row sm:items-start sm:text-left fade-up">
-            <div className="w-20 h-20 rounded-full bg-orange-100 text-orange-700 flex items-center justify-center text-3xl font-bold flex-shrink-0" aria-hidden="true">
-              {guestAuthor.charAt(0).toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-orange-700">Article invité</p>
-              <p className="font-semibold text-gray-900">{guestAuthor}</p>
-              {article.guest_author_bio && (
-                <p className="text-sm text-gray-600 leading-relaxed mt-1">{bioAvecLiens(article.guest_author_bio)}</p>
-              )}
-              <p className="text-xs text-gray-500 leading-relaxed mt-2">
-                Cet article a été rédigé par un auteur invité et relu par Mes Poilus. Il ne remplace pas l&apos;avis d&apos;un vétérinaire.
-              </p>
-            </div>
-          </div>
-          ) : (
-          <div className="mt-10 bg-orange-50 border border-orange-200 rounded-2xl p-5 flex flex-col items-center text-center gap-4 sm:flex-row sm:items-start sm:text-left fade-up">
-            <div className="w-32 h-32 rounded-full overflow-hidden flex-shrink-0">
-              <Image src="/images/team/marie-illustration.webp" alt="Illustration de Marie, l'assistante de rédaction IA de Mes Poilus" width={128} height={128} className="object-cover w-full h-full" />
-            </div>
-            <div className="min-w-0">
-              <p className="font-semibold text-gray-900">Marie</p>
-              <p className="text-xs text-orange-600 mb-2">Assistante de rédaction (intelligence artificielle)</p>
-              <p className="text-sm text-gray-600 leading-relaxed">
-                Cet article a été rédigé avec l&apos;aide de Marie, l&apos;intelligence artificielle de Mes Poilus, à partir de recommandations vétérinaires reconnues et sous la supervision de Thomas, fondateur du site. Il ne remplace pas l&apos;avis d&apos;un vétérinaire. Une erreur ? Écrivez-nous, nous corrigeons rapidement.
-              </p>
-              <Link href="/a-propos" className="text-xs text-orange-600 hover:underline mt-1.5 inline-block">
-                En savoir plus →
-              </Link>
-            </div>
-          </div>
-          )}
 
           <footer className="mt-6 pt-6 border-t border-gray-200 flex items-center justify-end">
             <Link href="/blog" className="text-sm text-orange-600 hover:text-orange-500 font-medium transition-colors">
