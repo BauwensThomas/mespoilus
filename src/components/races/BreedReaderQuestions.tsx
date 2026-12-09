@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { createAdminClient } from '@/lib/supabase/server';
 
 interface Source { label: string; url: string }
@@ -7,15 +8,21 @@ interface Source { label: string; url: string }
  * Invisible tant qu'aucune question n'est publiée pour la fiche ; les nouvelles s'ajoutent en dessous (09/12/2026).
  */
 export default async function BreedReaderQuestions({ animal, slug }: { animal: string; slug: string }) {
-  let rows: { id: string; question_publique: string | null; reponse_site: string | null; sources: Source[] | null; publiee_le: string | null }[] = [];
+  let rows: { id: string; question_publique: string | null; reponse_site: string | null; sources: Source[] | null; publiee_le: string | null; article_slug: string | null }[] = [];
+  const articles: Record<string, string> = {};
   try {
     const { data } = await createAdminClient()
       .from('breed_questions')
-      .select('id, question_publique, reponse_site, sources, publiee_le')
+      .select('id, question_publique, reponse_site, sources, publiee_le, article_slug')
       .eq('animal', animal).eq('publiee', true)
       .or(`breed_slug.eq.${slug},portee.eq.espece`)
       .order('publiee_le', { ascending: true });
     rows = (data ?? []).filter(r => r.question_publique && r.reponse_site);
+    const slugs = [...new Set(rows.map(r => r.article_slug).filter(Boolean))] as string[];
+    if (slugs.length > 0) {
+      const { data: arts } = await createAdminClient().from('articles').select('slug, title').in('slug', slugs).eq('status', 'published');
+      for (const a of arts ?? []) articles[a.slug] = a.title;
+    }
   } catch { /* le bloc est simplement omis */ }
   if (rows.length === 0) return null;
 
@@ -26,6 +33,7 @@ export default async function BreedReaderQuestions({ animal, slug }: { animal: s
         <div key={r.id} className="border-t border-gray-100 pt-4 first:border-t-0 first:pt-0">
           <h3 className="text-sm font-semibold text-gray-900">{r.question_publique}</h3>
           <p className="text-sm text-gray-700 leading-relaxed mt-1 whitespace-pre-line">{r.reponse_site}</p>
+          {r.article_slug && articles[r.article_slug] && <p className="text-sm text-gray-700 mt-2">Pour aller plus loin : <Link href={`/blog/${r.article_slug}`} className="underline text-orange-700 hover:text-orange-600">{articles[r.article_slug]}</Link></p>}
           {r.publiee_le && <p className="text-xs text-gray-600 mt-2">Question publiée le {new Date(r.publiee_le).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>}
           {r.sources && r.sources.length > 0 && (
             <p className="text-xs text-gray-700 mt-1">Sources : {r.sources.map((s, i) => (

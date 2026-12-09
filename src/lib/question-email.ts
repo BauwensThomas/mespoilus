@@ -15,7 +15,7 @@ function reponseVersHtml(texte: string): string {
   }).join('');
 }
 
-export function questionEmailHtml(p: { breedName: string; question: string; reponse: string; ficheUrl: string }): string {
+export function questionEmailHtml(p: { breedName: string; question: string; reponse: string; ficheUrl: string; article?: { title: string; url: string } }): string {
   const etiquette = 'margin:0 0 6px;font-size:12px;font-weight:bold;letter-spacing:.06em;text-transform:uppercase;color:#9a3412';
   return `<div style="background:#f5f1ea;padding:24px 12px;font-family:Arial,Helvetica,sans-serif">
 <div style="max-width:600px;margin:0 auto;background:#ffffff;border-radius:12px;overflow:hidden;border:1px solid #e5e7eb">
@@ -29,9 +29,10 @@ export function questionEmailHtml(p: { breedName: string; question: string; repo
 ${reponseVersHtml(p.reponse)}
 <p style="margin:0 0 16px">Vous pouvez répondre directement à ce message si vous avez une autre question.</p>
 <p style="margin:0 0 20px">Cordialement,<br>Thomas<br>Mes Poilus</p>
+${p.article ? `<p style="margin:0 0 12px">Pour aller plus loin : <a href="${escapeHtml(p.article.url)}" style="color:#ea580c;font-weight:bold">${escapeHtml(p.article.title)}</a></p>` : ''}
 <p style="margin:0"><a href="${escapeHtml(p.ficheUrl)}" style="color:#ea580c;font-weight:bold">Voir la fiche ${escapeHtml(p.breedName)}</a></p>
 </div>
-<div style="padding:16px 24px 0;background:#f9fafb;border-top:1px solid #e5e7eb;text-align:center;font-size:12px;color:#6b7280">Retrouvez-nous aussi sur<br><div style="margin-top:8px"><a href="https://www.instagram.com/mespoilusofficiel/" style="display:inline-block;margin:0 4px;background:#e1306c;color:#ffffff;font-size:12px;font-weight:bold;padding:6px 14px;border-radius:6px;text-decoration:none">Instagram</a><a href="https://www.facebook.com/profile.php?id=61589487954538" style="display:inline-block;margin:0 4px;background:#1877f2;color:#ffffff;font-size:12px;font-weight:bold;padding:6px 14px;border-radius:6px;text-decoration:none">Facebook</a></div></div>
+<div style="padding:16px 24px 0;background:#f9fafb;border-top:1px solid #e5e7eb;text-align:center;font-size:12px;color:#6b7280">Retrouvez-nous aussi sur<br><div style="margin-top:8px"><a href="https://www.instagram.com/mespoilusofficiel/" style="display:inline-block;margin:0 4px;background:#e1306c;color:#ffffff;font-size:12px;font-weight:bold;padding:6px 14px;border-radius:6px;text-decoration:none">Instagram</a><a href="https://www.facebook.com/profile.php?id=61589487954538" style="display:inline-block;margin:0 4px;background:#1877f2;color:#ffffff;font-size:12px;font-weight:bold;padding:6px 14px;border-radius:6px;text-decoration:none">Facebook</a><a href="https://www.pinterest.com/mespoilus_officiel/" style="display:inline-block;margin:0 4px;background:#e60023;color:#ffffff;font-size:12px;font-weight:bold;padding:6px 14px;border-radius:6px;text-decoration:none">Pinterest</a></div></div>
 <div style="padding:14px 24px;background:#f9fafb;font-size:12px;color:#6b7280">Cet e-mail répond à une question posée sur mespoilus.com. Les informations de Mes Poilus ne remplacent pas l'avis d'un vétérinaire ou d'un autre professionnel.</div>
 </div>
 </div>`;

@@ -9,7 +9,7 @@ export interface QuestionRow {
   id: string; animal: string; breed_slug: string; breed_name: string; question: string; email: string | null;
   status: 'new' | 'answered' | 'ignored'; created_at: string; origine: string;
   question_publique: string | null; reponse_email: string | null; reponse_site: string | null; sources: Source[] | null;
-  email_envoye_le: string | null; publiee: boolean; publiee_le: string | null; portee?: 'race' | 'espece';
+  email_envoye_le: string | null; publiee: boolean; publiee_le: string | null; portee?: 'race' | 'espece'; article_slug?: string | null;
 }
 export interface BreedOption { animal: string; slug: string; name: string }
 
@@ -39,19 +39,30 @@ function Carte({ q, onChange }: { q: QuestionRow; onChange: (q: QuestionRow) => 
   const [repSite, setRepSite] = useState(q.reponse_site ?? '');
   const [src, setSrc] = useState(sourcesToText(q.sources));
   const [portee, setPortee] = useState<'race' | 'espece'>(q.portee ?? 'race');
+  const [article, setArticle] = useState(q.article_slug ?? '');
+  const [suggestion, setSuggestion] = useState('');
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [apercu, setApercu] = useState('');
 
-  const champs = () => ({ id: q.id, question_publique: qp, reponse_email: repEmail, reponse_site: repSite, sources: textToSources(src), portee });
+  const champs = () => ({ id: q.id, question_publique: qp, reponse_email: repEmail, reponse_site: repSite, sources: textToSources(src), portee, article_slug: article });
   async function agir(nom: string, action: string, extra: Record<string, unknown> = {}, maj?: Partial<QuestionRow>, ok?: string) {
     setBusy(nom); setMsg(null);
     try {
       const j = await call({ ...champs(), action, ...extra });
       if (j.html) setApercu(j.html);
-      if (maj) onChange({ ...q, question_publique: qp, reponse_email: repEmail, reponse_site: repSite, sources: textToSources(src), portee, ...maj });
+      if (maj) onChange({ ...q, question_publique: qp, reponse_email: repEmail, reponse_site: repSite, sources: textToSources(src), portee, article_slug: article.trim() || null, ...maj });
       if (ok) setMsg({ ok: true, t: ok });
     } catch (e) { setMsg({ ok: false, t: e instanceof Error ? e.message : 'Erreur' }); }
+    setBusy('');
+  }
+  async function chercherArticle() {
+    setBusy('suggest'); setSuggestion('');
+    try {
+      const j = await call({ id: q.id, action: 'suggest_article', question_publique: qp });
+      if (j.found) { setArticle(j.url); setSuggestion(`Proposé : « ${j.title} ». Vérifiez qu'il convient, puis publiez.`); }
+      else setSuggestion("Aucun article ne correspond à ce sujet.");
+    } catch (e) { setSuggestion(e instanceof Error ? e.message : 'Erreur'); }
     setBusy('');
   }
   const envoyer = () => {
@@ -101,6 +112,13 @@ function Carte({ q, onChange }: { q: QuestionRow; onChange: (q: QuestionRow) => 
           <label className="block text-xs text-gray-700">Sources, une par ligne : Nom | https://adresse (au moins une)
             <textarea className={`${champ} mt-1 font-mono`} rows={3} value={src} onChange={e => setSrc(e.target.value)} />
           </label>
+          <label className="block text-xs text-gray-700">Article du site à proposer (facultatif) : adresse d'un article publié, ex. https://www.mespoilus.com/blog/mon-article
+            <input className={`${champ} mt-1`} value={article} onChange={e => setArticle(e.target.value)} placeholder="Laisser vide s'il n'y a pas d'article" />
+          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <button type="button" className={`${bouton} border-gray-300 text-gray-800`} disabled={!!busy} onClick={chercherArticle}>{busy === 'suggest' ? 'Recherche…' : 'Chercher un article correspondant (IA)'}</button>
+            {suggestion && <span className="text-xs text-gray-700">{suggestion}</span>}
+          </div>
           <label className="block text-xs text-gray-700">Où afficher cette question ?
             <select className={`${champ} mt-1`} value={portee} onChange={e => setPortee(e.target.value as 'race' | 'espece')}>
               <option value="race">Uniquement sur la fiche {q.breed_name}</option>
