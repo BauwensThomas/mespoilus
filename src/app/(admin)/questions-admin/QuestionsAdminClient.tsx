@@ -9,7 +9,7 @@ export interface QuestionRow {
   id: string; animal: string; breed_slug: string; breed_name: string; question: string; email: string | null;
   status: 'new' | 'answered' | 'ignored'; created_at: string; origine: string;
   question_publique: string | null; reponse_email: string | null; reponse_site: string | null; sources: Source[] | null;
-  email_envoye_le: string | null; publiee: boolean; publiee_le: string | null;
+  email_envoye_le: string | null; publiee: boolean; publiee_le: string | null; portee?: 'race' | 'espece';
 }
 export interface BreedOption { animal: string; slug: string; name: string }
 
@@ -38,17 +38,18 @@ function Carte({ q, onChange }: { q: QuestionRow; onChange: (q: QuestionRow) => 
   const [repEmail, setRepEmail] = useState(q.reponse_email ?? '');
   const [repSite, setRepSite] = useState(q.reponse_site ?? '');
   const [src, setSrc] = useState(sourcesToText(q.sources));
+  const [portee, setPortee] = useState<'race' | 'espece'>(q.portee ?? 'race');
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
   const [apercu, setApercu] = useState('');
 
-  const champs = () => ({ id: q.id, question_publique: qp, reponse_email: repEmail, reponse_site: repSite, sources: textToSources(src) });
+  const champs = () => ({ id: q.id, question_publique: qp, reponse_email: repEmail, reponse_site: repSite, sources: textToSources(src), portee });
   async function agir(nom: string, action: string, extra: Record<string, unknown> = {}, maj?: Partial<QuestionRow>, ok?: string) {
     setBusy(nom); setMsg(null);
     try {
       const j = await call({ ...champs(), action, ...extra });
       if (j.html) setApercu(j.html);
-      if (maj) onChange({ ...q, question_publique: qp, reponse_email: repEmail, reponse_site: repSite, sources: textToSources(src), ...maj });
+      if (maj) onChange({ ...q, question_publique: qp, reponse_email: repEmail, reponse_site: repSite, sources: textToSources(src), portee, ...maj });
       if (ok) setMsg({ ok: true, t: ok });
     } catch (e) { setMsg({ ok: false, t: e instanceof Error ? e.message : 'Erreur' }); }
     setBusy('');
@@ -60,7 +61,7 @@ function Carte({ q, onChange }: { q: QuestionRow; onChange: (q: QuestionRow) => 
     agir('send', 'send', { renvoyer: renvoi }, { email_envoye_le: new Date().toISOString(), status: 'answered' }, 'E-mail envoyé.');
   };
   const publier = () => agir('publish', 'publish', {}, { publiee: true, status: 'answered', publiee_le: q.publiee_le ?? new Date().toISOString() },
-    q.publiee ? 'Fiche mise à jour.' : 'Publiée sur la fiche. La page se rafraîchit toute seule.');
+    q.publiee ? 'Mise à jour.' : (portee === 'espece' ? "Publiée. Visible tout de suite sur la fiche d'origine, sur les autres fiches de l'espèce d'ici une heure au plus." : 'Publiée sur la fiche. La page se rafraîchit toute seule.'));
 
   return (
     <div className="bg-white border border-gray-200 rounded-xl p-5 space-y-4">
@@ -68,7 +69,7 @@ function Carte({ q, onChange }: { q: QuestionRow; onChange: (q: QuestionRow) => 
         <Link href={`/races/${ANIMAL_URL[q.animal]}/${q.breed_slug}`} target="_blank" className="font-bold text-orange-700 hover:underline">{q.breed_name}</Link>
         <span className="text-gray-500">{ANIMAL_LABEL[q.animal] ?? q.animal}</span>
         <span className="text-xs px-2 py-0.5 rounded-full bg-gray-100 text-gray-700">{q.origine === 'email' ? 'reçue par e-mail' : 'formulaire'}</span>
-        {q.publiee && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-800">publiée sur la fiche</span>}
+        {q.publiee && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-800">{q.portee === 'espece' ? `publiée sur toutes les fiches (${(ANIMAL_LABEL[q.animal] ?? q.animal).toLowerCase()})` : 'publiée sur la fiche'}</span>}
         {q.email_envoye_le && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">e-mail envoyé</span>}
         {q.status === 'ignored' && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">ignorée</span>}
         <span className="text-xs text-gray-500 ml-auto">{date(q.created_at)}</span>
@@ -99,6 +100,12 @@ function Carte({ q, onChange }: { q: QuestionRow; onChange: (q: QuestionRow) => 
           </label>
           <label className="block text-xs text-gray-700">Sources, une par ligne : Nom | https://adresse (au moins une)
             <textarea className={`${champ} mt-1 font-mono`} rows={3} value={src} onChange={e => setSrc(e.target.value)} />
+          </label>
+          <label className="block text-xs text-gray-700">Où afficher cette question ?
+            <select className={`${champ} mt-1`} value={portee} onChange={e => setPortee(e.target.value as 'race' | 'espece')}>
+              <option value="race">Uniquement sur la fiche {q.breed_name}</option>
+              <option value="espece">Sur toutes les fiches de cette espèce ({(ANIMAL_LABEL[q.animal] ?? q.animal).toLowerCase()})</option>
+            </select>
           </label>
           <div className="flex flex-wrap gap-2">
             <button className={`${bouton} border-green-700 bg-green-700 text-white`} disabled={!!busy} onClick={publier}><MessageCircle size={14} />{busy === 'publish' ? '…' : q.publiee ? 'Mettre à jour la fiche' : 'Publier sur la fiche'}</button>

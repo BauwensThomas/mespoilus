@@ -16,7 +16,7 @@ const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.mespoilus.com';
 interface Source { label: string; url: string }
 type Row = {
   id: string; animal: AnimalType; breed_slug: string; breed_name: string; question: string; email: string | null;
-  status: string; email_envoye_le: string | null; publiee: boolean;
+  status: string; email_envoye_le: string | null; publiee: boolean; portee: string;
 };
 
 const ficheUrl = (animal: AnimalType, slug: string) => `/races/${ANIMAL_URL[animal]}/${slug}`;
@@ -113,13 +113,14 @@ export async function POST(req: Request) {
     const question = texte('question_publique', 600);
     const reponse = texte('reponse_site', 2000);
     const sources = cleanSources(body.sources ?? []);
+    const portee = body.portee === 'espece' ? 'espece' : 'race';
     if (question.length < 10 || question.length > 300) return bad('La question publiée doit faire entre 10 et 300 caractères.');
     if (/@|\b\d{6,}\b|https?:\/\//i.test(question)) return bad('La question publiée contient une adresse, un numéro ou un lien : retirez-les.');
     if (reponse.length < 30 || reponse.length > 900) return bad('La réponse pour la fiche doit faire entre 30 et 900 caractères.');
     if (typeof sources === 'string') return bad(sources);
     if (sources.length === 0) return bad('Ajoutez au moins une source : pas de réponse publiée sans source.');
     const { error } = await supabase.from('breed_questions').update({
-      question_publique: question, reponse_site: reponse, sources, publiee: true,
+      question_publique: question, reponse_site: reponse, sources, publiee: true, portee,
       publiee_le: q.publiee ? undefined : new Date().toISOString(), status: 'answered',
     }).eq('id', id);
     if (error) return bad(error.message, 500);

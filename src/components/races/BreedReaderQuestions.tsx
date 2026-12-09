@@ -12,7 +12,8 @@ export default async function BreedReaderQuestions({ animal, slug }: { animal: s
     const { data } = await createAdminClient()
       .from('breed_questions')
       .select('id, question_publique, reponse_site, sources')
-      .eq('animal', animal).eq('breed_slug', slug).eq('publiee', true)
+      .eq('animal', animal).eq('publiee', true)
+      .or(`breed_slug.eq.${slug},portee.eq.espece`)
       .order('publiee_le', { ascending: true });
     rows = (data ?? []).filter(r => r.question_publique && r.reponse_site);
   } catch { /* le bloc est simplement omis */ }
