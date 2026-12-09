@@ -27,11 +27,15 @@ export default async function BreedReaderQuestions({ animal, slug }: { animal: s
   if (rows.length === 0) return null;
 
   return (
-    <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-5 fade-up">
+    <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-5 mb-6 fade-up">
       <h2 className="font-semibold text-gray-900">Questions de nos lecteurs</h2>
       {rows.map(r => (
-        <div key={r.id} className="border-t border-gray-100 pt-4 first:border-t-0 first:pt-0">
-          <h3 className="text-sm font-semibold text-gray-900">{r.question_publique}</h3>
+        <details key={r.id} className="group border-t border-gray-100 pt-4 first:border-t-0 first:pt-0">
+          <summary className="flex items-start justify-between gap-3 cursor-pointer list-none [&::-webkit-details-marker]:hidden">
+            <h3 className="text-sm font-semibold text-gray-900">{r.question_publique}</h3>
+            <span aria-hidden="true" className="text-orange-600 text-lg leading-none transition-transform group-open:rotate-45">+</span>
+          </summary>
+          <div className="mt-2">
           <p className="text-sm text-gray-700 leading-relaxed mt-1 whitespace-pre-line">{r.reponse_site}</p>
           {r.article_slug && articles[r.article_slug] && <p className="text-sm text-gray-700 mt-2">Pour aller plus loin : <Link href={`/blog/${r.article_slug}`} className="underline text-orange-700 hover:text-orange-600">{articles[r.article_slug]}</Link></p>}
           {r.publiee_le && <p className="text-xs text-gray-600 mt-2">Question publiée le {new Date(r.publiee_le).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>}
@@ -40,7 +44,8 @@ export default async function BreedReaderQuestions({ animal, slug }: { animal: s
               <span key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-orange-600">{s.label}</a></span>
             ))}</p>
           )}
-        </div>
+          </div>
+        </details>
       ))}
     </div>
   );
