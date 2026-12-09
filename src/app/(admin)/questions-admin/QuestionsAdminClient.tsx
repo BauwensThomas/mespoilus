@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { MessageCircle, Send, Eye, Save, EyeOff, Ban, Plus } from 'lucide-react';
+import { MessageCircle, Send, Eye, Save, EyeOff, Ban, Plus, ChevronDown, ChevronUp } from 'lucide-react';
 
 export interface Source { label: string; url: string }
 export interface QuestionRow {
@@ -40,6 +40,7 @@ function Carte({ q, onChange }: { q: QuestionRow; onChange: (q: QuestionRow) => 
   const [src, setSrc] = useState(sourcesToText(q.sources));
   const [portee, setPortee] = useState<'race' | 'espece'>(q.portee ?? 'race');
   const [article, setArticle] = useState(q.article_slug ?? '');
+  const [ouvert, setOuvert] = useState(q.status === 'new');
   const [suggestion, setSuggestion] = useState('');
   const [busy, setBusy] = useState('');
   const [msg, setMsg] = useState<{ ok: boolean; t: string } | null>(null);
@@ -84,24 +85,18 @@ function Carte({ q, onChange }: { q: QuestionRow; onChange: (q: QuestionRow) => 
         {q.email_envoye_le && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-blue-100 text-blue-800">e-mail envoyé</span>}
         {q.status === 'ignored' && <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">ignorée</span>}
         <span className="text-xs text-gray-500 ml-auto">{date(q.created_at)}</span>
+        <button type="button" className={`${bouton} border-gray-300 text-gray-800`} onClick={() => setOuvert(o => !o)} aria-expanded={ouvert}>{ouvert ? <><ChevronUp size={14} />Fermer</> : <><ChevronDown size={14} />Ouvrir</>}</button>
       </div>
 
+      {!ouvert && <p className="text-sm text-gray-700 truncate">{q.question}</p>}
+
+      {ouvert && (<>
       <blockquote className="border-l-4 border-orange-400 bg-orange-50 px-4 py-2 text-sm text-gray-800 whitespace-pre-wrap">{q.question}</blockquote>
       <p className="text-xs text-gray-600">Lecteur : {q.email ?? 'aucune adresse e-mail (réponse par e-mail impossible)'}</p>
 
-      <div className="grid gap-5 lg:grid-cols-2">
+      <div className="space-y-5">
         <div className="space-y-2">
-          <h3 className="text-sm font-bold text-gray-900">Réponse par e-mail (jamais publiée)</h3>
-          <textarea className={champ} rows={9} value={repEmail} onChange={e => setRepEmail(e.target.value)} disabled={!q.email}
-            placeholder={q.email ? 'Écrivez la réponse. Ligne vide = nouveau paragraphe, "- " en début de ligne = puce, **gras**.' : 'Pas d\'adresse e-mail pour ce lecteur.'} />
-          <div className="flex flex-wrap gap-2">
-            <button className={`${bouton} border-gray-300 text-gray-800`} disabled={!q.email || !!busy} onClick={() => agir('preview', 'preview')}><Eye size={14} />Prévisualiser</button>
-            <button className={`${bouton} border-orange-600 bg-orange-600 text-white`} disabled={!q.email || !!busy} onClick={envoyer}><Send size={14} />{busy === 'send' ? 'Envoi…' : 'Envoyer l\'e-mail'}</button>
-          </div>
-        </div>
-
-        <div className="space-y-2">
-          <h3 className="text-sm font-bold text-gray-900">Pour la fiche (« Questions de nos lecteurs »)</h3>
+          <h3 className="text-sm font-bold text-gray-900">1. Pour la fiche (« Questions de nos lecteurs »)</h3>
           <label className="block text-xs text-gray-700">Question anonymisée (retirez prénoms, lieux, détails personnels)
             <textarea className={`${champ} mt-1`} rows={2} value={qp} onChange={e => setQp(e.target.value)} />
           </label>
@@ -130,6 +125,25 @@ function Carte({ q, onChange }: { q: QuestionRow; onChange: (q: QuestionRow) => 
             {q.publiee && <button className={`${bouton} border-gray-300 text-gray-800`} disabled={!!busy} onClick={() => agir('unpublish', 'unpublish', {}, { publiee: false, publiee_le: null }, 'Retirée de la fiche.')}><EyeOff size={14} />Retirer de la fiche</button>}
           </div>
         </div>
+
+        <div className="grid gap-5 lg:grid-cols-2 border-t border-gray-100 pt-5">
+          <div className="space-y-2">
+          <h3 className="text-sm font-bold text-gray-900">2. Réponse par e-mail (jamais publiée)</h3>
+          <textarea className={champ} rows={9} value={repEmail} onChange={e => setRepEmail(e.target.value)} disabled={!q.email}
+            placeholder={q.email ? 'Écrivez la réponse. Ligne vide = nouveau paragraphe, "- " en début de ligne = puce, **gras**.' : 'Pas d\'adresse e-mail pour ce lecteur.'} />
+          <div className="flex flex-wrap gap-2">
+            <button className={`${bouton} border-gray-300 text-gray-800`} disabled={!q.email || !!busy} onClick={() => agir('preview', 'preview')}><Eye size={14} />Prévisualiser</button>
+            <button className={`${bouton} border-orange-600 bg-orange-600 text-white`} disabled={!q.email || !!busy} onClick={envoyer}><Send size={14} />{busy === 'send' ? 'Envoi…' : 'Envoyer l\'e-mail'}</button>
+          </div>
+          </div>
+          <div>
+            <p className="text-xs text-gray-600 mb-1">Aperçu de l&apos;e-mail :</p>
+            {apercu
+              ? <iframe title="Aperçu de l'e-mail" srcDoc={apercu} className="w-full h-[560px] border border-gray-200 rounded-lg" />
+              : <div className="w-full h-40 border border-dashed border-gray-300 rounded-lg flex items-center justify-center text-xs text-gray-500">Cliquez sur « Prévisualiser » pour voir l&apos;e-mail ici.</div>}
+          </div>
+        </div>
+
       </div>
 
       <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 pt-3">
@@ -139,13 +153,9 @@ function Carte({ q, onChange }: { q: QuestionRow; onChange: (q: QuestionRow) => 
           : <button className={`${bouton} border-gray-300 text-gray-800`} disabled={!!busy} onClick={() => confirm('Ignorer cette question ?') && agir('ignore', 'ignore', {}, { status: 'ignored', publiee: false, publiee_le: null })}><Ban size={14} />Ignorer</button>}
         {msg && <span className={`text-sm ${msg.ok ? 'text-green-700' : 'text-red-700'}`}>{msg.t}</span>}
       </div>
+      </>)}
 
-      {apercu && (
-        <div>
-          <p className="text-xs text-gray-600 mb-1">Aperçu de l&apos;e-mail :</p>
-          <iframe title="Aperçu de l'e-mail" srcDoc={apercu} className="w-full h-[560px] border border-gray-200 rounded-lg" />
-        </div>
-      )}
+
     </div>
   );
 }
