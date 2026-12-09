@@ -7,11 +7,11 @@ interface Source { label: string; url: string }
  * Invisible tant qu'aucune question n'est publiée pour la fiche ; les nouvelles s'ajoutent en dessous (09/12/2026).
  */
 export default async function BreedReaderQuestions({ animal, slug }: { animal: string; slug: string }) {
-  let rows: { id: string; question_publique: string | null; reponse_site: string | null; sources: Source[] | null }[] = [];
+  let rows: { id: string; question_publique: string | null; reponse_site: string | null; sources: Source[] | null; publiee_le: string | null }[] = [];
   try {
     const { data } = await createAdminClient()
       .from('breed_questions')
-      .select('id, question_publique, reponse_site, sources')
+      .select('id, question_publique, reponse_site, sources, publiee_le')
       .eq('animal', animal).eq('publiee', true)
       .or(`breed_slug.eq.${slug},portee.eq.espece`)
       .order('publiee_le', { ascending: true });
@@ -26,8 +26,9 @@ export default async function BreedReaderQuestions({ animal, slug }: { animal: s
         <div key={r.id} className="border-t border-gray-100 pt-4 first:border-t-0 first:pt-0">
           <h3 className="text-sm font-semibold text-gray-900">{r.question_publique}</h3>
           <p className="text-sm text-gray-700 leading-relaxed mt-1 whitespace-pre-line">{r.reponse_site}</p>
+          {r.publiee_le && <p className="text-xs text-gray-600 mt-2">Question publiée le {new Date(r.publiee_le).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' })}.</p>}
           {r.sources && r.sources.length > 0 && (
-            <p className="text-xs text-gray-700 mt-2">Sources : {r.sources.map((s, i) => (
+            <p className="text-xs text-gray-700 mt-1">Sources : {r.sources.map((s, i) => (
               <span key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-orange-600">{s.label}</a></span>
             ))}</p>
           )}
