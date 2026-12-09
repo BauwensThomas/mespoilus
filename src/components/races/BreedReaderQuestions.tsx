@@ -1,0 +1,37 @@
+import { createAdminClient } from '@/lib/supabase/server';
+
+interface Source { label: string; url: string }
+
+/**
+ * « Questions de nos lecteurs » : questions anonymisées et réponses courtes publiées depuis /questions-admin.
+ * Invisible tant qu'aucune question n'est publiée pour la fiche ; les nouvelles s'ajoutent en dessous (09/12/2026).
+ */
+export default async function BreedReaderQuestions({ animal, slug }: { animal: string; slug: string }) {
+  let rows: { id: string; question_publique: string | null; reponse_site: string | null; sources: Source[] | null }[] = [];
+  try {
+    const { data } = await createAdminClient()
+      .from('breed_questions')
+      .select('id, question_publique, reponse_site, sources')
+      .eq('animal', animal).eq('breed_slug', slug).eq('publiee', true)
+      .order('publiee_le', { ascending: true });
+    rows = (data ?? []).filter(r => r.question_publique && r.reponse_site);
+  } catch { /* le bloc est simplement omis */ }
+  if (rows.length === 0) return null;
+
+  return (
+    <div className="bg-white border border-gray-200 rounded-2xl p-6 space-y-5 fade-up">
+      <h2 className="font-semibold text-gray-900">Questions de nos lecteurs</h2>
+      {rows.map(r => (
+        <div key={r.id} className="border-t border-gray-100 pt-4 first:border-t-0 first:pt-0">
+          <h3 className="text-sm font-semibold text-gray-900">{r.question_publique}</h3>
+          <p className="text-sm text-gray-700 leading-relaxed mt-1 whitespace-pre-line">{r.reponse_site}</p>
+          {r.sources && r.sources.length > 0 && (
+            <p className="text-xs text-gray-700 mt-2">Sources : {r.sources.map((s, i) => (
+              <span key={s.url}>{i > 0 && ', '}<a href={s.url} target="_blank" rel="noopener noreferrer" className="underline hover:text-orange-600">{s.label}</a></span>
+            ))}</p>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}

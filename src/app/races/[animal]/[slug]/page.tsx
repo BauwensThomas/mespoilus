@@ -13,6 +13,7 @@ import type { Article } from '@/types';
 import AdBanner from '@/components/ui/AdBanner';
 import ShareButtons from '@/components/ui/ShareButtons';
 import BreedQuestionForm from '@/components/races/BreedQuestionForm';
+import BreedReaderQuestions from '@/components/races/BreedReaderQuestions';
 import { isRacePageIndexable, NOINDEX_ALL, NOINDEX_FOLLOW } from '@/lib/breed-indexing';
 
 export const revalidate = 3600;
@@ -444,6 +445,7 @@ Ce qu'il faudrait écrire (avec une source si possible) :
 
         {/* Question d'un visiteur : je cherche la réponse et je l'ajoute à la fiche */}
         <div className="fade-up">
+          <BreedReaderQuestions animal={animalType} slug={slug} />
           <BreedQuestionForm animal={animalType} slug={slug} breedName={breed.name} genre={c.genre} />
         </div>
 

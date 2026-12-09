@@ -49,7 +49,8 @@ export async function POST(req: NextRequest) {
         html: `<p>Nouvelle question sur la fiche <strong>${escapeHtml(breed.name)}</strong> (${animal}) :</p>
 <blockquote style="border-left:3px solid #ea580c;padding:8px 14px;margin:12px 0;white-space:pre-wrap">${escapeHtml(question)}</blockquote>
 <p>Fiche : <a href="${url}">${url}</a></p>
-<p>${email ? `Pour répondre au visiteur, répondez simplement à cet e-mail (${escapeHtml(email)}).` : "Le visiteur n'a pas laissé d'adresse e-mail."}</p>`,
+<p><a href="${appUrl}/questions-admin" style="color:#ea580c;font-weight:bold">Répondre depuis l'admin</a> (réponse par e-mail et réponse courte pour la fiche).</p>
+<p>${email ? `Le visiteur a laissé son adresse : ${escapeHtml(email)}.` : "Le visiteur n'a pas laissé d'adresse e-mail : seule la réponse publiée sur la fiche est possible."}</p>`,
       });
     } catch (e) { console.error('[races:question] e-mail', e); }
 

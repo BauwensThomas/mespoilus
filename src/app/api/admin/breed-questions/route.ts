@@ -1,0 +1,145 @@
+import { NextResponse } from 'next/server';
+import { revalidatePath } from 'next/cache';
+import { createClient, createAdminClient } from '@/lib/supabase/server';
+import { sendEmail } from '@/lib/resend';
+import { questionEmailHtml } from '@/lib/question-email';
+import { ANIMAL_URL, type AnimalType } from '@/lib/breeds-list';
+
+/**
+ * Questions des lecteurs sur les fiches races (page admin /questions-admin, 09/12/2026).
+ * Actions : create (question reçue par e-mail), save (brouillon), preview, send (e-mail au lecteur),
+ * publish / unpublish (bloc « Questions de nos lecteurs » de la fiche), ignore, reopen.
+ */
+const ANIMALS = ['chien', 'chat', 'oiseau', 'rongeur', 'reptile'] as const;
+const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.mespoilus.com';
+
+interface Source { label: string; url: string }
+type Row = {
+  id: string; animal: AnimalType; breed_slug: string; breed_name: string; question: string; email: string | null;
+  status: string; email_envoye_le: string | null; publiee: boolean;
+};
+
+const ficheUrl = (animal: AnimalType, slug: string) => `/races/${ANIMAL_URL[animal]}/${slug}`;
+const bad = (error: string, status = 400) => NextResponse.json({ error }, { status });
+
+function cleanSources(raw: unknown): Source[] | string {
+  if (!Array.isArray(raw)) return 'Sources invalides.';
+  const out: Source[] = [];
+  for (const s of raw) {
+    const label = String((s as Source)?.label ?? '').trim();
+    const url = String((s as Source)?.url ?? '').trim();
+    if (!label && !url) continue;
+    if (!label || label.length > 80) return 'Chaque source a besoin d\'un nom de 80 caractères maximum.';
+    try { if (new URL(url).protocol !== 'https:') throw new Error(); } catch { return `Adresse de source invalide (https obligatoire) : ${url}`; }
+    out.push({ label, url });
+  }
+  return out.slice(0, 5);
+}
+
+export async function POST(req: Request) {
+  const { data: { user } } = await (await createClient()).auth.getUser();
+  if (!user) return bad('Unauthorized', 401);
+
+  let body: Record<string, unknown>;
+  try { body = await req.json(); } catch { return bad('Requête invalide'); }
+  const action = String(body.action ?? '');
+  const supabase = createAdminClient();
+
+  // Question reçue par e-mail : ajout à la main
+  if (action === 'create') {
+    const animal = String(body.animal ?? '');
+    const slug = String(body.slug ?? '');
+    const question = String(body.question ?? '').trim();
+    const email = String(body.email ?? '').trim();
+    if (!ANIMALS.includes(animal as AnimalType) || !/^[a-z0-9-]{1,100}$/.test(slug)) return bad('Choisissez une fiche.');
+    if (question.length < 10 || question.length > 1000) return bad('La question doit faire entre 10 et 1000 caractères.');
+    if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return bad('Adresse e-mail invalide.');
+    const { data: breed } = await supabase.from('breeds').select('name').eq('animal', animal).eq('slug', slug).maybeSingle();
+    if (!breed) return bad('Fiche introuvable.', 404);
+    const { data, error } = await supabase.from('breed_questions')
+      .insert({ animal, breed_slug: slug, breed_name: breed.name, question, email: email || null, origine: 'email', question_publique: question })
+      .select('*').single();
+    if (error) return bad(error.message, 500);
+    return NextResponse.json({ success: true, question: data });
+  }
+
+  const id = String(body.id ?? '');
+  if (!/^[0-9a-f-]{36}$/.test(id)) return bad('Question inconnue.');
+  const { data: row } = await supabase.from('breed_questions').select('*').eq('id', id).maybeSingle();
+  if (!row) return bad('Question introuvable.', 404);
+  const q = row as Row & { origine: string };
+  const refresh = () => { try { revalidatePath(ficheUrl(q.animal, q.breed_slug)); } catch { /* hors contexte Next */ } };
+
+  const texte = (k: string, max: number) => String(body[k] ?? '').trim().slice(0, max);
+
+  if (action === 'save') {
+    const sources = cleanSources(body.sources ?? []);
+    const { error } = await supabase.from('breed_questions').update({
+      question_publique: texte('question_publique', 600) || null,
+      reponse_email: texte('reponse_email', 5000) || null,
+      reponse_site: texte('reponse_site', 2000) || null,
+      sources: typeof sources === 'string' ? [] : sources,
+    }).eq('id', id);
+    if (error) return bad(error.message, 500);
+    return NextResponse.json({ success: true });
+  }
+
+  if (action === 'preview') {
+    const reponse = texte('reponse_email', 5000);
+    if (!reponse) return bad('Écrivez d\'abord la réponse par e-mail.');
+    return NextResponse.json({ html: questionEmailHtml({ breedName: q.breed_name, question: q.question, reponse, ficheUrl: APP_URL + ficheUrl(q.animal, q.breed_slug) }) });
+  }
+
+  if (action === 'send') {
+    if (!q.email) return bad('Ce lecteur n\'a pas laissé d\'adresse e-mail.');
+    const reponse = texte('reponse_email', 5000);
+    if (reponse.length < 20) return bad('La réponse par e-mail est trop courte.');
+    if (q.email_envoye_le && body.renvoyer !== true) return bad('Un e-mail a déjà été envoyé. Confirmez pour le renvoyer.', 409);
+    try {
+      await sendEmail({
+        to: q.email,
+        subject: `Réponse à votre question : ${q.breed_name}`,
+        html: questionEmailHtml({ breedName: q.breed_name, question: q.question, reponse, ficheUrl: APP_URL + ficheUrl(q.animal, q.breed_slug) }),
+      });
+    } catch (e) {
+      console.error('[admin:breed-questions] e-mail', e);
+      return bad('L\'e-mail n\'est pas parti : ' + (e instanceof Error ? e.message : 'erreur'), 502);
+    }
+    await supabase.from('breed_questions').update({ reponse_email: reponse, email_envoye_le: new Date().toISOString(), status: 'answered' }).eq('id', id);
+    return NextResponse.json({ success: true });
+  }
+
+  if (action === 'publish') {
+    const question = texte('question_publique', 600);
+    const reponse = texte('reponse_site', 2000);
+    const sources = cleanSources(body.sources ?? []);
+    if (question.length < 10 || question.length > 300) return bad('La question publiée doit faire entre 10 et 300 caractères.');
+    if (/@|\b\d{6,}\b|https?:\/\//i.test(question)) return bad('La question publiée contient une adresse, un numéro ou un lien : retirez-les.');
+    if (reponse.length < 30 || reponse.length > 900) return bad('La réponse pour la fiche doit faire entre 30 et 900 caractères.');
+    if (typeof sources === 'string') return bad(sources);
+    if (sources.length === 0) return bad('Ajoutez au moins une source : pas de réponse publiée sans source.');
+    const { error } = await supabase.from('breed_questions').update({
+      question_publique: question, reponse_site: reponse, sources, publiee: true,
+      publiee_le: q.publiee ? undefined : new Date().toISOString(), status: 'answered',
+    }).eq('id', id);
+    if (error) return bad(error.message, 500);
+    refresh();
+    return NextResponse.json({ success: true });
+  }
+
+  if (action === 'unpublish') {
+    await supabase.from('breed_questions').update({ publiee: false, publiee_le: null }).eq('id', id);
+    refresh();
+    return NextResponse.json({ success: true });
+  }
+  if (action === 'ignore') {
+    await supabase.from('breed_questions').update({ status: 'ignored', publiee: false, publiee_le: null }).eq('id', id);
+    refresh();
+    return NextResponse.json({ success: true });
+  }
+  if (action === 'reopen') {
+    await supabase.from('breed_questions').update({ status: 'new' }).eq('id', id);
+    return NextResponse.json({ success: true });
+  }
+  return bad('Action inconnue.');
+}

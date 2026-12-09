@@ -32,6 +32,7 @@ const navItems = [
   { href: '/boutique-v2-admin', label: 'Boutique',         icon: ShoppingBag,   isPublic: false },
   { href: '/produits-admin', label: 'Produits affiliés',icon: Package,       isPublic: false },
   { href: '/races-admin',    label: 'Fiches races',     icon: ClipboardList, isPublic: false },
+  { href: '/questions-admin', label: 'Questions lecteurs', icon: MessageCircle, isPublic: false },
   { href: '/avis-admin',     label: 'Avis',             icon: Star,          isPublic: false },
   { href: '/seo-admin',      label: 'Suggestions SEO',  icon: Search,        isPublic: false },
   { href: '/sante-admin',    label: 'Santé du site',    icon: Activity,      isPublic: false },
