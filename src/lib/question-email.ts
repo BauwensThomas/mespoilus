@@ -31,7 +31,8 @@ ${reponseVersHtml(p.reponse)}
 <p style="margin:0 0 20px">Cordialement,<br>Thomas<br>Mes Poilus</p>
 <p style="margin:0"><a href="${escapeHtml(p.ficheUrl)}" style="color:#ea580c;font-weight:bold">Voir la fiche ${escapeHtml(p.breedName)}</a></p>
 </div>
-<div style="padding:14px 24px;background:#f9fafb;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280">Cet e-mail répond à une question posée sur mespoilus.com. Les informations de Mes Poilus ne remplacent pas l'avis d'un vétérinaire ou d'un autre professionnel.</div>
+<div style="padding:16px 24px 0;background:#f9fafb;border-top:1px solid #e5e7eb;text-align:center;font-size:12px;color:#6b7280">Retrouvez-nous aussi sur<br><div style="margin-top:8px"><a href="https://www.instagram.com/mespoilusofficiel/" style="display:inline-block;margin:0 4px;background:#e1306c;color:#ffffff;font-size:12px;font-weight:bold;padding:6px 14px;border-radius:6px;text-decoration:none">Instagram</a><a href="https://www.facebook.com/profile.php?id=61589487954538" style="display:inline-block;margin:0 4px;background:#1877f2;color:#ffffff;font-size:12px;font-weight:bold;padding:6px 14px;border-radius:6px;text-decoration:none">Facebook</a></div></div>
+<div style="padding:14px 24px;background:#f9fafb;font-size:12px;color:#6b7280">Cet e-mail répond à une question posée sur mespoilus.com. Les informations de Mes Poilus ne remplacent pas l'avis d'un vétérinaire ou d'un autre professionnel.</div>
 </div>
 </div>`;
 }
