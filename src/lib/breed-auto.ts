@@ -59,7 +59,10 @@ export function prepareAutoBreed(raw: Record<string, unknown>, animal: AnimalTyp
   if (content.genre !== 'm' && content.genre !== 'f') reasons.push('genre grammatical absent');
   if (INTERDIT.test(text)) reasons.push('mot interdit (prix, éleveur, pedigree...)');
   if (/\p{Extended_Pictographic}|—|–/u.test(JSON.stringify(content))) reasons.push('emoji ou tiret long');
-  if (/\b(tu|ton|ta|tes|toi|tu es)\b/i.test(text)) reasons.push('tutoiement');
+  // limites Unicode : avec \b, « boîtes » était lu comme « tes »
+  if (/(?<!\p{L})(tu|ton|ta|tes|toi)(?!\p{L})/iu.test(text)) reasons.push('tutoiement');
+  // La fiche ne doit jamais parler de sa propre source, ni décrire un animal légendaire (dragon d'eau, 14/12/2026)
+  if (/texte de référence|texte source|fiche de référence|le texte ne |cette fiche ne |mythologi|créature (légendaire|imaginaire)/i.test(text)) reasons.push('phrase interne ou mauvais sujet (source à vérifier)');
   if (/\b(j'ai|nous avons (testé|essayé)|mon chien|mon chat|notre chien|notre chat)\b/i.test(text)) reasons.push('faux vécu possible');
 
   // Chaque chiffre de taille, poids et durée de vie doit figurer dans le texte Wikipédia.
