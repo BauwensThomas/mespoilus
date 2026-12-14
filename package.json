@@ -45,9 +45,9 @@
     "edge >= 93"
   ],
   "devDependencies": {
-    "@playwright/test": "^1.65.2",
+    "@playwright/test": "^1.66.0",
     "@types/canvas-confetti": "^1.9.0",
-    "@types/google.maps": "^3.67.0",
+    "@types/google.maps": "^3.67.1",
     "@types/node": "^20",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^18",
