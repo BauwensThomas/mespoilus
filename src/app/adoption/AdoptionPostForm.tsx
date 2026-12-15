@@ -325,6 +325,7 @@ export default function AdoptionPostForm() {
   async function addFiles(fileList: FileList | null) {
     if (!fileList) return;
     const files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
+    const premiereAjoutee = photos.length === 0 && files.length > 0;
     for (const original of files) {
       const f = await compressPhoto(original);
       // Aperçu en data: (la CSP autorise data: pour les images, pas blob:)
@@ -335,11 +336,16 @@ export default function AdoptionPostForm() {
       });
       setPhotos(prev => prev.length < 5 ? [...prev, { file: f, preview, frame: null }] : prev);
     }
+    // La photo principale s'affiche en format paysage dans la liste : on propose tout de suite de la cadrer (15/12/2026)
+    if (premiereAjoutee) setFraming(0);
   }
 
   // La 1re photo est celle publiée sur Facebook/Instagram à l'approbation (shareAdoptionPost)
   function makeMainPhoto(index: number) {
+    const aDejaUnCadrage = !!photos[index]?.frame;
     setPhotos(prev => [prev[index], ...prev.filter((_, i) => i !== index)]);
+    // Les index changent : on ferme l'éditeur, et on propose de cadrer la nouvelle photo principale si elle ne l'est pas
+    setFraming(aDejaUnCadrage ? null : 0);
   }
 
   function removePhoto(index: number) {
@@ -484,7 +490,8 @@ export default function AdoptionPostForm() {
         )}
         {framing !== null && photos[framing] && (
           <div className="mb-3 rounded-xl border border-amber-200 bg-amber-50/50 p-3">
-            <p className="text-sm font-medium text-gray-800 mb-2">Cadrer la photo {framing + 1}</p>
+            <p className="text-sm font-medium text-gray-800 mb-2">Cadrer la photo {framing + 1}{framing === 0 ? ' (photo principale)' : ''}</p>
+            {framing === 0 && <p className="text-xs text-gray-600 mb-2">Cette photo s'affiche en format paysage dans la liste des annonces : choisissez la partie à montrer (tête et corps de l'animal).</p>}
             <PhotoFrameEditor
               key={photos[framing].preview}
               src={photos[framing].preview}
