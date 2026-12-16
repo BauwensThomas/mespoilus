@@ -8,6 +8,7 @@ import GoogleAnalytics from '@/components/analytics/GoogleAnalytics';
 import AdSense from '@/components/analytics/AdSense';
 import PinterestTag from '@/components/analytics/PinterestTag';
 import ExternalLinks from '@/components/ExternalLinks';
+import AffiliateClickTracker from '@/components/AffiliateClickTracker';
 import AnalyticsPublic from '@/components/AnalyticsPublic';
 import { SpeedInsights } from '@vercel/speed-insights/next';
 import { unstable_cache } from 'next/cache';
@@ -100,6 +101,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <AdSense />
         <PinterestTag />
         <ExternalLinks />
+        <AffiliateClickTracker />
         <AnalyticsPublic />
         <SpeedInsights />
       </body>

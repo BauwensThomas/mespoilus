@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/server';
 import { checkRateLimit, getClientIP } from '@/lib/rateLimit';
 import { isSameOriginRequest } from '@/lib/security';
+import { browserOf, deviceOf } from '@/lib/user-agent';
 
 // Clics sur les boutons de partage (03/12/2026), table share_clicks (migration_share_clicks.sql).
 const NETWORKS = new Set(['facebook', 'whatsapp', 'pinterest', 'instagram', 'email', 'copie', 'natif']);
@@ -13,24 +14,6 @@ function pageType(path: string): 'blog' | 'race' | 'adoption' | 'outil' | 'guide
   if (path.startsWith('/outils/')) return 'outil';
   if (path.startsWith('/guides/')) return 'guide';
   return 'autre';
-}
-
-function deviceOf(ua: string): string {
-  if (/iPad|Tablet|(Android(?!.*Mobile))/i.test(ua)) return 'tablette';
-  if (/Mobi|iPhone|Android/i.test(ua)) return 'mobile';
-  return 'ordinateur';
-}
-
-function browserOf(ua: string): string {
-  if (/FBAN|FBAV|FB_IAB/.test(ua)) return 'Facebook (appli)';
-  if (/Instagram/.test(ua)) return 'Instagram (appli)';
-  if (/Edg\//.test(ua)) return 'Edge';
-  if (/OPR\/|Opera/.test(ua)) return 'Opera';
-  if (/SamsungBrowser/.test(ua)) return 'Samsung Internet';
-  if (/Firefox|FxiOS/.test(ua)) return 'Firefox';
-  if (/Chrome|CriOS/.test(ua)) return 'Chrome';
-  if (/Safari/.test(ua)) return 'Safari';
-  return 'Autre';
 }
 
 export async function POST(req: NextRequest) {

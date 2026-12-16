@@ -71,6 +71,10 @@ export default function PolitiqueConfidentialitePage() {
                 <h3 className="font-medium text-gray-700 mb-2">2.10 Outil "Trouver un vétérinaire" / "Trouver un refuge" (Google Maps)</h3>
                 <p>Notre outil de recherche de vétérinaires utilise <strong>Google Maps Platform</strong> (Google Ireland Limited). Le chargement de la carte transmet votre <strong>adresse IP</strong> aux serveurs de Google, conformément à la <a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-amber-600 hover:underline">politique de confidentialité de Google</a>. Si vous utilisez le bouton <em>"Ma position"</em>, votre navigateur vous demande explicitement l'autorisation d'accéder à votre <strong>position GPS</strong>. Cette position est utilisée uniquement pour centrer la carte et lancer la recherche à proximité. Elle n'est jamais transmise à nos serveurs ni stockée dans notre base de données. La géolocalisation n'est activée que sur votre action volontaire et peut être refusée sans impact sur les autres fonctionnalités du site.</p>
               </div>
+              <div>
+                <h3 className="font-medium text-gray-700 mb-2">2.11 Clics vers les marchands partenaires</h3>
+                <p>Quand vous cliquez sur un lien vers un marchand, nous notons la page d&apos;origine, le marchand, la date, le pays, le type d&apos;appareil et le navigateur, pour savoir quelles pages sont utiles. Nous n&apos;enregistrons ni adresse IP, ni identifiant, et ne déposons aucun cookie pour ce comptage.</p>
+              </div>
             </div>
           </section>
 
@@ -89,6 +93,7 @@ export default function PolitiqueConfidentialitePage() {
                   { traitement: 'Jeu « Grille Mystère »', base: 'Exécution d\'un contrat (Art. 6.1.b RGPD)' },
                   { traitement: 'Géolocalisation', base: 'Consentement explicite navigateur (Art. 6.1.a RGPD)' },
                   { traitement: 'Cookies essentiels', base: 'Intérêt légitime (Art. 6.1.f RGPD)' },
+                  { traitement: 'Comptage des clics vers les marchands', base: 'Intérêt légitime (Art. 6.1.f RGPD)' },
                   { traitement: 'Logs de sécurité', base: 'Intérêt légitime (Art. 6.1.f RGPD)' },
                   { traitement: 'Facturation', base: 'Obligation légale (Art. 6.1.c RGPD)' },
                 ].map(({ traitement, base }) => (
