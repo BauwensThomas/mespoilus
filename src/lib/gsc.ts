@@ -50,6 +50,8 @@ export function toPagePath(pageUrl: string): string {
 export function classifyPageType(pageUrl: string): GscPageType {
   const path = toPagePath(pageUrl);
   if (path === '/') return 'racine';
+  // Les pages de catégorie ne sont pas des articles : leurs réglages SEO passent par seo_meta_overrides
+  if (/^\/blog\/(chiens|chats|oiseaux|rongeurs|reptiles|general)$/.test(path)) return 'statique';
   if (path.startsWith('/blog/')) return 'blog';
   if (path.startsWith('/boutique/') || path === '/boutique') return 'produit';
   if (path.startsWith('/races/')) return 'race';

@@ -43,6 +43,14 @@ export async function getMetaOverride(path: string): Promise<MetaOverride | null
   return map[path] ?? null;
 }
 
+/**
+ * Pages dont le titre et la description lisent réellement cette table. Proposer ou appliquer une
+ * suggestion ailleurs ne changerait rien sur le site. À compléter si une page appelle getMetaOverride.
+ */
+export function supportsMetaOverride(path: string): boolean {
+  return /^\/(?:|adoption|boutique(?:\/[0-9a-f-]{36})?|races|guides(?:\/[a-z0-9-]+)?|outils\/(?:age|nutrition|prenom|quiz)|blog\/(?:chiens|chats|oiseaux|rongeurs|reptiles|general))$/.test(path);
+}
+
 /** À appeler après toute écriture dans seo_meta_overrides. */
 export function revalidateSeoOverrides() {
   try { revalidateTag(SEO_OVERRIDES_TAG); } catch { /* hors contexte Next (script) */ }

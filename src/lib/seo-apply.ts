@@ -1,7 +1,7 @@
 import { createAdminClient } from '@/lib/supabase/server';
 import { pingIndexNow } from '@/lib/indexnow';
 import { GSC_SITE_ORIGIN } from '@/lib/gsc';
-import { revalidateSeoOverrides } from '@/lib/seo-overrides';
+import { revalidateSeoOverrides, supportsMetaOverride } from '@/lib/seo-overrides';
 
 export interface SeoSuggestion {
   id: string;
@@ -80,6 +80,9 @@ export async function applySuggestion(suggestion: SeoSuggestion): Promise<ApplyR
     }
 
     // produit / statique / racine : passent par la table de surcharge
+    if (!supportsMetaOverride(suggestion.page)) {
+      return { ok: false, error: 'Cette page ne lit pas les réglages SEO : rien ne changerait sur le site.' };
+    }
     const column = suggestion.suggestion_type === 'title' ? 'title' : 'meta_description';
     const { error } = await supabase
       .from('seo_meta_overrides')

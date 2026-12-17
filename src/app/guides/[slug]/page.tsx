@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { Dog, Cat, Rat, Bird, Shell, FileText, ChevronRight, CheckCircle2 } from 'lucide-react';
 import GuideDownloadButton from '@/components/guides/GuideDownloadButton';
 import ShareButtons from '@/components/ui/ShareButtons';
+import { getMetaOverride } from '@/lib/seo-overrides';
+import { fitTitle } from '@/lib/seo-title';
 
 interface Props {
   params: Promise<{ slug: string }>;
@@ -52,9 +54,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const guide = await getGuide(slug);
   if (!guide) return { title: 'Guide introuvable' };
 
+  // Réglage SEO (suggestions validées) : ne change que le titre et la description pour Google, pas le H1
+  const override = await getMetaOverride(`/guides/${guide.slug}`).catch(() => null);
+
   return {
-    title: guide.title,
-    description: guide.description,
+    title: override?.title ? fitTitle(override.title) : guide.title,
+    description: override?.description ?? guide.description,
     robots: { index: true, follow: true },
     alternates: { canonical: `/guides/${guide.slug}` },
     openGraph: {

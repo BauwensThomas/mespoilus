@@ -4,7 +4,8 @@ import { createAdminClient } from '@/lib/supabase/server';
 import { internalPageExists } from '@/lib/seo-apply';
 import { runAgent } from '@/lib/anthropic';
 import { AGENTS } from '@/lib/agents/config';
-import { GSC_SITE_ORIGIN } from '@/lib/gsc';
+import { classifyPageType, GSC_SITE_ORIGIN } from '@/lib/gsc';
+import { supportsMetaOverride } from '@/lib/seo-overrides';
 import { sendEmail } from '@/lib/resend';
 import { cronEmailWrapper, statsRow } from '@/lib/cron-email';
 
@@ -128,6 +129,9 @@ export async function GET(req: Request) {
 
   const candidates = [...candidatesByPage.values()]
     .filter(c => !excludedPages.has(c.page))
+    // Type recalculé (les lignes déjà en base peuvent porter l'ancien), puis pages modifiables seulement
+    .map(c => ({ ...c, page_type: classifyPageType(c.page) as PageType }))
+    .filter(isEditable)
     .sort((a, b) => b.totalImpressions - a.totalImpressions)
     .slice(0, MAX_PAGES_PER_RUN);
 
@@ -247,9 +251,29 @@ async function getCurrentValues(
     const { data } = await supabase.from('breeds').select('name, content').eq('slug', slug).single();
     return { title: data?.name ?? null, meta: data?.content?.excerpt ?? null, content: null };
   }
-  // produit / statique / racine : cherche une éventuelle surcharge déjà posée
-  const { data } = await supabase.from('seo_meta_overrides').select('title, meta_description').eq('url_path', page).single();
-  return { title: data?.title ?? null, meta: data?.meta_description ?? null, content: null };
+  // produit / statique / racine : on lit ce que la page en ligne affiche réellement
+  return { ...await readLiveMeta(page), content: null };
+}
+
+/** Articles, fiches d'une race, et pages qui lisent seo_meta_overrides. */
+function isEditable(c: PageCandidate): boolean {
+  if (c.page_type === 'blog') return true;
+  if (c.page_type === 'race') return c.page.split('/').filter(Boolean).length === 3;
+  return supportsMetaOverride(c.page);
+}
+
+// Avant, l'outil ne lisait que les surcharges : il croyait sans titre toute page qui a le sien dans le code.
+// Une erreur de lecture interrompt l'analyse de cette page (rien n'est proposé à l'aveugle).
+async function readLiveMeta(page: string): Promise<{ title: string | null; meta: string | null }> {
+  const res = await fetch(`${GSC_SITE_ORIGIN}${page}`, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
+  if (!res.ok) throw new Error(`page illisible (HTTP ${res.status})`);
+  const html = await res.text();
+  const decode = (v: string | undefined) => v
+    ?.replace(/&#x27;|&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').trim() || null;
+  return {
+    title: decode(html.match(/<title>([^<]*)<\/title>/)?.[1])?.replace(/\s*\|\s*Mes Poilus$/, '') ?? null,
+    meta: decode(html.match(/<meta name="description" content="([^"]*)"/)?.[1]),
+  };
 }
 
 function buildTask(candidate: PageCandidate, current: { title: string | null; meta: string | null; content: string | null }): string {
