@@ -13,7 +13,7 @@ import { pingIndexNow } from '@/lib/indexnow';
 import { slugify } from '@/lib/slugify';
 import { expandShortArticle, MIN_ARTICLE_WORDS } from '@/lib/article-expand';
 import { HONESTY_RULE, hasFalseClaim, removeFalseClaims } from '@/lib/article-honesty';
-import { isNoelSeason, noelTheme } from '@/lib/noel';
+import { isNoelSeason, isNoelRush, noelTheme } from '@/lib/noel';
 import { subjectTooSimilar } from '@/lib/subject-similarity';
 import { VET_SOURCES_PROMPT, normalizeVetSourceLinks } from '@/lib/vet-sources';
 import { fixTutoiement, findTutoiement } from '@/lib/vouvoiement';
@@ -159,6 +159,8 @@ export async function GET(req: Request) {
       noelCount = noelRows?.length ?? 0;
       const last = noelRows?.[0]?.published_at;
       if (!noelErr && (!last || now.getTime() - new Date(last).getTime() > 6.5 * 86400000)) noelArticle = true;
+      // Semaine de Noël (18 au 23 décembre) : chaque article automatique est un article des fêtes.
+      if (urlAuto && isNoelRush(now)) noelArticle = true;
     }
 
     // Mode auto : catégorie la moins utilisée, sinon rotation par semaine
@@ -641,6 +643,13 @@ META_DESC: [meta description SEO optimisée, 155 caractères max]`;
       } catch { /* sans produit */ }
     }
 
+    // Articles publiés le 25 décembre et le 1er janvier (heure belge) : ils se terminent par des vœux
+    const brusselsDay = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Brussels' }).format(now).slice(5);
+    const voeuxFete = forcedType === 'noel' && brusselsDay === '12-25' ? 'un joyeux Noël' : forcedType === 'noel' && brusselsDay === '01-01' ? 'une bonne et heureuse année' : '';
+    const voeuxNoel = voeuxFete
+      ? `\nVŒUX : cet article paraît un jour de fête. Termine le texte, après la conclusion, par une courte phrase de vœux au vouvoiement : l'équipe de Mes Poilus vous souhaite ${voeuxFete}, à vous et à vos compagnons à poils, plumes ou écailles. Pas d'emoji ni de tiret long.\n`
+      : '';
+
     const produitSection = forcedType === 'noel'
       ? `\nARTICLE DES FÊTES : c'est d'abord un article de CONSEILS (sécurité, bien-être, erreurs à éviter). ${noelProductsStr ? `Tu peux citer 1 à 3 produits, SEULEMENT s'ils ont un vrai rapport avec le sujet, choisis EXCLUSIVEMENT dans cette liste et avec leur lien EXACT :\n${noelProductsStr}\n` : ''}Sinon renvoie vers notre boutique : [notre boutique](${boutiqueUrl}). N'invente JAMAIS de produit ni de lien. INTERDIT : présenter un animal comme une idée de cadeau. Le lien vers l'adoption n'est PAS obligatoire dans cet article.\n`
       : forcedType === 'selection'
@@ -687,7 +696,7 @@ RÈGLE ABSOLUE : n'invente JAMAIS de produit ni de lien. N'utilise PAS de liens 
 Animal concerné : ${animal}${selectedBreed ? `\nRace concernée : ${selectedBreed.name}` : ''}
 Mots-clés SEO à intégrer naturellement : ${motsCles.join(', ')}
 ${contextLines ? `\nContexte :\n${contextLines}\n` : ''}${metaDesc ? `Meta description cible (155 chars max) : ${metaDesc}\n` : ''}
-${produitSection}
+${produitSection}${voeuxNoel}
 ${promoSection}${breedPageSection}${relatedArticles.length ? `Articles récents ${animal} -intègre 1-2 liens internes si pertinent :\n${relatedArticles.map(a => `- [${a.title}](https://www.mespoilus.com/blog/${a.slug})`).join('\n')}\n` : ''}
 STRUCTURE OBLIGATOIRE :
 1. Introduction accrocheuse (2-3 phrases qui parlent directement au propriétaire, posent le problème et rassurent)
