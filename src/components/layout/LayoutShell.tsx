@@ -171,7 +171,7 @@ export default function LayoutShell({ children, pendingCount = 0, grilleVisible 
             </p>
           )}
           <div className="max-w-screen-2xl mx-auto px-6 py-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-gray-900">
-            <p>&copy; {new Date().getFullYear()} Mes Poilus, média animalier francophone, Belgique</p>
+            <p>&copy; {new Date().getFullYear()} Mes Poilus, média animalier francophone</p>
             <nav className="flex flex-wrap justify-center gap-x-5 gap-y-2">
               <Link href="/a-propos" className="hover:text-orange-600 transition-colors">À propos</Link>
               <Link href="/blog" className="hover:text-orange-600 transition-colors">Blog</Link>

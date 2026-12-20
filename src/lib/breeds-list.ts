@@ -135,6 +135,23 @@ export const ANIMAL_GRADIENT: Record<AnimalType, string> = {
   reptile: 'from-teal-600 to-cyan-800',
 };
 
+/**
+ * Races que le cron des fiches ne doit JAMAIS générer (20/12/2026) : pas de source Wikipédia exploitable.
+ * Elles restent dans BREEDS_SEED (sauf la mérione, animal sauvage retiré du site), car cette liste alimente
+ * aussi les suggestions du formulaire d'adoption. Clés au format "animal:slug".
+ */
+export const BREEDS_SANS_FICHE: string[] = [
+  'rongeur:cochon-d-inde-teddy',
+  'rongeur:cochon-d-inde-skinny',
+  'rongeur:cochon-d-inde-rex',
+  'rongeur:cochon-d-inde-sheltie',
+  'rongeur:cochon-d-inde-coronet',
+  'rongeur:cochon-d-inde-texel',
+  'rongeur:souris-a-epines',
+  'rongeur:rat-dumbo',
+  'rongeur:merione-de-shaw',
+];
+
 export const BREEDS_SEED: BreedSeed[] = [
   // ─── Chiens (50) ──────────────────────────────────────────────────────────────
   { name: 'Labrador Retriever',          slug: 'labrador-retriever',          animal: 'chien' },
@@ -465,7 +482,6 @@ export const BREEDS_SEED: BreedSeed[] = [
   { name: 'Cochon d\'Inde Texel',          slug: 'cochon-d-inde-texel',               animal: 'rongeur' },
   { name: 'Souris à Épines',               slug: 'souris-a-epines',                   animal: 'rongeur' },
   { name: 'Rat Dumbo',                     slug: 'rat-dumbo',                         animal: 'rongeur' },
-  { name: 'Mérione de Shaw',               slug: 'merione-de-shaw',                   animal: 'rongeur' },
 
   // ─── Hebdomadaire, cycles 6-7 : Chats ──────────────────────────────────────────
   { name: 'Européen',                      slug: 'europeen',                          animal: 'chat'    },

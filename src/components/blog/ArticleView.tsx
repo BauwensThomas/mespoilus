@@ -473,7 +473,7 @@ export default async function ArticleView({ article, preview = false }: { articl
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 stagger-container">
                 {relArticles.map((ra) => (
                   <Link key={ra.id} href={`/blog/${ra.slug}`} className="stagger-child bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md hover:-translate-y-1 transition-all duration-300 flex flex-col">
-                    <div className="relative h-40">
+                    <div className="relative h-40 overflow-hidden">
                       {ra.image_url ? (
                         <Image src={ra.image_url} alt={ra.title} fill unoptimized className="object-cover" style={frameStyle(ra.image_focus)} sizes="(max-width:640px) 100vw, (max-width:1024px) 50vw, 25vw" />
                       ) : (

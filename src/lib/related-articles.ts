@@ -72,6 +72,7 @@ const MEMO_MS = 5 * 60_000;
 let memo: { at: number; list: Candidate[]; top3Count: Map<string, number> } | null = null;
 
 const TOP = 3;
+const GENERAL = 'general';
 
 async function loadCandidates(): Promise<{ list: Candidate[]; top3Count: Map<string, number> }> {
   if (memo && Date.now() - memo.at < MEMO_MS) return memo;
@@ -113,8 +114,10 @@ export function scoreRelated(
       if (c.category === source.category) score += 5;
       return { c, score, tie: pairHash(source.slug, c.slug) };
     })
-    // Un article d'une autre catégorie n'est retenu que s'il partage vraiment le sujet
-    .filter(x => x.c.category === source.category || x.score >= 8)
+    // Jamais un autre animal (un article lapin sous un article chien, 20/12/2026) : hors catégorie, seulement
+    // si l'un des deux est un article général et qu'ils partagent vraiment le sujet
+    .filter(x => x.c.category === source.category
+      || ((x.c.category === GENERAL || source.category === GENERAL) && x.score >= 8))
     .sort((x, y) => y.score - x.score || x.tie - y.tie)
     .slice(0, limit)
     .map(x => x.c);

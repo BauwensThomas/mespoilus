@@ -7,7 +7,7 @@ import { prepareAutoBreed } from '@/lib/breed-auto';
 import { sendEmail } from '@/lib/resend';
 import { loadRequestedBreeds } from '@/lib/breed-requests';
 import { createAdminClient } from '@/lib/supabase/server';
-import { BREEDS_SEED, ANIMAL_URL, type AnimalType } from '@/lib/breeds-list';
+import { BREEDS_SEED, BREEDS_SANS_FICHE, ANIMAL_URL, type AnimalType } from '@/lib/breeds-list';
 import { pingIndexNowPaths } from '@/lib/indexnow';
 
 export const runtime = 'nodejs';
@@ -69,7 +69,8 @@ export async function GET(req: Request) {
     .select('slug, animal')
     .not('content', 'is', null);
 
-  const existingSet = new Set((existing ?? []).map(r => `${r.animal}:${r.slug}`));
+  // Les races sans source exploitable comptent comme déjà traitées : ni générées, ni signalées, ni dans "reste à générer"
+  const existingSet = new Set([...(existing ?? []).map(r => `${r.animal}:${r.slug}`), ...BREEDS_SANS_FICHE]);
   const hasRemaining = (animal: AnimalType) =>
     BREEDS_SEED.some(b => b.animal === animal && !existingSet.has(`${b.animal}:${b.slug}`));
 
