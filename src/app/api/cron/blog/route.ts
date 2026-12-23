@@ -1000,7 +1000,7 @@ CONSIGNES :
         if (!imageUrl) {
           console.log(`[Cron1] Image: téléchargement Pexels pour catégorie "${animal}"...`);
           const photo = await Promise.race([
-            getPhotoForCategory(animal, forcedType === 'selection' ? undefined : forcedType === 'noel' ? 'christmas' : sujet),
+            getPhotoForCategory(animal, forcedType === 'selection' ? undefined : forcedType === 'noel' ? 'christmas' : sujet, 'landscape', `${sujet} ${articleTitle ?? ''}`),
             new Promise<null>(r => setTimeout(() => r(null), 5000)),
           ]);
           if (photo) {
