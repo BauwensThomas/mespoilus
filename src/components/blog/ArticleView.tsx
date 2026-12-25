@@ -22,6 +22,8 @@ import { ANIMAL_URL, type AnimalType } from '@/lib/breeds-list';
 import { getRelatedArticles, type RelatedArticle } from '@/lib/related-articles';
 import Breadcrumb from '@/components/ui/Breadcrumb';
 import { frameStyle } from '@/lib/image-focus';
+import FigopetBox from '@/components/affiliate/FigopetBox';
+import { FIGOPET_ARTICLES } from '@/lib/figopet';
 
 const CATEGORY_ICONS: Record<string, typeof Dog> = {
   chiens: Dog,
@@ -462,6 +464,9 @@ export default async function ArticleView({ article, preview = false }: { articl
               </div>
             </section>
           )}
+
+          {/* Assurance santé : articles santé, visiteurs belges seulement (Figopet, 25/12/2026) */}
+          {!preview && FIGOPET_ARTICLES[article.slug] ? <FigopetBox animal={FIGOPET_ARTICLES[article.slug]} className="mt-10" /> : null}
 
           {/* Articles liés (maillage interne) */}
           {relArticles.length > 0 && (

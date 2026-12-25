@@ -5,6 +5,9 @@ const CJ = /(^|\.)(jdoqocy\.com|dpbolvw\.net|anrdoezrs\.net|tkqlhce\.com|kqzyfj\
 const AMAZON = /(^|\.)(amazon\.[a-z.]{2,6}|amzn\.to)$/;
 const SHAREASALE = /(^|\.)shareasale\.com$/;
 
+// Annonceurs Awin sans `ued` dans le lien : nom lisible dans la page Clics marchands
+const AWIN_MERCHANTS: Record<string, string> = { '40178': 'figopet.be', '12878': 'zooplus.be', '59149': 'tuftandpaw.com', '30279': 'dogfydiet.com' };
+
 export type AffiliateTarget = { network: string; merchant: string };
 
 function hostOf(raw: string | null): string | null {
@@ -21,7 +24,7 @@ export function affiliateTarget(href: string, sponsored = false): AffiliateTarge
 
   if (AWIN.test(host)) {
     const mid = u.searchParams.get('awinmid') ?? u.searchParams.get('v') ?? '?';
-    return { network: 'Awin', merchant: hostOf(u.searchParams.get('ued')) ?? `annonceur ${mid}` };
+    return { network: 'Awin', merchant: hostOf(u.searchParams.get('ued')) ?? AWIN_MERCHANTS[mid] ?? `annonceur ${mid}` };
   }
   if (CJ.test(host)) return { network: 'CJ', merchant: hostOf(u.searchParams.get('url')) ?? 'annonceur CJ' };
   if (AMAZON.test(host)) return { network: 'Amazon', merchant: host.replace(/^www\./, '') };

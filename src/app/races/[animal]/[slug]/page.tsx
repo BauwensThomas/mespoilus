@@ -16,6 +16,8 @@ import BreedQuestionForm from '@/components/races/BreedQuestionForm';
 import BreedReaderQuestions from '@/components/races/BreedReaderQuestions';
 import OtherBreeds from '@/components/races/OtherBreeds';
 import { isRacePageIndexable, NOINDEX_ALL, NOINDEX_FOLLOW } from '@/lib/breed-indexing';
+import FigopetBox from '@/components/affiliate/FigopetBox';
+import { figopetAnimalForBreed } from '@/lib/figopet';
 
 export const revalidate = 3600;
 
@@ -392,6 +394,9 @@ export default async function BreedPage({ params }: Props) {
             </ul>
           </div>
         ) : null}
+
+        {/* Assurance santé : visiteurs belges seulement (Figopet, 25/12/2026) */}
+        {figopetAnimalForBreed(breed.animal, breed.slug) ? <FigopetBox animal={figopetAnimalForBreed(breed.animal, breed.slug)!} /> : null}
 
         {/* Démarches légales et clubs, par pays */}
         {c.reglementation && (c.reglementation.intro || c.reglementation.pays?.length) ? (
