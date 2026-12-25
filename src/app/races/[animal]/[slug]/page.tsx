@@ -485,7 +485,7 @@ Ce qu'il faudrait écrire (avec une source si possible) :
                   href={`/adoption/${post.id}`}
                   className="stagger-child bg-white border border-gray-200 rounded-xl overflow-hidden hover:shadow-md hover:-translate-y-1 transition-all duration-300"
                 >
-                  <div className="relative h-32 overflow-hidden">
+                  <div className="relative aspect-[4/3] overflow-hidden">
                     {post.photo_urls?.[0] ? (
                       <Image
                         src={post.photo_urls[0]}
