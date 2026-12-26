@@ -9,7 +9,9 @@ const PRONOUN = /(?<![\p{L}'’])(tu|ton|ta|tes|toi|te|t['’](?=[aeiouyhéèê�
 const IMPERATIVE = new RegExp(
   `(^|[.!?;]\\s+|^\\s*(?:[-*]|\\d+\\.)\\s+(?:\\*\\*)?)(privilégie|pense|vérifie|évite|choisis|fais|donne|place|ajoute|n'oublie|sois|installe|prévois|prends|mets|laisse|garde|commence|regarde|consulte|retire|nettoie|utilise|essaie|respecte|surveille|note|investis|opte|attends|mesure|teste|demande|assure-toi|renseigne-toi|n'hésite|découvre|retrouve|partage|raconte|imagine|limite|alterne|remplace|pèse|renouvelle|réduis|lave|ouvre)(?![\\p{L}])`, 'iu');
 
-const strip = (s: string) => s.replace(/\[[^\]]*\]\([^)]*\)/g, '').replace(/«[^»]*»|"[^"]*"/g, '');
+// "un ton calme", "le ton de la voix" : le nom "ton", pas le possessif (faux signalement du 26/12/2026)
+const strip = (s: string) => s.replace(/\[[^\]]*\]\([^)]*\)/g, '').replace(/«[^»]*»|"[^"]*"/g, '')
+  .replace(/(?<![\p{L}])(un|le|du|au|ce|cet|même|bon|mauvais|quel|son|leur|votre|notre)\s+ton(?![\p{L}])/giu, '');
 
 /** Lignes tutoyées (hors citations et encadrés "À lire aussi"). */
 export function findTutoiement(markdown: string): string[] {
