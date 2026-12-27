@@ -1,3 +1,4 @@
+import { unquote } from '@/lib/unquote';
 import { AgentId, AgentTaskResult } from '@/types';
 import { runAgent, streamAgent } from '@/lib/anthropic';
 import { getAgent } from './config';
@@ -278,7 +279,8 @@ async function saveMariesArticle(content: string): Promise<string | null> {
     const fm = frontmatterMatch[1];
     const getField = (key: string) => {
       const match = fm.match(new RegExp(`${key}:\\s*(.+)`));
-      return match ? match[1].trim() : '';
+      // Valeur YAML entre guillemets ("...", '...', «...», “...”) : guillemets retirés (titre du 27/12/2026)
+      return match ? unquote(match[1].trim()) : '';
     };
 
     const title = getField('title');

@@ -1,3 +1,4 @@
+import { unquote } from '@/lib/unquote';
 // eslint-disable-next-line @typescript-eslint/no-unused-vars
 import React from 'react';
 import { readFile } from 'node:fs/promises';
@@ -28,7 +29,7 @@ function loadFonts() {
 export type Headline = { title: string; sub?: string };
 
 export function shortHeadline(title: string, max = 70): string {
-  const t = title.replace(/\s+/g, ' ').trim();
+  const t = unquote(title.replace(/\s+/g, ' ').trim());
   if (t.length <= max) return t;
   for (const sep of [' : ', ' - ', ', ', ' ? ']) {
     const i = t.lastIndexOf(sep, max);

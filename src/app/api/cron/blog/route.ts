@@ -1,3 +1,4 @@
+import { unquote } from '@/lib/unquote';
 import { NextResponse } from 'next/server';
 import { publicationEnPause } from '@/lib/cron-pause';
 import { revalidatePath } from 'next/cache';
@@ -741,13 +742,13 @@ CONSIGNES :
     const excerptMatch = marieResult.content.match(/^excerpt:\s*(.+)/m);
     // Même normalisation que runner.ts (sinon le slug lu ici ne correspond pas à celui en base)
     articleSlug = slugify(slugMatch?.[1]?.trim() ?? '');
-    articleTitle = titleMatch?.[1]?.trim() ?? sujet;
+    articleTitle = unquote(titleMatch?.[1]?.trim() ?? '') || sujet;
     // Garde-fou SEO : titre ≤ 47 chars (total "titre | Mes Poilus" ≤ 60 chars)
     if (articleTitle.length > 47) {
       const cut = articleTitle.lastIndexOf(' ', 45);
       articleTitle = articleTitle.slice(0, cut > 20 ? cut : 45);
     }
-    articleExcerpt = excerptMatch?.[1]?.trim() ?? '';
+    articleExcerpt = unquote(excerptMatch?.[1]?.trim() ?? '');
 
     // Fallback : fetch depuis Supabase si slug non parsé du frontmatter
     if (!articleSlug) {
