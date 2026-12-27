@@ -64,7 +64,7 @@
     "next": {
       "postcss": "$postcss"
     },
-    "postcss-selector-parser": "^7.1.6",
+    "postcss-selector-parser": "^7.1.8",
     "fast-uri": "^3.1.9",
     "@typescript-eslint/typescript-estree": {
       "minimatch": "^11.0.10"
@@ -73,6 +73,7 @@
     "terser": "^5.51.4",
     "@sentry/bundler-plugins": {
       "glob": "^14.0.7"
-    }
+    },
+    "semver@^6.0.0": "^6.3.2"
   }
 }
