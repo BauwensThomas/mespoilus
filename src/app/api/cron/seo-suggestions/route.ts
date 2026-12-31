@@ -1,3 +1,4 @@
+import { INTERDIT } from '@/lib/breed-finalize';
 import { HONESTY_RULE, hasFalseClaim } from '@/lib/article-honesty';
 import { NextResponse } from 'next/server';
 import { createAdminClient } from '@/lib/supabase/server';
@@ -137,10 +138,14 @@ export async function GET(req: Request) {
 
   let suggestionsCreated = 0;
   let pagesSkippedParseError = 0;
+  let pagesSkippedRedirect = 0;
 
   for (const candidate of candidates) {
     try {
+      // Page qui redirige (ancienne URL, ex. "-2026") ou absente en base : rien à proposer, la page cible a ses propres données
+      if (await isRedirected(candidate.page)) { pagesSkippedRedirect++; continue; }
       const current = await getCurrentValues(supabase, candidate.page, candidate.page_type);
+      if (!current.exists) { pagesSkippedRedirect++; continue; }
       const task = buildTask(candidate, current);
       const { content } = await runAgent(AGENTS.lucas.systemPrompt, task, AGENTS.lucas.model, AGENTS.lucas.maxTokens);
       const parsed = parseLucasJson(content);
@@ -153,14 +158,16 @@ export async function GET(req: Request) {
       const cleanTitle = parsed.title?.replace(/\s*[|\-–]\s*Mes Poilus\s*$/i, '').trim();
 
       // Le titre des fiches races est un gabarit fixe ("<nom> - Caractère, Santé, Entretien"), non réécrivable.
-      if (cleanTitle && cleanTitle !== current.title && candidate.page_type !== 'race') {
+      if (cleanTitle && cleanTitle !== current.title && candidate.page_type !== 'race'
+          && cleanTitle.length <= TITLE_MAX && !addsYear(cleanTitle, current.title)) {
         rows.push({
           page: candidate.page, page_type: candidate.page_type, suggestion_type: 'title',
           current_value: current.title ?? null, proposed_value: cleanTitle,
           reasoning: parsed.reasoning ?? '', opportunity_type: dominantType,
         });
       }
-      if (parsed.meta_description && parsed.meta_description !== current.meta && !hasFalseClaim(parsed.meta_description)) {
+      if (parsed.meta_description && parsed.meta_description !== current.meta && !hasFalseClaim(parsed.meta_description)
+          && !addsYear(parsed.meta_description, current.meta) && !(INTERDIT.test(parsed.meta_description) && !INTERDIT.test(current.meta ?? ''))) {
         rows.push({
           page: candidate.page, page_type: candidate.page_type, suggestion_type: 'meta',
           current_value: current.meta ?? null, proposed_value: parsed.meta_description,
@@ -170,6 +177,8 @@ export async function GET(req: Request) {
       const link = parsed.internal_link;
       // La page cible doit exister (Lucas inventait des URLs) : sinon pas de suggestion de lien
       if (link?.anchor_text && link?.target_url && isSafeInternalUrl(link.target_url)
+          // lien déjà présent dans l'article (relatif ou absolu) : rien à ajouter
+          && !(current.fullContent ?? '').includes(`${link.target_url.replace(/\/$/, '')})`)
           && await internalPageExists(link.target_url)) {
         rows.push({
           page: candidate.page, page_type: candidate.page_type, suggestion_type: 'internal_link',
@@ -192,7 +201,7 @@ export async function GET(req: Request) {
   await supabase.from('activity_logs').insert({
     agent_id: 'lucas', agent_name: 'Lucas',
     action: `[SEO suggestions] ${candidates.length} page(s) analysée(s), ${suggestionsCreated} suggestion(s) créée(s)`,
-    details: { weekStart: latestWeekStart, pagesAnalyzed: candidates.length, suggestionsCreated, pagesSkippedParseError, opportunitiesFound: candidatesByPage.size },
+    details: { weekStart: latestWeekStart, pagesAnalyzed: candidates.length, suggestionsCreated, pagesSkippedParseError, pagesSkippedRedirect, opportunitiesFound: candidatesByPage.size },
     status: 'success',
   });
 
@@ -236,7 +245,7 @@ async function getCurrentValues(
   supabase: ReturnType<typeof createAdminClient>,
   page: string,
   pageType: PageType
-): Promise<{ title: string | null; meta: string | null; content: string | null }> {
+): Promise<{ title: string | null; meta: string | null; content: string | null; fullContent?: string | null; exists: boolean }> {
   if (pageType === 'blog') {
     const slug = page.replace('/blog/', '').replace(/\/$/, '');
     const [{ data }, { data: ov }] = await Promise.all([
@@ -244,15 +253,30 @@ async function getCurrentValues(
       // Titre Google surchargé (seo_meta_overrides) prioritaire sur le H1 : c'est lui qui s'affiche dans les résultats
       supabase.from('seo_meta_overrides').select('title').eq('url_path', `/blog/${slug}`).maybeSingle(),
     ]);
-    return { title: ov?.title ?? data?.title ?? null, meta: data?.meta_description ?? null, content: data?.content?.slice(0, 4000) ?? null };
+    return { title: ov?.title ?? data?.title ?? null, meta: data?.meta_description ?? null, content: data?.content?.slice(0, 4000) ?? null, fullContent: data?.content ?? null, exists: !!data };
   }
   if (pageType === 'race') {
     const slug = page.split('/').filter(Boolean).pop() ?? '';
     const { data } = await supabase.from('breeds').select('name, content').eq('slug', slug).single();
-    return { title: data?.name ?? null, meta: data?.content?.excerpt ?? null, content: null };
+    return { title: data?.name ?? null, meta: data?.content?.excerpt ?? null, content: null, exists: !!data };
   }
   // produit / statique / racine : on lit ce que la page en ligne affiche réellement
-  return { ...await readLiveMeta(page), content: null };
+  return { ...await readLiveMeta(page), content: null, exists: true };
+}
+
+const TITLE_MAX = 47; // " | Mes Poilus" ajouté : 60 caractères au total dans Google
+const YEAR = /\b20\d\d\b/;
+/** Vrai si la proposition ajoute une année absente de la valeur actuelle (contenu daté, vieillit mal). */
+function addsYear(proposed: string, current: string | null): boolean {
+  return YEAR.test(proposed) && !YEAR.test(current ?? '');
+}
+
+/** Vrai si l'URL redirige (308 des anciennes adresses) ou ne répond pas. */
+async function isRedirected(page: string): Promise<boolean> {
+  try {
+    const res = await fetch(`${GSC_SITE_ORIGIN}${page}`, { method: 'HEAD', redirect: 'manual', cache: 'no-store', signal: AbortSignal.timeout(10000) });
+    return res.status >= 300;
+  } catch { return false; }
 }
 
 /** Articles, fiches d'une race, et pages qui lisent seo_meta_overrides. */
@@ -299,12 +323,13 @@ META DESCRIPTION ACTUELLE : ${current.meta ?? '(aucune)'}
 ${current.content ? `EXTRAIT DU CONTENU (pour repérer une ancre de lien interne pertinente) :\n${current.content}` : ''}
 
 Important : le site ajoute automatiquement " | Mes Poilus" à la fin de chaque titre (balise <title>). Ne mets JAMAIS "Mes Poilus" ou un nom de marque dans le titre que tu proposes, sous peine de doublon.
+N'ajoute JAMAIS d'année (2026, 2027...) dans le titre ni dans la meta description : le contenu n'est pas daté. Jamais de prix, de budget ni d'éleveur.
 
 ${HONESTY_RULE}
 
 Réponds UNIQUEMENT avec un objet JSON strict (rien avant, rien après, pas de balises markdown), au format exact :
 {
-  "title": "nouveau titre SEO SANS le nom du site (60 caractères max) ou null si pas de changement pertinent",
+  "title": "nouveau titre SEO SANS le nom du site (47 caractères max) ou null si pas de changement pertinent",
   "meta_description": "nouvelle meta description (150-155 caractères) ou null si pas de changement pertinent",
   "internal_link": { "anchor_text": "texte EXACT présent dans l'extrait du contenu ci-dessus", "target_url": "/chemin/vers/une/autre/page/du/site" } ou null si aucune opportunité de lien interne pertinente,
   "reasoning": "1-2 phrases expliquant le raisonnement, en français"
