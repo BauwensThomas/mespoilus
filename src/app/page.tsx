@@ -1,3 +1,4 @@
+import { copyrightYears } from '@/lib/copyright';
 import Link from 'next/link';
 import Image from 'next/image';
 import { createAdminClient } from '@/lib/supabase/server';
@@ -555,7 +556,7 @@ export default async function LandingPage() {
           </div>
 
           <div className="flex flex-col md:flex-row items-center justify-between gap-3 pt-4">
-            <p className="text-xs text-gray-500">© 2026 Mes Poilus. Tous droits réservés.</p>
+            <p className="text-xs text-gray-500">© {copyrightYears()} Mes Poilus. Tous droits réservés.</p>
             <p className="text-xs text-gray-600 mt-1">En tant que Partenaire Amazon, nous réalisons un bénéfice sur les achats remplissant les conditions requises.</p>
           </div>
         </div>
