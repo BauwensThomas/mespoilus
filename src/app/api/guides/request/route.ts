@@ -1,9 +1,11 @@
+import { isValidEmail } from '@/lib/email-valid';
 import { NextRequest, NextResponse, after } from 'next/server';
 import { sendWelcomeEmail } from '@/lib/welcome-email';
 import { createAdminClient } from '@/lib/supabase/server';
 import { sendEmail } from '@/lib/resend';
 import { emailWrapper } from '@/lib/cron-email';
 import { isSameOriginRequest } from '@/lib/security';
+import { checkRateLimit, getClientIP } from '@/lib/rateLimit';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.mespoilus.com';
 
@@ -13,9 +15,16 @@ export async function POST(req: NextRequest) {
     const { email, guide_id, newsletter_consent } = await req.json();
 
     // 1. Validate email
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!email || !isValidEmail(email)) {
       return NextResponse.json({ error: 'Email invalide.' }, { status: 400 });
     }
+
+    // Limites (audit 01/01/2027) : 5 demandes par heure par IP, 3 par jour par adresse, contre l'envoi d'emails à des tiers
+    try {
+      const byIp = await checkRateLimit(`guide:${getClientIP(req)}`, 60 * 60 * 1000, 5);
+      const byEmail = await checkRateLimit(`guide-email:${String(email).trim().toLowerCase()}`, 24 * 60 * 60 * 1000, 3);
+      if (!byIp.allowed || !byEmail.allowed) return NextResponse.json({ error: 'Trop de demandes. Réessayez plus tard.' }, { status: 429 });
+    } catch { /* Redis indisponible : on laisse passer */ }
 
     if (!guide_id) {
       return NextResponse.json({ error: 'Guide introuvable.' }, { status: 400 });

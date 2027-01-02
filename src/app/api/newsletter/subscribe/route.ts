@@ -1,3 +1,4 @@
+import { isValidEmail } from '@/lib/email-valid';
 import { NextRequest, NextResponse, after } from 'next/server';
 import { checkRateLimit, getClientIP } from '@/lib/rateLimit';
 import { sendWelcomeEmail } from '@/lib/welcome-email';
@@ -18,7 +19,7 @@ export async function POST(req: NextRequest) {
     // Origine fournie par le formulaire : nettoyée et bornée (article:<slug>, blog:<catégorie>...)
     const source = String(body.source ?? 'landing_page').replace(/[^a-z0-9:_-]/gi, '').slice(0, 120) || 'landing_page';
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!email || !isValidEmail(email)) {
       return NextResponse.json({ error: 'Email invalide' }, { status: 400 });
     }
 

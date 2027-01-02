@@ -1,3 +1,4 @@
+import { safeJsonLd } from '@/lib/json-ld';
 import { createAdminClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
@@ -101,7 +102,7 @@ export default async function AdoptionDetailPage({ params }: { params: Promise<{
     <>
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
       />
       <AdoptionDetailClient post={post} />
     </>

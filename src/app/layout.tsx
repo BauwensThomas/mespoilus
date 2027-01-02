@@ -1,3 +1,4 @@
+import { safeJsonLd } from '@/lib/json-ld';
 import * as Sentry from '@sentry/nextjs';
 import type { Metadata } from 'next';
 import './globals.css';
@@ -68,7 +69,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <link rel="preconnect" href={process.env.NEXT_PUBLIC_SUPABASE_URL} crossOrigin="anonymous" />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify({
+          dangerouslySetInnerHTML={{ __html: safeJsonLd({
             '@context': 'https://schema.org',
             '@graph': [
               {

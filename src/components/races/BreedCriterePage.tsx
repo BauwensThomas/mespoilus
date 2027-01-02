@@ -1,3 +1,4 @@
+import { safeJsonLd } from '@/lib/json-ld';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
@@ -181,9 +182,9 @@ export default async function BreedCriterePage({ params, critere, searchParams }
   return (
     <div className="min-h-screen bg-white px-6 md:px-8 py-6 space-y-5">
       <div>
-        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
         {breeds.length > 0 && (
-          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }} />
+          <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }} />
         )}
         <h1 className="text-3xl font-bold text-gray-900 tracking-tight mb-1">
           {animalLabel}

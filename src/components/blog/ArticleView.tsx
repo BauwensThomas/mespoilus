@@ -1,3 +1,4 @@
+import { safeJsonLd } from '@/lib/json-ld';
 import { createAdminClient } from '@/lib/supabase/server';
 import AvantApres from '@/components/blog/AvantApres';
 import ArticleAdminBar from '@/components/blog/ArticleAdminBar';
@@ -198,8 +199,8 @@ export default async function ArticleView({ article, preview = false }: { articl
       ) : (
         <ArticleAdminBar slug={article.slug} />
       )}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(faqLd) }} />}
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
+      {faqLd && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(faqLd) }} />}
 
       {/* Hero image - responsive mobile/tablette avec fond orange-50 */}
       <div className="relative w-full bg-orange-50 overflow-hidden" style={{ viewTransitionName: `article-${article.slug}` }}>

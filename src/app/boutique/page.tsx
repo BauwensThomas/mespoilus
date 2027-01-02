@@ -77,7 +77,8 @@ async function getCatalogItems(params: {
             { count: 'exact' }
           );
 
-    if (params.category && params.category !== 'all') {
+    // Catégorie limitée à la liste connue : la valeur vient de l'URL et entre dans un filtre PostgREST (audit 01/01/2027)
+    if (params.category && params.category !== 'all' && MOBILE_CATEGORIES.some(c => c.id === params.category)) {
       q = q.or(`category.eq.${params.category},categories.cs.{${params.category}}`);
     }
     if (params.productType) {

@@ -1,3 +1,4 @@
+import { isValidEmail } from '@/lib/email-valid';
 import { NextRequest, NextResponse } from 'next/server';
 import sharp from 'sharp';
 import { randomUUID } from 'crypto';
@@ -47,7 +48,7 @@ export async function POST(req: NextRequest) {
     // ── Validation des champs texte (AVANT tout upload) ───────────────────────
     if (!poster_name?.trim())
       return NextResponse.json({ error: 'Prénom requis' }, { status: 400 });
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+    if (!email || !isValidEmail(email))
       return NextResponse.json({ error: 'Email invalide' }, { status: 400 });
     if (!animal_type)
       return NextResponse.json({ error: "Type d'animal requis" }, { status: 400 });

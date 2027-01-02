@@ -142,12 +142,29 @@ Mesures de sécurité déjà en place (NE PAS les signaler comme manquantes) :
 - Plan de réponse à incident documenté (04/10/2026) : secret qui fuite (tableau de révocation par fournisseur), base compromise, site down / DDoS (Instant Rollback, Attack Challenge Mode, Spend Management), restauration, fuite de données personnelles (notification APD 72 h).
 - Appels API Anthropic exclusivement server-side (src/lib/anthropic.ts + routes /api/cron/*), jamais dans un composant client — vérifié, pas de fuite de clé possible côté bundle JS
 
+Vérifié ou corrigé après l'audit du 01/01/2027 (NE PAS re-proposer) :
+- Propriété sans compte visiteur (IDOR) : suppression d'annonce par jeton aléatoire de 8 caractères A-Z0-9 (environ 2,8 x 10^12 combinaisons) comparé côté serveur, limite 10 essais par heure et par IP ; alertes adoption confirmées par un jeton crypto.randomUUID(). Aucun ID séquentiel ni email suffisant.
+- Limites par IP (Upstash) en place sur : adoption (dépôt, contact, suppression, code oublié, alertes), commentaires, avis, questions races, newsletter (5/h), demande de guide (5/h par IP et 3/jour par adresse, ajouté le 02/01/2027). Adresses des domaines réservés (example.com, .test...) refusées par isValidEmail (src/lib/email-valid.ts). Il n'y a pas de formulaire de contact générique.
+- Filtres PostgREST interpolés : vérifiés. Les valeurs publiques (catégorie du blog et de la boutique) sont contrôlées contre une liste fermée (boutique corrigée le 02/01/2027) ; les autres .or() n'utilisent que des constantes ou des valeurs serveur. La recherche adoption est dans l'admin (connexion requise).
+- XSS : dangerouslySetInnerHTML n'affiche que du contenu admin ou généré par l'IA (articles, fiches races), jamais du texte de visiteur (commentaires, avis et annonces sont rendus en texte React). Tous les blocs JSON-LD passent par safeJsonLd() (src/lib/json-ld.ts, échappe < > &) depuis le 02/01/2027.
+- Validation des corps de requête : contrôles manuels dans chaque route publique (formats, listes fermées, longueurs). Pas de migration vers zod prévue.
+- Redis/Upstash en panne : choix délibéré de laisser passer (fail-open, try/catch) sur les formulaires, pour ne pas bloquer les vrais visiteurs ; risque accepté vu le trafic.
+- Source de l'IP : x-forwarded-for sur Vercel est réécrit par Vercel avec l'IP réelle du client (non falsifiable), puis x-real-ip.
+- Security Advisor Supabase lancé le 02/01/2027 : seules alertes = "RLS activé sans politique" sur 5 tables internes (voulu : accès serveur seulement) et "Leaked Password Protection" (un seul compte admin, non prioritaire).
+- Storage : écriture anonyme fermée le 02/01/2027 (4 politiques "service upload/update" sur blog-images et partner-logos visaient le rôle public ; supprimées, testé : dépôt anonyme refusé sur les 4 buckets publics, dépôt serveur OK). Pas de politique SELECT sur storage.objects : les buckets publics ne sont pas listables par anon. Les 4 fonctions SECURITY DEFINER (increment_agent_stat, get_agent_stats_aggregated, backup_list_tables, admin_usage_stats) ne sont pas exécutables par anon ni authenticated.
+- SSRF : /api/social-image n'accepte plus que des images https de supabase.co, pexels, unsplash et mespoilus.com (02/01/2027) ; les autres routes qui téléchargent une URL sont admin (connexion requise). remotePatterns de next/image limités à 5 domaines.
+- GitHub : Dependabot actif (alertes et PR de sécurité), dernier contrôle 27/12/2026 : 0 alerte ouverte.
+
 Décisions déjà prises, à ne PAS re-proposer chaque mois (projet solo, faible trafic) :
 - Rotation planifiée des secrets (registre, cadence 90j) : non pertinent pour un projet solo sans turnover d'équipe ni accès partagé
 - Endpoint de rapport CSP (report-to) : décidé non prioritaire tant que le trafic reste quasi nul
 - Fichier security.txt (RFC 9116) : décidé non prioritaire, site à faible visibilité, peu de chances qu'un chercheur en sécurité le consulte
 - MFA applicative sur /login (TOTP Supabase) : reportée (décision 03/12/2026), la limite de 5 essais / 15 min et le compte admin unique couvrent le risque à ce stade. À reconsidérer si un collaborateur obtient un accès admin.
 - MFA des comptes tiers : ACTIVÉE (vérifié avec Thomas le 03/12/2026) sur Google/Gmail (depuis 2021), GitHub, Vercel, Supabase, Stripe, Upstash et LWS ; la console Anthropic se connecte via Google (couverte par la MFA Google). NE PAS la redemander. Meta (Facebook/Instagram) : pas de MFA, décision de Thomas du 03/12/2026, NE PAS la proposer.
+- Protection de la branche main sur GitHub : refusée (décision de Thomas du 27/12/2026), projet solo avec push directs.
+- Monitoring d'uptime externe : non retenu (décision du 02/01/2027), Vercel et Sentry suffisent à ce stade.
+- Double opt-in newsletter : non retenu (02/01/2027), limite par IP et refus des domaines réservés en place ; les alertes adoption ont déjà une confirmation par email.
+- Validation par schéma zod : non retenue, validation manuelle par route.
 - Captcha (Turnstile/hCaptcha) sur les formulaires publics : non prioritaire tant qu'aucun spam n'est constaté ; les formulaires publics vérifient l'origine, et ceux d'adoption, commentaires et avis ont en plus une limite par IP (Upstash). À proposer seulement si du spam apparaît.
 Si l'un de ces éléments redevient pertinent (trafic significatif, ajout d'un collaborateur), le signaler comme "à reconsidérer", pas comme un manque.
 
@@ -268,6 +285,9 @@ Architecture et mesures déjà en place (NE PAS les signaler comme manquantes ou
 - pg_stat_statements est activé par défaut sur Supabase (Dashboard > Query Performance) ; trafic quasi nul, pas d'analyse de requêtes lentes à prévoir tant qu'aucune lenteur n'est constatée.
 - npm audit : couvert par Dependabot (alertes + PR de sécurité automatiques depuis le 01/08/2026). NE PAS le proposer comme action mensuelle.
 - Le sync catalogue (chats/chiens/etc.) est dans src/app/api/cron/catalog-sync/catalog-sync-helper.ts (PAS catalog-sync/[species]/route.ts, ce fichier n'existe pas). Son insert dans activity_logs n'a jamais inclus duration_ms — un "(nullms)" pouvant apparaître dans les erreurs ci-dessus vient du template de CE prompt (interpolation de duration_ms), pas d'un console.log applicatif. Corrigé le 01/08/2026 (l'absence de durée est maintenant omise plutôt qu'affichée "null"). NE PLUS proposer performance.now()/finally dans ce fichier pour ce motif.
+
+- Erreurs de décembre 2026 déjà analysées (audit du 01/01/2027) : cron blog du 02/12 = article tronqué, corrigé le jour même (maxTokens 12000), le message d'erreur contient déjà la cause ; cron social du 02/12 = abandon normal faute d'article ; catalog sync chats du 07/12 = avertissement ponctuel (clé étrangère product_offers), relancé avec succès le 08/12 par le morning retry, non reproduit ; cron races du 13/12 et du 20/12 = statut error à cause de races sans page Wikipédia, retirées le 20/12 (BREEDS_SANS_FICHE), run du 27/12 en succès (93 s). Les durées de 90 à 175 s du cron races sont normales (batch complet, plafond 300 s) : NE PAS proposer d'instrumentation ms/fiche ni d'arrêt anticipé.
+- Speed Insights : Thomas consulte le tableau lui-même ; NE PAS lui demander chaque mois de transmettre les valeurs, sauf si une vraie lenteur apparaît dans les logs.
 
 Concentre-toi uniquement sur les vraies erreurs dans les logs et les problèmes de performance réels. Ne propose pas de refactoring ou d'architectures déjà en place.`;
     }

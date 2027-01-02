@@ -1,3 +1,4 @@
+import { safeJsonLd } from '@/lib/json-ld';
 import Link from 'next/link';
 import Image from 'next/image';
 import ProductImage from '@/components/boutique/ProductImage';
@@ -204,8 +205,8 @@ export default async function BreedPage({ params }: Props) {
 
   return (
     <div className="min-h-screen px-6 md:px-8 py-6 space-y-5">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbLd) }} />
 
       {/* Fil d'ariane + titre avec animations */}
       <div className="fade-up">

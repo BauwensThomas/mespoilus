@@ -1,3 +1,4 @@
+import { safeJsonLd } from '@/lib/json-ld';
 import Link from 'next/link';
 
 const APP_URL = process.env.NEXT_PUBLIC_APP_URL ?? 'https://www.mespoilus.com';
@@ -26,7 +27,7 @@ export default function Breadcrumb({ items, currentUrl, className = '' }: { item
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(ld) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(ld) }} />
       <nav aria-label="Fil d'Ariane" className={`text-sm text-gray-500 ${className}`}>
         <ol className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
           {items.map((c, i) => (
